@@ -20,7 +20,7 @@
 
 ![Start screen with the two areas, language at the top right, transmitter at the bottom](images/en/home.jpg)
 
-The bar at the bottom shows whether your transmitter was found. You choose the language at the top right. Without a transmitter you can drive with the arrow keys.
+The bar at the bottom shows whether your transmitter was found. [This list](transmitters.md) shows which models can do it. You choose the language at the top right. Without a transmitter you can drive with the arrow keys.
 
 ## 2. Set it up once
 
@@ -145,7 +145,7 @@ The distances in meters are valid for the simulation. What you take to the real 
 
 | Problem | What helps |
 |---|---|
-| The transmitter is not found | Use a data cable, not a charging cable. Choose “Joystick” mode. Then move the wheel briefly. |
+| The transmitter is not found | Check the [list of transmitters](transmitters.md). Use a data cable, not a charging cable. Choose “Joystick” mode. Then move the wheel briefly. |
 | No throttle during setup | The throttle lock on the transmitter is usually on. Disconnect the car battery first, then release the lock. |
 | The car pulls to one side | Repeat “Set up transmitter” and leave wheel and trigger centered at the first step. |
 | Tight turns do not work | Check EPA, it may be set too low. |

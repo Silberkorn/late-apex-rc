@@ -20,7 +20,7 @@
 
 ![Startseite mit den beiden Bereichen, oben rechts die Sprache, unten die Fernsteuerung](images/de/home.jpg)
 
-Die Leiste unten zeigt, ob deine Fernsteuerung erkannt wurde. Die Sprache wählst du oben rechts. Ohne Fernsteuerung fährst du mit den Pfeiltasten.
+Die Leiste unten zeigt, ob deine Fernsteuerung erkannt wurde. [Diese Liste](fernsteuerungen.md) zeigt, welche Modelle das können. Die Sprache wählst du oben rechts. Ohne Fernsteuerung fährst du mit den Pfeiltasten.
 
 ## 2. Einmal einrichten
 
@@ -145,7 +145,7 @@ Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Abl
 
 | Problem | Was hilft |
 |---|---|
-| Fernsteuerung wird nicht erkannt | Datenkabel statt Ladekabel nehmen, Modus „Joystick“ wählen, danach kurz das Lenkrad bewegen. |
+| Fernsteuerung wird nicht erkannt | In der [Liste der Fernsteuerungen](fernsteuerungen.md) nachsehen. Datenkabel statt Ladekabel nehmen, Modus „Joystick“ wählen, danach kurz das Lenkrad bewegen. |
 | Kein Gas beim Einrichten | Meist ist die Gassperre am Sender aktiv. Erst das Auto stromlos machen, dann die Sperre lösen. |
 | Das Auto zieht zur Seite | „Fernsteuerung einrichten“ wiederholen und beim ersten Schritt Lenkrad und Hebel in der Mitte lassen. |
 | Enge Kurven gehen nicht | EPA prüfen, vielleicht ist es zu niedrig. |

@@ -1,18 +1,29 @@
 name: Test report / Testbericht
-description: You tried a system or a transmitter, and it worked or it did not
+description: You tried a transmitter or a system. It worked, or it did not. / Du hast eine Fernsteuerung oder ein System ausprobiert.
 labels: [test report]
 body:
+  - type: input
+    id: radio
+    attributes:
+      label: Transmitter / Fernsteuerung
+      description: Brand and exact model, or "keyboard" / Marke und genaues Modell oder „Tastatur“
+    validations: { required: true }
+  - type: dropdown
+    id: result
+    attributes:
+      label: Does the transmitter work? / Funktioniert die Fernsteuerung?
+      options: [Yes / Ja, Partly / Teilweise, No / Nein, Keyboard only / Nur Tastatur]
+    validations: { required: true }
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection / Anschluss
+      options: [USB cable / USB-Kabel, Simulator cable / Simulatorkabel, Receiver with USB adapter / Empfänger mit USB-Adapter, Other / Anders]
   - type: dropdown
     id: system
     attributes:
       label: System
       options: [Mac with Apple chip, Mac with Intel chip, Windows, Linux]
-    validations: { required: true }
-  - type: input
-    id: radio
-    attributes:
-      label: Transmitter / Fernsteuerung
-      description: Brand and model, or "keyboard" / Marke und Modell oder „Tastatur“
     validations: { required: true }
   - type: checkboxes
     id: works
@@ -26,4 +37,5 @@ body:
   - type: textarea
     id: notes
     attributes:
-      label: Anything else? / Sonst noch etwas?
+      label: Settings and notes / Einstellungen und Hinweise
+      description: For example the USB mode you had to choose / Zum Beispiel, welchen USB-Modus du wählen musstest
