@@ -2,6 +2,8 @@
 
 **Deutsch** · [English](README.md)
 
+> **Public Beta:** Late Apex RC funktioniert, ist aber noch jung. Rechne mit Ecken und Kanten und mit Änderungen, und [sag gern Bescheid](https://github.com/Silberkorn/late-apex-rc/issues), was dir auffällt.
+
 Ein Fahrtrainer für 1/10-Onroad-Autos. Du lenkst mit deiner eigenen RC-Fernsteuerung am USB-Anschluss und stehst dort, wo du auch an der Strecke stehst: auf dem Fahrerstand.
 
 ![Geführte Runde auf der Clubstrecke, gesehen vom Fahrerstand](docs/images/de/race-club.jpg)
@@ -30,7 +32,7 @@ Lade die Datei für dein System von der [Release-Seite](https://github.com/Silbe
 | Windows | `…-windows.exe`, startet ohne Installation |
 | Linux | `…-linux.AppImage`, vorher ausführbar machen |
 
-Das ist eine frühe Version. **Gestartet wurde bisher nur die Fassung für Apple-Chips.** Windows, Linux und Intel-Mac sind ungetestet, Rückmeldungen sind sehr willkommen.
+Das ist eine Public Beta. **Gestartet wurde bisher nur die Fassung für Apple-Chips.** Windows, Linux und Intel-Mac sind ungetestet, Rückmeldungen sind sehr willkommen.
 
 Die Pakete sind nicht mit einem Entwicklerzertifikat signiert. Beim ersten Start warnt deshalb das System:
 
@@ -49,6 +51,10 @@ npm run app
 ```
 
 `npm run dev` startet stattdessen im Browser (Chrome oder Edge empfohlen).
+
+## Was sich noch nicht einstellen lässt
+
+Der Einfachheit halber kann man am Auto selbst bisher nichts einstellen: keine Motorleistung, keine Geometrie und kein Setup wie Federn, Dämpfer, Reifen oder Übersetzung. Du wählst zwischen fertigen Autos. Einstellen lässt sich nur die Lenkung, mit Expo und EPA.
 
 ## Wie genau ist das?
 

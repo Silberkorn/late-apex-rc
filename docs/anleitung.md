@@ -93,7 +93,7 @@ Klappt eine Übung mit „Viel Hilfe“, probier „Etwas Hilfe“ und danach �
 
 ![Auswahl von Strecke, Hilfe und Auto, rechts der Streckenplan](images/de/race-menu-club.jpg)
 
-1. Wähl **Strecke**, **Hilfe** und **Auto**. Zum Einstieg eignet sich „Tourenwagen zahm“ besser.
+1. Wähl **Strecke**, **Hilfe** und **Auto**. Zum Einstieg eignet sich „Tourenwagen zahm“ besser. Leistung, Geometrie und Setup der Autos lassen sich bisher nicht ändern.
 2. „5 Runden fahren“ startet. Oder wähl rechts eine Kurve, um nur diese zu üben, acht Versuche nacheinander.
 
 ![Geführte Runde vom Fahrerstand](images/de/race-club.jpg)

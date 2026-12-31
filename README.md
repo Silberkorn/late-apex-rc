@@ -2,6 +2,8 @@
 
 [Deutsch](README.de.md) · **English**
 
+> **Public beta:** Late Apex RC works, but it is still young. Expect rough edges and changes, and please [tell us](https://github.com/Silberkorn/late-apex-rc/issues) what you notice.
+
 A driving trainer for 1/10 on-road RC cars. You steer with your own RC transmitter, plugged in over USB, and stand where you would stand at the track: on the driver's stand.
 
 ![Guided lap on the club track, seen from the driver's stand](docs/images/en/race-club.jpg)
@@ -30,7 +32,7 @@ Get the file for your system from the [releases page](https://github.com/Silberk
 | Windows | `…-windows.exe`, runs without installing |
 | Linux | `…-linux.AppImage`, make it executable first |
 
-This is an early version. **Only the Apple chip build has been run so far.** The Windows, Linux and Intel builds are untested, so reports are very welcome.
+This is a public beta. **Only the Apple chip build has been run so far.** The Windows, Linux and Intel builds are untested, so reports are very welcome.
 
 The builds are not signed with a developer certificate, so your system will warn you on first start:
 
@@ -49,6 +51,10 @@ npm run app
 ```
 
 `npm run dev` starts it in the browser instead (Chrome or Edge recommended).
+
+## What you cannot adjust yet
+
+To keep things simple, the car itself cannot be tuned so far: no motor power, no geometry, no setup such as springs, dampers, tires or gearing. You choose between ready-made cars. Only the steering has settings, expo and EPA.
 
 ## How accurate is it?
 

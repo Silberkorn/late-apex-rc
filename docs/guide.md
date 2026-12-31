@@ -93,7 +93,7 @@ Once an exercise works with “Lots of help”, try “Some help” and then “
 
 ![Choice of track, help and car, with the track map on the right](images/en/race-menu-club.jpg)
 
-1. Choose the **track**, the **help** and the **car**. “Touring car, tame” is the better start.
+1. Choose the **track**, the **help** and the **car**. “Touring car, tame” is the better start. Power, geometry and setup of the cars cannot be changed so far.
 2. “Drive 5 laps” starts a run. Or select a corner on the right to practice only that one, eight tries in a row.
 
 ![Guided lap, seen from the driver's stand](images/en/race-club.jpg)
