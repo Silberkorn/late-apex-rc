@@ -23,8 +23,10 @@ export type CoachEvent = { type: 'turnIn'; dir: 1 | -1 } | { type: 'unwind' } | 
 const UNWIND_TIME = 0.55;
 /** Verzögerung von Servo und Auto */
 const CAR_LAG = 0.08;
-/** Schneller als das schafft es nur die Feder im Lenkrad. */
-const SNAP_SECONDS = 0.17;
+/** Schneller als das schafft es nur die Feder im Lenkrad. Knapp gewählt: Zügiges Führen soll nichts kosten. */
+const SNAP_SECONDS = 0.1;
+/** So weit schlägt das Lenkrad nur beim Loslassen auf die Gegenseite; darunter ist es eine Korrektur. */
+const SNAP_COUNTER = 0.45;
 const DEG = 180 / Math.PI;
 
 export interface UnwindInput {
@@ -118,7 +120,7 @@ export class UnwindCoach {
     }
     if (this.centred) {
       this.centred.wait += i.dt;
-      if (into < -0.3 && !this.oppositeCornerNear(corner)) this.centred.counter = true;
+      if (into < -SNAP_COUNTER && !this.oppositeCornerNear(corner)) this.centred.counter = true;
     }
 
     const next = this.corners[this.index + 1];

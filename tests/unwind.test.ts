@@ -64,6 +64,32 @@ describe('Zurücklenken', () => {
     expect(r.stars).toBe(2);
   });
 
+  /** Führt das Lenkrad ab dem richtigen Moment gleichmäßig in `seconds` von voll gehalten auf null. */
+  const returnIn = (seconds: number, counter = 0) => {
+    let held = 0;
+    let since: number | null = null;
+    return (ideal: number, t: number) => {
+      held = Math.max(held, ideal);
+      if (held > 0.4 && ideal < held * 0.85) since ??= t;
+      if (since === null) return Math.max(ideal, 0);
+      const done = (t - since) / seconds;
+      return done < 1 ? held * (1 - done) : t - since < seconds + 0.1 ? -counter : 0;
+    };
+  };
+
+  it.each([0.2, 0.25, 0.35])('zügig in %s s zurückgeführt zählt nicht als Zurückschnappen', (seconds) => {
+    expect(run('rechts', returnIn(seconds)).scores[0]!.verdict).not.toBe('snapped');
+  });
+
+  it('eine kleine Korrektur zur Gegenseite ist erlaubt, ein Durchschwingen nicht', () => {
+    expect(run('rechts', returnIn(0.25, 0.35)).scores[0]!.verdict).not.toBe('snapped');
+    expect(run('rechts', returnIn(0.25, 0.6)).scores[0]!.verdict).toBe('snapped');
+  });
+
+  it.each([0.05, 0.1])('in %s s von der Feder zurückgezogen wird weiter erkannt', (seconds) => {
+    expect(run('rechts', returnIn(seconds)).scores[0]!.verdict).toBe('snapped');
+  });
+
   it('erkennt zu wenig Einlenken', () => {
     expect(run('rechts', (ideal) => Math.min(ideal, 0.18)).scores[0]!.verdict).toBe('short');
   });
