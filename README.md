@@ -1,8 +1,8 @@
-# Late Apex RC
+# LateApexRC
 
 [Deutsch](README.de.md) · **English**
 
-> **Public beta:** Late Apex RC works, but it is still young. Expect rough edges and changes, and please [tell us](https://github.com/Silberkorn/late-apex-rc/issues) what you notice.
+> **Public beta:** LateApexRC works, but it is still young. Expect rough edges and changes, and please [tell us](https://github.com/Silberkorn/late-apex-rc/issues) what you notice.
 
 A driving trainer for 1/10 on-road RC cars. You steer with your own RC transmitter, plugged in over USB, and stand where you would stand at the track: on the driver's stand.
 
@@ -19,7 +19,7 @@ A driving trainer for 1/10 on-road RC cars. You steer with your own RC transmitt
 
 I wanted something my 8-year-old son could practice with, and something that lets me work on braking points and cornering in a targeted way. I had not found that in VRC Pro or similar simulators.
 
-Late Apex RC is not meant to replace VRC Pro or any other simulator. It is a small training aid that sits next to them.
+LateApexRC is not meant to replace VRC Pro or any other simulator. It is a small training aid that sits next to them.
 
 ## Install
 

@@ -8,7 +8,7 @@
 | [Qwen3-TTS](https://huggingface.co/Qwen) | generated the voice lines in `src/assets/voice` and the synthetic reference voice `tools/stimme/sprecherin.wav`; the model itself is not included | Apache 2.0 (model) |
 | [Electron](https://www.electronjs.org) | desktop shell of the packaged app; its license files are included in the packages | MIT and others |
 
-The name and banners of MCC Fellbach belong to the club and are not covered by the license of this project. If you fork Late Apex RC for something unrelated, please replace them.
+The name and banners of MCC Fellbach belong to the club and are not covered by the license of this project. If you fork LateApexRC for something unrelated, please replace them.
 
 ## three.js
 

@@ -16,7 +16,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 620,
     backgroundColor: '#4a4f56',
-    title: 'Late Apex RC',
+    title: 'LateApexRC',
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   // Die App lädt nur eigene Dateien; fremde Adressen gehören in den Browser.

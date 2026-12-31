@@ -1,4 +1,6 @@
-# Late Apex RC: rules for coding agents
+# LateApexRC: rules for coding agents
+
+The name is written as one word, LateApexRC. Only the repository address and the package name are `late-apex-rc`.
 
 RC car driving trainer. TypeScript, Three.js, Electron. Read this file before you change anything. How people and agents work together here is described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -23,7 +25,7 @@ A change is finished when `npm run check`, `npm test` and `npm run build` pass.
 - All visible and spoken texts live in `src/i18n` (de, en, fr, es), never in the code. German is the template. Every text change goes into all four languages; the type check reports gaps. Exercises, corners and cars only have IDs in the code.
 - Texts must work for children from age 6: short sentences, one hint at a time.
 - The areas are called “Freies Fahren” / “Free driving” and “Rennstrecke” / “Race track”. No personal names.
-- In the app, transmitters are called “Fernsteuerung”, “Sender” or “transmitter”, never by model name. Only the name reported by the connected device is shown. The exception is the compatibility list in `docs/transmitters.md` and `docs/fernsteuerungen.md`: update both, name the source, and write “tested” only when someone reported it with Late Apex RC.
+- In the app, transmitters are called “Fernsteuerung”, “Sender” or “transmitter”, never by model name. Only the name reported by the connected device is shown. The exception is the compatibility list in `docs/transmitters.md` and `docs/fernsteuerungen.md`: update both, name the source, and write “tested” only when someone reported it with LateApexRC.
 - Expo and EPA (`src/input/expo.ts`, `src/input/epa.ts`) act between transmitter and car. Display, target mark, menus and start signals use what the hand does (`wheel`, `trigger` via `lever()`); the physics use the limited values (`steer`, `throttle`), and so does the judging of steering. `buildCircuit` gets the throttle and brake limits so that braking points stay reachable.
 - Everything must be operable with the transmitter alone (`data-nav`, `data-back`).
 - The default view is the driver's view from the fixed stand. Driving aids must stay clearly visible from there.

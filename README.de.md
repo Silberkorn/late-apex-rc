@@ -1,8 +1,8 @@
-# Late Apex RC
+# LateApexRC
 
 **Deutsch** · [English](README.md)
 
-> **Public Beta:** Late Apex RC funktioniert, ist aber noch jung. Rechne mit Ecken und Kanten und mit Änderungen, und [sag gern Bescheid](https://github.com/Silberkorn/late-apex-rc/issues), was dir auffällt.
+> **Public Beta:** LateApexRC funktioniert, ist aber noch jung. Rechne mit Ecken und Kanten und mit Änderungen, und [sag gern Bescheid](https://github.com/Silberkorn/late-apex-rc/issues), was dir auffällt.
 
 Ein Fahrtrainer für 1/10-Onroad-Autos. Du lenkst mit deiner eigenen RC-Fernsteuerung am USB-Anschluss und stehst dort, wo du auch an der Strecke stehst: auf dem Fahrerstand.
 
@@ -19,7 +19,7 @@ Ein Fahrtrainer für 1/10-Onroad-Autos. Du lenkst mit deiner eigenen RC-Fernsteu
 
 Ich wollte etwas, womit mein 8-jähriger Sohn üben kann und womit ich selbst gezielt Bremspunkte und Kurven trainieren kann. In VRC Pro und ähnlichen Simulatoren hatte ich das nicht gefunden.
 
-Late Apex RC soll VRC Pro oder andere Simulatoren nicht ersetzen. Es ist eine kleine Übungshilfe, die daneben steht.
+LateApexRC soll VRC Pro oder andere Simulatoren nicht ersetzen. Es ist eine kleine Übungshilfe, die daneben steht.
 
 ## Installieren
 

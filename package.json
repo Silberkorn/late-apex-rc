@@ -35,7 +35,7 @@
   "main": "electron/main.cjs",
   "build": {
     "appId": "net.silberkorn.lateapexrc",
-    "productName": "Late Apex RC",
+    "productName": "LateApexRC",
     "directories": {
       "output": "release"
     },
@@ -57,7 +57,7 @@
       ],
       "category": "public.app-category.sports-games",
       "identity": "-",
-      "artifactName": "Late-Apex-RC-${version}-mac-${arch}.${ext}"
+      "artifactName": "LateApexRC-${version}-mac-${arch}.${ext}"
     },
     "win": {
       "target": [
@@ -68,7 +68,7 @@
           ]
         }
       ],
-      "artifactName": "Late-Apex-RC-${version}-windows.${ext}"
+      "artifactName": "LateApexRC-${version}-windows.${ext}"
     },
     "linux": {
       "target": [
@@ -80,7 +80,7 @@
         }
       ],
       "category": "Game",
-      "artifactName": "Late-Apex-RC-${version}-linux.${ext}"
+      "artifactName": "LateApexRC-${version}-linux.${ext}"
     }
   },
   "engines": {

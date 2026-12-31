@@ -2,7 +2,7 @@
 
 [Deutsch](fernsteuerungen.md) · **English**
 
-Late Apex RC works with any transmitter that shows up on the computer as a USB game controller (joystick). This list covers pistol-grip transmitters. As of December 2026.
+LateApexRC works with any transmitter that shows up on the computer as a USB game controller (joystick). This list covers pistol-grip transmitters. As of December 2026.
 
 **Please help complete it:** [Report your transmitter](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml), whether it works or not. Both help others.
 
@@ -10,7 +10,7 @@ Late Apex RC works with any transmitter that shows up on the computer as a USB g
 
 | Transmitter | Status | Notes |
 |---|---|---|
-| RadioMaster MT12 | **Tested with Late Apex RC** on a Mac with Apple chip | Choose “Joystick” when you plug it in. [EdgeTX manual](https://manual.edgetx.org/color-radios/model-settings/model-setup/usb-joystick) |
+| RadioMaster MT12 | **Tested with LateApexRC** on a Mac with Apple chip | Choose “Joystick” when you plug it in. [EdgeTX manual](https://manual.edgetx.org/color-radios/model-settings/model-setup/usb-joystick) |
 | Futaba T10PX | According to the manual, not tested yet | Works as a game controller over a USB cable. Futaba notes that some games cannot be used. [Manual](https://www.manualslib.com/manual/2387990/Futaba-T10px.html) |
 | FlySky Noble NB4 | According to the manual, not tested yet | USB simulator, on by default. [Manual](https://static1.squarespace.com/static/5bc852d6b9144934c40d499c/t/620dbf81ebd73a7c7fc585a9/1645068232203/Noble__NB4__User__manual__202200210-EN.PDF) |
 | FlySky Noble NB4+ | According to the manual, not tested yet | USB simulator, on by default. Otherwise: System > USB Setup > USB Function. [Manual](https://www.flysky-eu.com/en/transmitter/nb4-plus/manual) |
@@ -18,7 +18,7 @@ Late Apex RC works with any transmitter that shows up on the computer as a USB g
 | FlySky FS-G7P and FS-G7P+ | According to the quick start guide, not tested yet | The USB-C port also serves as USB simulator. [Guide](https://manuals.plus/flysky/fs-g7p-surface-radio-with-receiver-manual) |
 | FlySky FS-iT4S | According to the manual, not tested yet | Set the USB function to simulator, otherwise the port only charges. [Manual](https://manualshive.com/en/manual/fly-sky/fs-it4s/2311164?page=39) |
 
-“According to the manual” means that the manufacturer describes the function. Nobody has confirmed it with Late Apex RC yet.
+“According to the manual” means that the manufacturer describes the function. Nobody has confirmed it with LateApexRC yet.
 
 ## Only with a simulator cable
 
@@ -30,11 +30,11 @@ For Sanwa, KO Propo, Spektrum pistol transmitters, other Futaba models, FlySky F
 
 ## If your transmitter cannot do it
 
-There are adapters that turn a receiver into a USB game controller. You bind the receiver to your transmitter as usual and plug steering and throttle into the adapter. This should work with almost any transmitter, but nobody has tested it with Late Apex RC yet.
+There are adapters that turn a receiver into a USB game controller. You bind the receiver to your transmitter as usual and plug steering and throttle into the adapter. This should work with almost any transmitter, but nobody has tested it with LateApexRC yet.
 
 ## How to check
 
 1. Disconnect the battery in your RC car.
 2. Connect the transmitter with a USB **data** cable and choose “Joystick”, “Simulator” or “Game controller” if it asks.
-3. Start Late Apex RC and move the wheel. The bar at the bottom shows whether the transmitter was found.
+3. Start LateApexRC and move the wheel. The bar at the bottom shows whether the transmitter was found.
 4. [Send us your result](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml).

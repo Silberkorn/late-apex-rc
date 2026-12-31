@@ -47,7 +47,7 @@ export function homeScreen(a: HomeActions): HTMLElement {
   return h(
     'main',
     { class: 'home' },
-    h('h1', {}, 'Late Apex RC'),
+    h('h1', {}, 'LateApexRC'),
     h(
       'div',
       { class: 'signs' },
