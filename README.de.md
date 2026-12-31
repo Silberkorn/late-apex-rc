@@ -10,7 +10,7 @@ Ein Fahrtrainer für 1/10-Onroad-Autos. Du lenkst mit deiner eigenen RC-Fernsteu
 
 - **Freies Fahren:** sechs Pylonen-Übungen auf dem Parkplatz, bei denen man lernt, rechtzeitig zurückzulenken. Dazu Fahren ohne Übung auf dem Parkplatz oder in der Halle.
 - **Rennstrecke:** Bremspunkte und Kurven auf Asphalt oder Teppich. Erst geführt, dann nur mit Bremstafeln, dann frei. Ganze Runden oder eine Kurve einzeln.
-- **Deine Fernsteuerung:** jede, die sich am USB-Anschluss als Gamecontroller meldet. Expo und EPA der Lenkung (links und rechts getrennt) stellst du in der App ein.
+- **Deine Fernsteuerung:** jede, die sich am USB-Anschluss als Gamecontroller meldet. Expo für die Lenkung und EPA für Lenkung, Gas und Bremse stellst du in der App ein.
 - **Sprachen:** Deutsch, Englisch, Französisch und Spanisch, für Texte und Ansagen. Französisch und Spanisch hat noch niemand mit dieser Muttersprache gegengelesen.
 
 **[Anleitung mit Screenshots](docs/anleitung.md)** · **[Downloads](https://github.com/Silberkorn/late-apex-rc/releases)** · **[Mitmachen, auch mit KI-Agents (Englisch)](CONTRIBUTING.md)**
@@ -54,7 +54,7 @@ npm run app
 
 ## Was sich noch nicht einstellen lässt
 
-Der Einfachheit halber kann man am Auto selbst bisher nichts einstellen: keine Motorleistung, keine Geometrie und kein Setup wie Federn, Dämpfer, Reifen oder Übersetzung. Du wählst zwischen fertigen Autos. Einstellen lässt sich nur die Lenkung, mit Expo und EPA.
+Der Einfachheit halber kann man am Auto selbst bisher nichts einstellen: keine Motorleistung, keine Geometrie und kein Setup wie Federn, Dämpfer, Reifen oder Übersetzung. Du wählst zwischen fertigen Autos. Einstellen lassen sich Expo für die Lenkung und EPA für Lenkung, Gas und Bremse.
 
 ## Wie genau ist das?
 

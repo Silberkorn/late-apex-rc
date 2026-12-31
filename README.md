@@ -10,7 +10,7 @@ A driving trainer for 1/10 on-road RC cars. You steer with your own RC transmitt
 
 - **Free driving:** six cone exercises on a parking lot that teach steering back to center in time, plus driving without any exercise on the lot or in an indoor hall.
 - **Race track:** braking points and corners on an asphalt track or a carpet track. First guided, then with brake boards only, then on your own. Drive full laps or repeat a single corner.
-- **Your transmitter:** any transmitter that shows up as a USB game controller. Steering expo and EPA (left and right separately) can be set in the app.
+- **Your transmitter:** any transmitter that shows up as a USB game controller. Steering expo and EPA for steering, throttle and brake can be set in the app.
 - **Languages:** English, German, French and Spanish, for text and voice. French and Spanish have not been proofread by a native speaker yet.
 
 **[User guide with screenshots](docs/guide.md)** · **[Downloads](https://github.com/Silberkorn/late-apex-rc/releases)** · **[Contributing, also with AI agents](CONTRIBUTING.md)**
@@ -54,7 +54,7 @@ npm run app
 
 ## What you cannot adjust yet
 
-To keep things simple, the car itself cannot be tuned so far: no motor power, no geometry, no setup such as springs, dampers, tires or gearing. You choose between ready-made cars. Only the steering has settings, expo and EPA.
+To keep things simple, the car itself cannot be tuned so far: no motor power, no geometry, no setup such as springs, dampers, tires or gearing. You choose between ready-made cars. What you can set is steering expo and EPA for steering, throttle and brake.
 
 ## How accurate is it?
 

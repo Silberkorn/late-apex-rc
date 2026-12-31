@@ -16,7 +16,7 @@ import { makeCone, updateCones } from './session/cones';
 import { ParkingSession, type ParkingEvent } from './session/parkingSession';
 import { buildCircuit, LAPS_PER_STINT, RaceSession, TRIES_PER_DRILL, type Circuit, type RaceEvent } from './session/raceSession';
 import { holdSpeed, idealSteer, raceDriver } from './sim/autopilot';
-import { Car, type DriverInput } from './sim/car';
+import { Car, lever, type DriverInput } from './sim/car';
 import { CARS, type CarId } from './sim/carSpec';
 import { Hud } from './ui/hud';
 import { RadioNav } from './ui/radioNav';
@@ -47,7 +47,7 @@ export class App {
   private readonly gamepad = new GamepadInput(
     (id) => this.store.data.calibrations[id],
     (id) => this.store.data.expo[id] ?? 0,
-    (id) => this.store.data.epa[id] ?? FULL_EPA,
+    (id) => ({ ...FULL_EPA, ...this.store.data.epa[id] }),
   );
   private readonly nav = new RadioNav();
   private readonly stage: Stage;
@@ -78,7 +78,7 @@ export class App {
 
   private tick(dt: number): void {
     const input = this.readInput(dt);
-    if (this.screen) this.nav.update(this.screen, { steer: input.wheel, throttle: input.throttle });
+    if (this.screen) this.nav.update(this.screen, { steer: input.wheel, throttle: lever(input) });
     this.activity.update(dt, input);
     this.stage.render(dt);
   }
@@ -92,13 +92,14 @@ export class App {
       steer: clamp(radio.steer + (useKeys ? keys.steer : 0), -1, 1),
       wheel: clamp(radio.wheel + (useKeys ? keys.steer : 0), -1, 1),
       throttle: clamp(radio.throttle + (useKeys ? keys.throttle : 0), -1, 1),
+      trigger: clamp(radio.trigger + (useKeys ? keys.throttle : 0), -1, 1),
     };
   }
 
   /** Anzeige und Sollmarke zeigen das Lenkrad in der Hand, auch wenn Expo und EPA den Einschlag verändern. */
   private showWheel(hud: Hud, dt: number, input: DriverInput, guide: number): void {
     const { expo, epa } = this.gamepad;
-    hud.update(dt, input.wheel ?? undoSteering(input.steer, expo, epa), input.throttle, undoSteering(guide, expo, epa));
+    hud.update(dt, input.wheel ?? undoSteering(input.steer, expo, epa), lever(input), undoSteering(guide, expo, epa));
   }
 
   private onKey(e: KeyboardEvent): void {
@@ -155,9 +156,10 @@ export class App {
   }
 
   private circuit(track = this.store.data.settings.raceTrack, car: CarId = this.store.data.settings.raceCar): Circuit {
-    const key = `${track}/${car}`;
+    const { gas, brake } = this.gamepad.epa;
+    const key = [track, car, gas, brake].join('/');
     let c = this.circuits.get(key);
-    if (!c) this.circuits.set(key, (c = buildCircuit(TRACKS[track], CARS[car])));
+    if (!c) this.circuits.set(key, (c = buildCircuit(TRACKS[track], CARS[car], { gas, brake })));
     return c;
   }
 
@@ -290,7 +292,10 @@ export class App {
     if (!pad || !this.gamepad.ready) return this.calibrate(() => this.expoMenu());
     const view = screens.expoScreen(padName(pad.id), this.gamepad.expo, this.gamepad.epa, {
       expo: (expo) => this.store.update((d) => void (d.expo[pad.id] = expo)),
-      epa: (epa) => this.store.update((d) => void (d.epa[pad.id] = epa)),
+      epa: (epa) => {
+        this.store.update((d) => void (d.epa[pad.id] = epa));
+        this.circuits.clear();
+      },
       back: () => this.home(),
     });
     this.show(view.root, 'expo/mehr');

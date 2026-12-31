@@ -1,4 +1,4 @@
-import type { CarSpec } from '../sim/carSpec';
+import type { CarSpec, PedalLimits } from '../sim/carSpec';
 import { dragForce, GRAVITY, motorForce } from '../sim/carSpec';
 import { clamp, type Vec2 } from './math';
 import { Path } from './path';
@@ -75,11 +75,11 @@ export interface SpeedProfile {
 const GRIP_USE = 0.86;
 const BRAKE_USE = 0.72;
 
-export function computeSpeedProfile(line: Path, spec: CarSpec): SpeedProfile {
+export function computeSpeedProfile(line: Path, spec: CarSpec, pedals: PedalLimits = { gas: 1, brake: 1 }): SpeedProfile {
   const n = line.points.length;
   const ds = line.step;
   const aLat = spec.grip * GRAVITY * GRIP_USE;
-  const aBrake = Math.min(spec.brakeForce / spec.mass, spec.grip * GRAVITY) * BRAKE_USE;
+  const aBrake = Math.min((spec.brakeForce * pedals.brake) / spec.mass, spec.grip * GRAVITY) * BRAKE_USE;
   const smooth = smoothCurvature(line, 4);
   const corner = Float64Array.from(smooth, (k) => Math.min(spec.topSpeed, Math.sqrt(aLat / Math.max(1e-4, Math.abs(k)))));
   const lateralShare = (v: number, i: number) => Math.sqrt(Math.max(0, 1 - ((v * v * Math.abs(smooth[i]!)) / aLat) ** 2));
@@ -96,7 +96,7 @@ export function computeSpeedProfile(line: Path, spec: CarSpec): SpeedProfile {
   for (let k = 0; k < 2 * n; k++) {
     const i = k % n;
     const prev = target[(i - 1 + n) % n]!;
-    const drive = (motorForce(spec, prev, 1) - dragForce(prev)) / spec.mass;
+    const drive = (motorForce(spec, prev, pedals.gas) - dragForce(prev)) / spec.mass;
     const a = Math.min(drive, aLat) * lateralShare(prev, i);
     target[i] = Math.min(brakeLimit[i]!, Math.sqrt(prev * prev + 2 * a * ds));
   }

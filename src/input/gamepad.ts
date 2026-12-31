@@ -1,7 +1,7 @@
 import type { DriverInput } from '../sim/car';
 import { t } from '../i18n';
 import { applyCalibration, type Calibration } from './calibration';
-import { applySteering, FULL_EPA, type Epa } from './epa';
+import { applySteering, applyTrigger, FULL_EPA, type Epa } from './epa';
 import type { InputSource } from './types';
 
 const ACTIVITY = 0.15;
@@ -69,8 +69,9 @@ export class GamepadInput implements InputSource {
   read(): Required<DriverInput> {
     const pad = this.active;
     const calibration = pad && this.calibrationFor(pad.id);
-    if (!pad || !calibration) return { steer: 0, throttle: 0, wheel: 0 };
-    const { steer: wheel, throttle } = applyCalibration(pad.axes, calibration);
-    return { steer: applySteering(wheel, this.expoFor(pad.id), this.epaFor(pad.id)), throttle, wheel };
+    if (!pad || !calibration) return { steer: 0, throttle: 0, wheel: 0, trigger: 0 };
+    const { steer: wheel, throttle: trigger } = applyCalibration(pad.axes, calibration);
+    const epa = this.epaFor(pad.id);
+    return { steer: applySteering(wheel, this.expoFor(pad.id), epa), throttle: applyTrigger(trigger, epa), wheel, trigger };
   }
 }

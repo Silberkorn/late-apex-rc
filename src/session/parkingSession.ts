@@ -4,7 +4,7 @@ import type { HelpLevel } from '../core/storage';
 import type { BuiltLesson } from '../courses/parking';
 import { GATE_WIDTH } from '../courses/parking';
 import { holdSpeed, idealSteer } from '../sim/autopilot';
-import { Car, type DriverInput } from '../sim/car';
+import { Car, lever, type DriverInput } from '../sim/car';
 import { CARS } from '../sim/carSpec';
 import { makeCone, updateCones, type Cone } from './cones';
 
@@ -52,7 +52,7 @@ export class ParkingSession {
     const { car, coach } = this;
     const { path, lesson } = this.course;
     if (this.state === 'ready') {
-      if (input.throttle < 0.4) return [];
+      if (lever(input) < 0.4) return [];
       this.state = 'driving';
       return [{ type: 'start' }];
     }

@@ -236,11 +236,11 @@ export function expoScreen(pad: string, initialExpo: number, initialEpa: Epa, a:
   let epa: Epa = { ...initialEpa };
   const graph = expoGraph();
   const effect = h('p', { class: 'note' });
-  const values = { expo: h('output', { class: 'expo-value', 'aria-live': 'polite' }), left: h('output', { class: 'expo-value', 'aria-live': 'polite' }), right: h('output', { class: 'expo-value', 'aria-live': 'polite' }) };
+  const output = () => h('output', { class: 'expo-value', 'aria-live': 'polite' });
+  const values = { expo: output(), left: output(), right: output(), gas: output(), brake: output() };
   const show = () => {
     values.expo.textContent = percent(expo);
-    values.left.textContent = percent(epa.left);
-    values.right.textContent = percent(epa.right);
+    for (const end of ['left', 'right', 'gas', 'brake'] as const) values[end].textContent = percent(epa[end]);
     effect.textContent = expo === 0 ? t.expo.off : t.expo.effect(number(applyExpo(0.5, expo) * 100, 0));
     graph.draw(expo, epa);
   };
@@ -258,8 +258,8 @@ export function expoScreen(pad: string, initialExpo: number, initialEpa: Epa, a:
       button(t.expo.more, step(1), { class: 'painted', 'data-key': `${key}/mehr` }),
     );
   };
-  const changeEpa = (side: keyof Epa) => (direction: 1 | -1) => {
-    epa = { ...epa, [side]: stepEpa(epa[side], direction) };
+  const changeEpa = (end: keyof Epa) => (direction: 1 | -1) => {
+    epa = { ...epa, [end]: stepEpa(epa[end], direction) };
     a.epa(epa);
   };
   show();
@@ -280,6 +280,9 @@ export function expoScreen(pad: string, initialExpo: number, initialEpa: Epa, a:
           h('p', { class: 'expo-lead' }, t.expo.epaLead),
           stepper('left', t.expo.epaLeft, changeEpa('left')),
           stepper('right', t.expo.epaRight, changeEpa('right')),
+          stepper('gas', t.expo.epaGas, changeEpa('gas')),
+          stepper('brake', t.expo.epaBrake, changeEpa('brake')),
+          h('p', { class: 'note' }, t.expo.epaPedals),
           h('p', { class: 'note' }, t.expo.note(pad)),
           h('div', { class: 'actions' }, button(t.common.done, a.back, { class: 'primary' })),
         ),

@@ -9,7 +9,12 @@ export interface DriverInput {
   throttle: number;
   /** Stellung des Lenkrads in der Hand, falls sie wegen Expo oder EPA von `steer` abweicht */
   wheel?: number;
+  /** Stellung des Gashebels in der Hand, falls sie wegen EPA von `throttle` abweicht */
+  trigger?: number;
 }
+
+/** Was die Hand am Hebel macht; EPA ändert daran nichts. */
+export const lever = (input: DriverInput): number => input.trigger ?? input.throttle;
 
 export interface Surface {
   /** Faktor auf den Grip, 1 = Fahrbahn */

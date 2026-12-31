@@ -48,12 +48,16 @@ More keys: **C** changes the view, **R** restarts or resets the car, **M** switc
 
 Open “Expo and EPA” on the start screen.
 
-![Expo at 30 %, EPA left at 85 %, with the resulting curve](images/en/expo.jpg)
+![Expo and EPA for steering, throttle and brake, with the steering curve](images/en/expo.jpg)
 
 - **Expo** (0 to 80 %) makes the steering finer around center.
-- **EPA** (30 to 100 %) limits full lock, separately for left and right. 100 % is everything the car can do. If you set it too low, tight turns no longer work.
+- **EPA left and right** (30 to 100 %) limits full lock on each side. 100 % is everything the car can do. If you set it too low, tight turns no longer work.
+- **EPA throttle** limits the throttle. The car accelerates less and has a lower top speed, which is handy for beginners.
+- **EPA brake** limits the brake. The braking distance gets longer. If the car hangs on a barrier, reversing is weaker too.
 
-The orange dot moves as you turn the wheel, so you see the effect right away. Both values are saved for each transmitter. If your transmitter already has expo, set it to 0 there, otherwise it counts twice.
+Target speed, braking points and ideal lap time adapt to your throttle and brake limits.
+
+The orange dot moves as you turn the wheel, so you see the effect right away. All values are saved for each transmitter. If your transmitter already has expo, set it to 0 there, otherwise it counts twice.
 
 ## 5. Free driving: the cone exercises
 
@@ -145,6 +149,7 @@ The distances in meters are valid for the simulation. What you take to the real 
 | No throttle during setup | The throttle lock on the transmitter is usually on. Disconnect the car battery first, then release the lock. |
 | The car pulls to one side | Repeat “Set up transmitter” and leave wheel and trigger centered at the first step. |
 | Tight turns do not work | Check EPA, it may be set too low. |
+| The car is slow or brakes badly | Check EPA for throttle and brake. |
 | No sound | Press **M**. |
 | The picture is not smooth | The app lowers resolution and grass by itself after a moment. Closing other programs helps too. |
 

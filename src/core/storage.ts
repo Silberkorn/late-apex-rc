@@ -15,8 +15,8 @@ export interface SaveData {
   calibrations: Record<string, Calibration>;
   /** Expo der Lenkung 0..0,8 je Gerät */
   expo: Record<string, number>;
-  /** Größter Einschlag 0,3..1 je Gerät und Seite; fehlt = 100 % */
-  epa: Record<string, Epa>;
+  /** Endpunkte 0,3..1 je Gerät für Lenkung, Gas und Bremse; was fehlt, steht auf 100 % */
+  epa: Record<string, Partial<Epa>>;
   /** Sterne je Übung und Hilfestufe, Schlüssel `übung/hilfe` */
   stars: Record<string, number>;
   /** Bestzeit je Strecke und Auto, Schlüssel `strecke/auto` */

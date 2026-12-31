@@ -24,7 +24,7 @@ A change is finished when `npm run check`, `npm test` and `npm run build` pass.
 - Texts must work for children from age 6: short sentences, one hint at a time.
 - The areas are called “Freies Fahren” / “Free driving” and “Rennstrecke” / “Race track”. No personal names.
 - Transmitters are called “Fernsteuerung”, “Sender” or “transmitter”, never by model name. Only the name reported by the connected device is shown.
-- Expo and EPA (`src/input/expo.ts`, `src/input/epa.ts`) act between wheel and car. Display, target mark and menus use the wheel position (`wheel`); physics and scoring use the steering angle (`steer`).
+- Expo and EPA (`src/input/expo.ts`, `src/input/epa.ts`) act between transmitter and car. Display, target mark, menus and start signals use what the hand does (`wheel`, `trigger` via `lever()`); the physics use the limited values (`steer`, `throttle`), and so does the judging of steering. `buildCircuit` gets the throttle and brake limits so that braking points stay reachable.
 - Everything must be operable with the transmitter alone (`data-nav`, `data-back`).
 - The default view is the driver's view from the fixed stand. Driving aids must stay clearly visible from there.
 - Time-critical hints are sounds, not only speech.

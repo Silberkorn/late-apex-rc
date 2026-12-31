@@ -48,12 +48,16 @@ Weitere Tasten: **C** wechselt die Ansicht, **R** startet neu oder setzt das Aut
 
 Öffne auf der Startseite „Expo und EPA“.
 
-![Expo 30 %, EPA links 85 %, daneben die Kennlinie](images/de/expo.jpg)
+![Expo und EPA für Lenkung, Gas und Bremse, daneben die Kennlinie der Lenkung](images/de/expo.jpg)
 
 - **Expo** (0 bis 80 %) macht die Lenkung um die Mitte feiner.
-- **EPA** (30 bis 100 %) begrenzt den vollen Einschlag, links und rechts getrennt. 100 % ist alles, was das Auto kann. Mit zu wenig gehen enge Kurven nicht mehr.
+- **EPA links und rechts** (30 bis 100 %) begrenzt den vollen Einschlag je Seite. 100 % ist alles, was das Auto kann. Mit zu wenig gehen enge Kurven nicht mehr.
+- **EPA Gas** begrenzt das Gas. Das Auto beschleunigt schwächer und wird nicht so schnell, praktisch für den Anfang.
+- **EPA Bremse** begrenzt die Bremse. Der Bremsweg wird länger. Hängt das Auto an einer Bande, ist auch das Rückwärtsfahren schwächer.
 
-Der orange Punkt wandert mit, wenn du am Lenkrad drehst. So siehst du die Wirkung sofort. Beide Werte werden je Fernsteuerung gespeichert. Ist am Sender schon Expo eingestellt, stell es dort auf 0, sonst wirkt es doppelt.
+Solltempo, Bremspunkte und ideale Rundenzeit passen sich an deine Grenzen für Gas und Bremse an.
+
+Der orange Punkt wandert mit, wenn du am Lenkrad drehst. So siehst du die Wirkung sofort. Alle Werte werden je Fernsteuerung gespeichert. Ist am Sender schon Expo eingestellt, stell es dort auf 0, sonst wirkt es doppelt.
 
 ## 5. Freies Fahren: die Pylonen-Übungen
 
@@ -145,6 +149,7 @@ Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Abl
 | Kein Gas beim Einrichten | Meist ist die Gassperre am Sender aktiv. Erst das Auto stromlos machen, dann die Sperre lösen. |
 | Das Auto zieht zur Seite | „Fernsteuerung einrichten“ wiederholen und beim ersten Schritt Lenkrad und Hebel in der Mitte lassen. |
 | Enge Kurven gehen nicht | EPA prüfen, vielleicht ist es zu niedrig. |
+| Das Auto ist langsam oder bremst schlecht | EPA für Gas und Bremse prüfen. |
 | Kein Ton | **M** drücken. |
 | Das Bild ruckelt | Die App senkt Auflösung und Grasmenge nach kurzer Zeit von selbst. Andere Programme schließen hilft auch. |
 

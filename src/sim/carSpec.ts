@@ -95,6 +95,12 @@ export function motorForce(spec: CarSpec, speed: number, throttle: number): numb
   return spec.driveForce * Math.min(throttle, Math.max(0, (throttle * 1.04 - speed / spec.topSpeed) * 2));
 }
 
+/** Wie viel von Gas und Bremse der Fahrer höchstens abruft, 0..1 */
+export interface PedalLimits {
+  gas: number;
+  brake: number;
+}
+
 const ROLLING_DRAG = 0.7;
 const AIR_DRAG = 0.012;
 

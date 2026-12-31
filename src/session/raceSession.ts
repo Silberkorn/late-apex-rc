@@ -5,8 +5,8 @@ import { computeRacingLine, computeSpeedProfile, evenRoom, type Room, type Speed
 import { buildTrackCenter, type Track } from '../courses/track';
 import { idealSteer } from '../sim/autopilot';
 import { Barriers } from '../sim/barriers';
-import { Car, type DriverInput } from '../sim/car';
-import type { CarSpec } from '../sim/carSpec';
+import { Car, lever, type DriverInput } from '../sim/car';
+import type { CarSpec, PedalLimits } from '../sim/carSpec';
 
 export interface Circuit {
   track: Track;
@@ -22,12 +22,13 @@ export interface Circuit {
 
 const EDGE_MARGIN = 0.35;
 
-export function buildCircuit(track: Track, spec: CarSpec): Circuit {
+/** Mit `pedals` rücken Bremspunkte und Solltempo dorthin, wo sie bei begrenztem Gas und begrenzter Bremse liegen. */
+export function buildCircuit(track: Track, spec: CarSpec, pedals?: PedalLimits): Circuit {
   const center = buildTrackCenter(track);
   const barriers = track.barriers ? new Barriers(track.barriers) : null;
   const room = barriers ? roomBetween(barriers, center, track.width / 2) : evenRoom(center, track.width / 2);
   const line = computeRacingLine(center, { left: room.left.map((w) => w - EDGE_MARGIN), right: room.right.map((w) => w - EDGE_MARGIN) });
-  const profile = computeSpeedProfile(line, { ...spec, grip: spec.grip * track.surface.grip });
+  const profile = computeSpeedProfile(line, { ...spec, grip: spec.grip * track.surface.grip }, pedals);
   return { track, center, room, barriers, line, profile, corners: buildRaceCorners(center, line, profile, track.cornerIds) };
 }
 
@@ -147,7 +148,7 @@ export class RaceSession {
     const { line, center, track, barriers } = this.circuit;
     if (this.state === 'finished') return [];
     if (this.state === 'ready') {
-      if (input.throttle < 0.3) return [];
+      if (lever(input) < 0.3) return [];
       this.state = 'driving';
       return [{ type: 'start' }];
     }
@@ -175,7 +176,7 @@ export class RaceSession {
     const target = this.options.corner === undefined ? null : this.circuit.corners[this.options.corner];
     // Beim Üben einer Kurve führt der Anlauf durch die Kurve davor; die zählt nicht.
     const events: RaceEvent[] = coach
-      .update({ dt, s: p.s, offset: p.offset, speed: car.speed, throttle: input.throttle, onTrack: this.onTrack, hit: this.impact > HARD_HIT })
+      .update({ dt, s: p.s, offset: p.offset, speed: car.speed, throttle: lever(input), onTrack: this.onTrack, hit: this.impact > HARD_HIT })
       .filter((e) => !target || e.type !== 'corner' || e.result.corner === target);
     for (const e of events) if (e.type === 'corner') this.lapResults.push(e.result);
 
@@ -198,7 +199,7 @@ export class RaceSession {
       if (this.laps.length >= LAPS_PER_STINT) events.push(this.finish());
     }
 
-    const stuck = car.speed < 0.5 && (!this.onTrack || (this.sinceContact < 0.5 && Math.abs(input.throttle) > 0.2));
+    const stuck = car.speed < 0.5 && (!this.onTrack || (this.sinceContact < 0.5 && Math.abs(lever(input)) > 0.2));
     this.stuckFor = stuck || (barriers && !this.onTrack) ? this.stuckFor + dt : 0;
     if (this.stuckFor > 2) events.push(...this.rescue());
     return events;
