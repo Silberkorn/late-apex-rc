@@ -1,5 +1,7 @@
 # LateApexRC: rules for coding agents
 
+The app only contacts GitHub, once at startup, to look for a newer version (`src/core/update.ts`). Release tags must look like `v0.1.2`, otherwise nobody gets the notice.
+
 The name is written as one word, LateApexRC. Only the repository address and the package name are `late-apex-rc`.
 
 RC car driving trainer. TypeScript, Three.js, Electron. Read this file before you change anything. How people and agents work together here is described in [CONTRIBUTING.md](CONTRIBUTING.md).

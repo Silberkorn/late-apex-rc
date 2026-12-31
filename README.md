@@ -39,6 +39,8 @@ The builds are not signed with a developer certificate, so your system will warn
 - **macOS:** try to open the app once, then allow it under System Settings, Privacy & Security.
 - **Windows:** choose “More info”, then “Run anyway”.
 
+When it starts, the app asks GitHub whether there is a newer version and shows a notice on the start screen. It sends nothing about you or your driving, and it also works offline.
+
 ## Run from source
 
 You need [Node.js](https://nodejs.org) 22.12 or newer.

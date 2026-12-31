@@ -150,6 +150,7 @@ The distances in meters are valid for the simulation. What you take to the real 
 | The car pulls to one side | Repeat “Set up transmitter” and leave wheel and trigger centered at the first step. |
 | Tight turns do not work | Check EPA, it may be set too low. |
 | The car is slow or brakes badly | Check EPA for throttle and brake. |
+| A blue bar says that a new version is out | Click “Download”, install it, done. Stars, best laps and settings are kept. |
 | No sound | Press **M**. |
 | The picture is not smooth | The app lowers resolution and grass by itself after a moment. Closing other programs helps too. |
 

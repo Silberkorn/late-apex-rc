@@ -39,6 +39,8 @@ Die Pakete sind nicht mit einem Entwicklerzertifikat signiert. Beim ersten Start
 - **macOS:** Einmal versuchen, die App zu öffnen, dann unter Systemeinstellungen, Datenschutz & Sicherheit erlauben.
 - **Windows:** „Weitere Informationen“, dann „Trotzdem ausführen“.
 
+Beim Start fragt die App bei GitHub nach, ob es eine neuere Version gibt, und zeigt dann einen Hinweis auf der Startseite. Über dich oder deine Fahrten schickt sie nichts, und sie läuft auch ohne Internet.
+
 ## Aus dem Quellcode starten
 
 Du brauchst [Node.js](https://nodejs.org) ab Version 22.12.

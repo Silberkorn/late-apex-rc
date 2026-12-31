@@ -43,6 +43,10 @@ export interface HomeActions {
   language(id: Language): void;
 }
 
+/** Hinweis auf eine neue Version; steht auf der Startseite im Platzhalter `data-update`. */
+export const updateNotice = (version: string, current: string, download: () => void): HTMLElement =>
+  h('div', { class: 'radio-bar update', role: 'status', 'data-update': true }, h('p', {}, t.home.update(version, current)), button(t.home.download, download, { class: 'quiet', 'data-key': 'download' }));
+
 export function homeScreen(a: HomeActions): HTMLElement {
   return h(
     'main',
@@ -66,9 +70,14 @@ export function homeScreen(a: HomeActions): HTMLElement {
     ),
     h(
       'footer',
-      { class: 'radio-bar' },
-      h('p', { 'data-radio-status': true, 'aria-live': 'polite' }),
-      h('div', { class: 'radio-actions' }, button(t.expo.title, a.expo, { class: 'quiet' }), button(t.radio.setUp, a.calibrate, { class: 'quiet' })),
+      {},
+      h('div', { 'data-update': true, hidden: true }),
+      h(
+        'div',
+        { class: 'radio-bar' },
+        h('p', { 'data-radio-status': true, 'aria-live': 'polite' }),
+        h('div', { class: 'radio-actions' }, button(t.expo.title, a.expo, { class: 'quiet' }), button(t.radio.setUp, a.calibrate, { class: 'quiet' })),
+      ),
     ),
     // Jede Sprache steht in ihrer eigenen Schreibweise da, damit man sie auch in einer fremden wiederfindet.
     h(

@@ -150,6 +150,7 @@ Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Abl
 | Das Auto zieht zur Seite | „Fernsteuerung einrichten“ wiederholen und beim ersten Schritt Lenkrad und Hebel in der Mitte lassen. |
 | Enge Kurven gehen nicht | EPA prüfen, vielleicht ist es zu niedrig. |
 | Das Auto ist langsam oder bremst schlecht | EPA für Gas und Bremse prüfen. |
+| Ein blauer Balken meldet eine neue Version | Auf „Herunterladen“ klicken und installieren. Sterne, Bestzeiten und Einstellungen bleiben erhalten. |
 | Kein Ton | **M** drücken. |
 | Das Bild ruckelt | Die App senkt Auflösung und Grasmenge nach kurzer Zeit von selbst. Andere Programme schließen hilft auch. |
 

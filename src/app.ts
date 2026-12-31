@@ -2,6 +2,7 @@ import { CoachAudio } from './coach/audio';
 import { clamp } from './core/math';
 import type { Path } from './core/path';
 import { Store, type HelpLevel } from './core/storage';
+import { checkForUpdate, downloadPage } from './core/update';
 import { TRACKS } from './courses/tracks';
 import { buildLesson, LESSONS } from './courses/parking';
 import { CalibrationWizard } from './input/calibration';
@@ -55,6 +56,7 @@ export class App {
   private screen: HTMLElement | null = null;
   private readonly lessonPaths = new Map<string, Path>(LESSONS.map((l) => [l.id, buildLesson(l).path]));
   private readonly circuits = new Map<string, Circuit>();
+  private newVersion: string | null = null;
 
   constructor(canvas: HTMLCanvasElement, private readonly overlay: HTMLElement) {
     this.useLanguage(this.store.data.settings.language ?? preferredLanguage(navigator.languages));
@@ -66,6 +68,10 @@ export class App {
     for (const type of ['pointerdown', 'keydown'] as const) window.addEventListener(type, () => this.audio.unlock());
     window.addEventListener('keydown', (e) => this.onKey(e));
     this.home();
+    void checkForUpdate(__APP_VERSION__).then((version) => {
+      this.newVersion = version;
+      this.showUpdate();
+    });
     let last = performance.now();
     const frame = (now: number) => {
       const dt = clamp((now - last) / 1000, 0, MAX_FRAME);
@@ -169,6 +175,13 @@ export class App {
     this.demoRace();
     const actions = { parking: () => this.parkingMenu(), race: () => this.raceMenu(), calibrate: () => this.calibrate(() => this.home()), expo: () => this.expoMenu(), language: (id: Language) => this.chooseLanguage(id) };
     this.show(screens.homeScreen(actions), focusKey);
+    this.showUpdate();
+  }
+
+  /** Füllt den Platzhalter der Startseite; in allen anderen Ansichten stört der Hinweis nur. */
+  private showUpdate(): void {
+    const version = this.newVersion;
+    if (version) this.screen?.querySelector('[data-update]')?.replaceWith(screens.updateNotice(version, __APP_VERSION__, () => window.open(downloadPage(version))));
   }
 
   private chooseLanguage(id: Language): void {

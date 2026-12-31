@@ -50,6 +50,11 @@ button:focus-visible, button:focus { outline: 4px solid var(--hold); outline-off
 .bars i { flex: 0 0 15%; margin: 0 -12%; background: var(--brake); transform: rotate(-24deg); }
 .radio-bar { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; justify-content: space-between; padding: 0.7rem 1rem; border-radius: 8px; background: rgb(30 34 39 / 0.82); }
 
+.home footer { display: grid; gap: 0.6rem; }
+.update { background: var(--sign-blue); }
+/* Mit Hinweis ist weniger Platz: kleinere Schilder, damit im kleinsten Fenster nichts rollt. */
+.home:has(.update) .sign { width: min(38vw, 19rem, 38vh); }
+
 .languages { position: absolute; top: clamp(1rem, 3vw, 2.5rem); right: clamp(1rem, 3vw, 2.5rem); display: flex; gap: 0.25rem; padding: 0.35rem; border-radius: 8px; background: rgb(30 34 39 / 0.82); }
 .languages button { padding: 0.4em 0.75em; border-radius: 5px; font-size: 1.05rem; font-weight: 600; }
 .languages button[aria-pressed='true'] { background: var(--marking); color: #1f2226; }

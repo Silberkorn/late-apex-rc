@@ -14,6 +14,8 @@ export const es: Messages = {
     stars: (count) => `${count} de 3 estrellas`,
   },
   home: {
+    update: (version: string, current: string) => `Ya está la versión ${version}. Tienes la ${current}.`,
+    download: 'Descargar',
     parking: 'Conducción libre',
     parkingHint: 'Practicar curvas con conos',
     race: 'Circuito',

@@ -16,6 +16,8 @@ export const de = {
     stars: (count: number) => `${count} von 3 Sternen`,
   },
   home: {
+    update: (version: string, current: string) => `Version ${version} ist da. Du hast ${current}.`,
+    download: 'Herunterladen',
     parking: 'Freies Fahren',
     parkingHint: 'Kurven üben mit Pylonen',
     race: 'Rennstrecke',
