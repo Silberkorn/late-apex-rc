@@ -43,6 +43,16 @@ export const en: Messages = {
     brake: 'Push the trigger all the way forward to brake and hold it.',
     done: 'All set up.',
   },
+  sound: {
+    title: 'Sound',
+    all: 'All sound',
+    voice: 'Voice',
+    signals: 'Signal tones',
+    car: 'Driving sounds',
+    hints: { all: 'Switches everything on or off, also with the M key', voice: 'Spoken hints', signals: 'Beeps for steering and braking, stars and laps', car: 'Motor, tires and falling cones' },
+    on: 'On',
+    off: 'Off',
+  },
   expo: {
     title: 'Expo and EPA',
     lead: 'Expo makes the steering finer around center.',

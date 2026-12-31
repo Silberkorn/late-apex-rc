@@ -63,6 +63,7 @@ export class App {
     this.audio = new CoachAudio();
     this.stage = new Stage(canvas);
     this.audio.setMuted(this.store.data.settings.muted);
+    this.audio.setSounds(this.store.data.settings.sounds);
     // Desktop: Ton sofort, auch wenn nur der Sender benutzt wird. Browser: erst nach der ersten Eingabe.
     this.audio.unlock();
     for (const type of ['pointerdown', 'keydown'] as const) window.addEventListener(type, () => this.audio.unlock());
@@ -110,8 +111,8 @@ export class App {
 
   private onKey(e: KeyboardEvent): void {
     if (e.code === 'KeyM') {
-      this.store.update((d) => void (d.settings.muted = !d.settings.muted));
-      this.audio.setMuted(this.store.data.settings.muted);
+      this.toggleMuted();
+      if (this.screen?.matches('.sound')) this.soundMenu((document.activeElement as HTMLElement | null)?.dataset.key);
     }
     if (this.screen) {
       if (e.code === 'Escape') this.screen.querySelector<HTMLElement>('[data-back]')?.click();
@@ -130,6 +131,11 @@ export class App {
     e.preventDefault();
     const i = items.indexOf(document.activeElement as HTMLElement);
     items[i < 0 ? 0 : (i + step + items.length) % items.length]!.focus();
+  }
+
+  private toggleMuted(): void {
+    this.store.update((d) => void (d.settings.muted = !d.settings.muted));
+    this.audio.setMuted(this.store.data.settings.muted);
   }
 
   private toggleCamera(): void {
@@ -173,7 +179,7 @@ export class App {
 
   private home(focusKey?: string): void {
     this.demoRace();
-    const actions = { parking: () => this.parkingMenu(), race: () => this.raceMenu(), calibrate: () => this.calibrate(() => this.home()), expo: () => this.expoMenu(), language: (id: Language) => this.chooseLanguage(id) };
+    const actions = { parking: () => this.parkingMenu(), race: () => this.raceMenu(), calibrate: () => this.calibrate(() => this.home()), expo: () => this.expoMenu(), sound: () => this.soundMenu(), language: (id: Language) => this.chooseLanguage(id) };
     this.show(screens.homeScreen(actions), focusKey);
     this.showUpdate();
   }
@@ -300,6 +306,25 @@ export class App {
   }
 
   /** Expo und EPA gehören zum Sender: Jede Fernsteuerung merkt sich ihre eigenen Werte. */
+  private soundMenu(focusKey = 'sound/all'): void {
+    const { muted, sounds } = this.store.data.settings;
+    this.show(
+      screens.soundScreen(muted, sounds, {
+        toggleAll: () => {
+          this.toggleMuted();
+          this.soundMenu('sound/all');
+        },
+        toggle: (id) => {
+          this.store.update((d) => void (d.settings.sounds = { ...sounds, [id]: !sounds[id] }));
+          this.audio.setSounds(this.store.data.settings.sounds);
+          this.soundMenu(`sound/${id}`);
+        },
+        back: () => this.home(),
+      }),
+      focusKey,
+    );
+  }
+
   private expoMenu(): void {
     const pad = this.gamepad.active;
     if (!pad || !this.gamepad.ready) return this.calibrate(() => this.expoMenu());

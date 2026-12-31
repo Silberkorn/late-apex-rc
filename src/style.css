@@ -135,6 +135,13 @@ button:focus-visible, button:focus { outline: 4px solid var(--hold); outline-off
 .expo-curve { fill: none; stroke: var(--marking); stroke-width: 4; stroke-linejoin: round; }
 .expo-dot { fill: var(--cone); }
 
+.switches { display: grid; gap: 0.7rem; max-width: 40rem; }
+.switch { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1.5rem; align-items: center; padding: 0.8rem 1.1rem; border: 3px solid var(--marking); border-radius: 6px; text-align: left; }
+.switch strong { font: 700 1.35rem/1.2 var(--sign); }
+.switch-state { grid-area: 1 / 2 / span 2; min-width: 3.2em; padding: 0.3em 0.6em; border-radius: 5px; text-align: center; font: 700 1.2rem/1.2 var(--sign); background: var(--asphalt-deep); }
+.switch[aria-pressed='true'] .switch-state { background: var(--marking); color: #1f2226; }
+.switch.dimmed { opacity: 0.55; }
+
 /* Ergebnis einer Pylonen-Übung: Fahrspur bleibt oben sichtbar */
 .result { display: grid; align-content: end; justify-items: center; gap: 0.9rem; padding: 2rem; text-align: center; background: linear-gradient(transparent 45%, rgb(30 34 39 / 0.94) 72%); }
 .result h1 { max-width: 26ch; }

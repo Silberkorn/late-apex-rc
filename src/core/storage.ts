@@ -9,6 +9,18 @@ const VERSION = 1;
 
 export type HelpLevel = 'full' | 'some' | 'none';
 
+/** Was zu hören ist, einzeln abschaltbar */
+export interface Sounds {
+  /** Gesprochene Ansagen */
+  voice: boolean;
+  /** Hinweistöne zum Lenken und Bremsen, für Sterne und Runden */
+  signals: boolean;
+  /** Motor, Reifen, umfallende Pylonen */
+  car: boolean;
+}
+
+export const ALL_SOUNDS: Readonly<Sounds> = { voice: true, signals: true, car: true };
+
 export interface SaveData {
   version: number;
   /** Schlüssel: Gerätekennung aus der Gamepad-Schnittstelle */
@@ -24,7 +36,11 @@ export interface SaveData {
   settings: {
     /** null = noch nicht gewählt, dann gilt die Sprache des Systems */
     language: Language | null;
-    camera: 'stand' | 'chase'; muted: boolean; parkingHelp: HelpLevel; raceHelp: HelpLevel; raceCar: 'stock' | 'club'; raceTrack: TrackId;
+    camera: 'stand' | 'chase';
+    /** Alles stumm (Taste M); `sounds` bleibt dabei erhalten */
+    muted: boolean;
+    sounds: Sounds;
+    parkingHelp: HelpLevel; raceHelp: HelpLevel; raceCar: 'stock' | 'club'; raceTrack: TrackId;
   };
 }
 
@@ -35,7 +51,7 @@ const empty = (): SaveData => ({
   epa: {},
   stars: {},
   bestLaps: {},
-  settings: { language: null, camera: 'stand', muted: false, parkingHelp: 'full', raceHelp: 'full', raceCar: 'stock', raceTrack: 'club' },
+  settings: { language: null, camera: 'stand', muted: false, sounds: { ...ALL_SOUNDS }, parkingHelp: 'full', raceHelp: 'full', raceCar: 'stock', raceTrack: 'club' },
 });
 
 export class Store {

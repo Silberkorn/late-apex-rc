@@ -10,7 +10,7 @@ LateApexRC läuft mit jeder Fernsteuerung, die sich am Computer als USB-Gamecont
 
 | Fernsteuerung | Stand | Hinweise |
 |---|---|---|
-| RadioMaster MT12 | **Mit LateApexRC getestet**, am Mac mit Apple-Chip | Beim Anstecken „Joystick“ wählen. [EdgeTX-Anleitung](https://manual.edgetx.org/color-radios/model-settings/model-setup/usb-joystick) |
+| RadioMaster MT12 | **Mit LateApexRC getestet**, unter Windows und am Mac mit Apple-Chip | Beim Anstecken „Joystick“ wählen. [EdgeTX-Anleitung](https://manual.edgetx.org/color-radios/model-settings/model-setup/usb-joystick) |
 | Futaba T10PX | Laut Handbuch, noch nicht getestet | Arbeitet per USB-Kabel als Gamecontroller. Futaba weist darauf hin, dass manche Spiele nicht gehen. [Handbuch](https://www.manualslib.com/manual/2387990/Futaba-T10px.html) |
 | FlySky Noble NB4 | Laut Handbuch, noch nicht getestet | USB-Simulator, ab Werk eingeschaltet. [Handbuch](https://static1.squarespace.com/static/5bc852d6b9144934c40d499c/t/620dbf81ebd73a7c7fc585a9/1645068232203/Noble__NB4__User__manual__202200210-EN.PDF) |
 | FlySky Noble NB4+ | Laut Handbuch, noch nicht getestet | USB-Simulator, ab Werk eingeschaltet. Sonst: System > USB Setup > USB Function. [Handbuch](https://www.flysky-eu.com/en/transmitter/nb4-plus/manual) |

@@ -42,7 +42,7 @@ Beide Hände können an der Fernsteuerung bleiben:
 | Hebel ziehen | Pfeil hoch, W | bestätigen (Tastatur: Enter) | Gas |
 | Hebel drücken | Pfeil runter, S | zurück (Tastatur: Esc) | Bremse |
 
-Weitere Tasten: **C** wechselt die Ansicht, **R** startet neu oder setzt das Auto zurück, **M** schaltet den Ton ein und aus, **Esc** beendet.
+Weitere Tasten: **C** wechselt die Ansicht, **R** startet neu oder setzt das Auto zurück, **M** schaltet den gesamten Ton ein und aus, **Esc** beendet.
 
 ## 4. Expo und EPA
 
@@ -151,7 +151,8 @@ Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Abl
 | Enge Kurven gehen nicht | EPA prüfen, vielleicht ist es zu niedrig. |
 | Das Auto ist langsam oder bremst schlecht | EPA für Gas und Bremse prüfen. |
 | Ein blauer Balken meldet eine neue Version | Auf „Herunterladen“ klicken und installieren. Sterne, Bestzeiten und Einstellungen bleiben erhalten. |
-| Kein Ton | **M** drücken. |
+| Kein Ton | **M** drücken oder auf der Startseite unter „Ton“ nachsehen. |
+| Stimme oder Pieptöne stören | Auf der Startseite unter „Ton“ schaltest du Ansagen, Hinweistöne und Fahrgeräusche einzeln ab. |
 | Das Bild ruckelt | Die App senkt Auflösung und Grasmenge nach kurzer Zeit von selbst. Andere Programme schließen hilft auch. |
 
 Kommst du nicht weiter? [Schreib ein Issue](https://github.com/Silberkorn/late-apex-rc/issues) und nenn dein System und deine Fernsteuerung.

@@ -43,6 +43,16 @@ export const fr: Messages = {
     brake: 'Pousse la gâchette à fond vers l’avant pour freiner et tiens-la.',
     done: 'Réglage terminé.',
   },
+  sound: {
+    title: 'Son',
+    all: 'Tout le son',
+    voice: 'Voix',
+    signals: 'Signaux sonores',
+    car: 'Bruits de conduite',
+    hints: { all: 'Active ou coupe tout, aussi avec la touche M', voice: 'Conseils parlés', signals: 'Bips pour braquer et freiner, étoiles et tours', car: 'Moteur, pneus et cônes renversés' },
+    on: 'Oui',
+    off: 'Non',
+  },
   expo: {
     title: 'Expo et EPA',
     lead: 'L’expo rend la direction plus fine autour du centre.',

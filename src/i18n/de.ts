@@ -45,6 +45,16 @@ export const de = {
     brake: 'Drück den Hebel ganz nach vorn auf Bremse und halte ihn.',
     done: 'Fertig eingerichtet.',
   },
+  sound: {
+    title: 'Ton',
+    all: 'Ton insgesamt',
+    voice: 'Ansagen',
+    signals: 'Hinweistöne',
+    car: 'Fahrgeräusche',
+    hints: { all: 'Schaltet alles ein oder aus, auch mit der Taste M', voice: 'Gesprochene Hinweise', signals: 'Pieptöne zum Lenken und Bremsen, Sterne und Runden', car: 'Motor, Reifen und umfallende Pylonen' },
+    on: 'An',
+    off: 'Aus',
+  },
   expo: {
     title: 'Expo und EPA',
     lead: 'Expo macht die Lenkung um die Mitte feiner.',

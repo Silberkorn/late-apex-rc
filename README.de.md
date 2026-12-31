@@ -32,7 +32,7 @@ Lade die Datei für dein System von der [Release-Seite](https://github.com/Silbe
 | Windows | `…-windows.exe`, startet ohne Installation |
 | Linux | `…-linux.AppImage`, vorher ausführbar machen |
 
-Das ist eine Public Beta. **Gestartet wurde bisher nur die Fassung für Apple-Chips.** Windows, Linux und Intel-Mac sind ungetestet, Rückmeldungen sind sehr willkommen.
+Das ist eine Public Beta. Sie läuft auf Macs mit Apple-Chip und bei einem ersten Tester unter Windows. **Linux und Intel-Mac sind noch ungetestet**, Rückmeldungen sind sehr willkommen.
 
 Die Pakete sind nicht mit einem Entwicklerzertifikat signiert. Beim ersten Start warnt deshalb das System:
 

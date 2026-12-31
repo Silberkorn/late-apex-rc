@@ -1,4 +1,5 @@
 import type { Vec2 } from '../core/math';
+import { ALL_SOUNDS, type Sounds } from '../core/storage';
 import { EngineAudio } from './engineAudio';
 import type { CarSound, Ear } from './engineSound';
 import { language, locale } from '../i18n';
@@ -11,6 +12,10 @@ import { recordings, voiceKey } from './voice';
 export class CoachAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  /** Eigene Regler für Hinweistöne und Fahrgeräusche; Ansagen werden gar nicht erst gestartet. */
+  private signals: GainNode | null = null;
+  private car: GainNode | null = null;
+  private sounds: Sounds = { ...ALL_SOUNDS };
   private engine: EngineAudio | null = null;
   private voice: SpeechSynthesisVoice | null = null;
   private muted = false;
@@ -48,6 +53,11 @@ export class CoachAudio {
       this.master = this.ctx.createGain();
       this.master.gain.value = this.muted ? 0 : 1;
       this.master.connect(this.ctx.destination);
+      this.signals = this.ctx.createGain();
+      this.car = this.ctx.createGain();
+      this.signals.connect(this.master);
+      this.car.connect(this.master);
+      this.setSounds(this.sounds);
       void this.loadClips(this.ctx);
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
@@ -57,6 +67,13 @@ export class CoachAudio {
     this.muted = muted;
     if (this.master) this.master.gain.value = muted ? 0 : 1;
     if (muted) this.hush();
+  }
+
+  setSounds(sounds: Sounds): void {
+    this.sounds = { ...sounds };
+    if (this.signals) this.signals.gain.value = sounds.signals ? 1 : 0;
+    if (this.car) this.car.gain.value = sounds.car ? 1 : 0;
+    if (!sounds.voice) this.hush();
   }
 
   private async loadClips(ctx: AudioContext): Promise<void> {
@@ -92,7 +109,7 @@ export class CoachAudio {
   }
 
   say(text: string, rate = 1.05): void {
-    if (this.muted) return;
+    if (this.muted || !this.sounds.voice) return;
     this.hush();
     const key = voiceKey(text);
     if (this.clips.has(key)) return this.play(key);
@@ -108,8 +125,8 @@ export class CoachAudio {
     speechSynthesis.speak(u);
   }
 
-  private tone(from: number, to: number, seconds: number, volume: number, type: OscillatorType = 'sine', delay = 0): void {
-    if (!this.ctx || !this.master) return;
+  private tone(from: number, to: number, seconds: number, volume: number, type: OscillatorType = 'sine', delay = 0, target = this.signals): void {
+    if (!this.ctx || !target) return;
     const t = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -120,7 +137,7 @@ export class CoachAudio {
     gain.gain.linearRampToValueAtTime(volume, t + 0.01);
     gain.gain.setValueAtTime(volume, t + Math.max(0.01, seconds - 0.05));
     gain.gain.linearRampToValueAtTime(0, t + seconds);
-    osc.connect(gain).connect(this.master);
+    osc.connect(gain).connect(target);
     osc.start(t);
     osc.stop(t + seconds + 0.02);
   }
@@ -142,7 +159,7 @@ export class CoachAudio {
   }
 
   cone(): void {
-    this.tone(180, 70, 0.14, 0.4, 'triangle');
+    this.tone(180, 70, 0.14, 0.4, 'triangle', 0, this.car);
   }
 
   star(index: number): void {
@@ -156,8 +173,8 @@ export class CoachAudio {
 
   /** Fahrklang des Autos, wie er am Standort `ear` ankommt; einmal je Bild aufrufen. */
   drive(car: CarSound & Vec2, ear: Ear): void {
-    if (!this.ctx || !this.master) return;
-    this.engine ??= new EngineAudio(this.ctx, this.master);
+    if (!this.ctx || !this.car) return;
+    this.engine ??= new EngineAudio(this.ctx, this.car);
     this.engine.update(car, ear, this.speaking !== null);
   }
 

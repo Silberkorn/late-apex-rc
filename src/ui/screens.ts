@@ -1,6 +1,6 @@
 import { TRACK_IDS, type TrackId } from '../courses/tracks';
 import type { Path } from '../core/path';
-import type { HelpLevel, SaveData } from '../core/storage';
+import type { HelpLevel, SaveData, Sounds } from '../core/storage';
 import { LESSONS } from '../courses/parking';
 import { LANGUAGE_IDS, LANGUAGES, language, t, type Language } from '../i18n';
 import type { CalibrationStep, CalibrationWizard } from '../input/calibration';
@@ -40,6 +40,7 @@ export interface HomeActions {
   race(): void;
   calibrate(): void;
   expo(): void;
+  sound(): void;
   language(id: Language): void;
 }
 
@@ -76,7 +77,7 @@ export function homeScreen(a: HomeActions): HTMLElement {
         'div',
         { class: 'radio-bar' },
         h('p', { 'data-radio-status': true, 'aria-live': 'polite' }),
-        h('div', { class: 'radio-actions' }, button(t.expo.title, a.expo, { class: 'quiet' }), button(t.radio.setUp, a.calibrate, { class: 'quiet' })),
+        h('div', { class: 'radio-actions' }, button(t.sound.title, a.sound, { class: 'quiet' }), button(t.expo.title, a.expo, { class: 'quiet' }), button(t.radio.setUp, a.calibrate, { class: 'quiet' })),
       ),
     ),
     // Jede Sprache steht in ihrer eigenen Schreibweise da, damit man sie auch in einer fremden wiederfindet.
@@ -300,6 +301,30 @@ export function expoScreen(pad: string, initialExpo: number, initialEpa: Epa, a:
     ),
     update: (wheel) => graph.point(wheel, applySteering(wheel, expo, epa)),
   };
+}
+
+export interface SoundActions {
+  toggleAll(): void;
+  toggle(id: keyof Sounds): void;
+  back(): void;
+}
+
+export function soundScreen(muted: boolean, sounds: Sounds, a: SoundActions): HTMLElement {
+  const row = (key: 'all' | keyof Sounds, on: boolean, toggle: () => void, dimmed = false) =>
+    h(
+      'button',
+      { type: 'button', class: dimmed ? 'switch dimmed' : 'switch', 'data-nav': true, 'data-key': `sound/${key}`, 'aria-pressed': String(on), onClick: toggle },
+      h('strong', {}, t.sound[key]),
+      h('span', {}, t.sound.hints[key]),
+      h('span', { class: 'switch-state', 'aria-hidden': 'true' }, on ? t.sound.on : t.sound.off),
+    );
+  return h(
+    'main',
+    { class: 'asphalt sound' },
+    h('header', {}, button(t.common.back, a.back, { class: 'quiet', 'data-back': true }), h('h1', {}, t.sound.title)),
+    h('section', { class: 'switches' }, row('all', !muted, a.toggleAll), ...(['voice', 'signals', 'car'] as const).map((id) => row(id, sounds[id], () => a.toggle(id), muted))),
+    h('div', { class: 'actions' }, button(t.common.done, a.back, { class: 'primary' })),
+  );
 }
 
 export interface ParkingResultActions {

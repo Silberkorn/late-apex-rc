@@ -10,7 +10,7 @@ LateApexRC works with any transmitter that shows up on the computer as a USB gam
 
 | Transmitter | Status | Notes |
 |---|---|---|
-| RadioMaster MT12 | **Tested with LateApexRC** on a Mac with Apple chip | Choose “Joystick” when you plug it in. [EdgeTX manual](https://manual.edgetx.org/color-radios/model-settings/model-setup/usb-joystick) |
+| RadioMaster MT12 | **Tested with LateApexRC** on Windows and on a Mac with Apple chip | Choose “Joystick” when you plug it in. [EdgeTX manual](https://manual.edgetx.org/color-radios/model-settings/model-setup/usb-joystick) |
 | Futaba T10PX | According to the manual, not tested yet | Works as a game controller over a USB cable. Futaba notes that some games cannot be used. [Manual](https://www.manualslib.com/manual/2387990/Futaba-T10px.html) |
 | FlySky Noble NB4 | According to the manual, not tested yet | USB simulator, on by default. [Manual](https://static1.squarespace.com/static/5bc852d6b9144934c40d499c/t/620dbf81ebd73a7c7fc585a9/1645068232203/Noble__NB4__User__manual__202200210-EN.PDF) |
 | FlySky Noble NB4+ | According to the manual, not tested yet | USB simulator, on by default. Otherwise: System > USB Setup > USB Function. [Manual](https://www.flysky-eu.com/en/transmitter/nb4-plus/manual) |

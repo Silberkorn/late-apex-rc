@@ -32,7 +32,7 @@ Get the file for your system from the [releases page](https://github.com/Silberk
 | Windows | `…-windows.exe`, runs without installing |
 | Linux | `…-linux.AppImage`, make it executable first |
 
-This is a public beta. **Only the Apple chip build has been run so far.** The Windows, Linux and Intel builds are untested, so reports are very welcome.
+This is a public beta. It has been run on Macs with Apple chip and, by a first tester, on Windows. **The Linux and Intel builds are untested**, so reports are very welcome.
 
 The builds are not signed with a developer certificate, so your system will warn you on first start:
 

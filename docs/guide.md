@@ -42,7 +42,7 @@ You can keep both hands on the transmitter:
 | Pull the trigger | Up arrow, W | confirm (keyboard: Enter) | throttle |
 | Push the trigger | Down arrow, S | back (keyboard: Esc) | brake |
 
-More keys: **C** changes the view, **R** restarts or resets the car, **M** switches the sound on or off, **Esc** quits.
+More keys: **C** changes the view, **R** restarts or resets the car, **M** switches all sound on or off, **Esc** quits.
 
 ## 4. Expo and EPA
 
@@ -151,7 +151,8 @@ The distances in meters are valid for the simulation. What you take to the real 
 | Tight turns do not work | Check EPA, it may be set too low. |
 | The car is slow or brakes badly | Check EPA for throttle and brake. |
 | A blue bar says that a new version is out | Click “Download”, install it, done. Stars, best laps and settings are kept. |
-| No sound | Press **M**. |
+| No sound | Press **M**, or check “Sound” on the start screen. |
+| The voice or the beeps are annoying | Under “Sound” on the start screen you can switch off voice, signal tones and driving sounds one by one. |
 | The picture is not smooth | The app lowers resolution and grass by itself after a moment. Closing other programs helps too. |
 
 Still stuck? [Open an issue](https://github.com/Silberkorn/late-apex-rc/issues) and name your system and your transmitter.

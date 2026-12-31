@@ -43,6 +43,16 @@ export const es: Messages = {
     brake: 'Empuja el gatillo a fondo hacia delante para frenar y mantenlo.',
     done: 'Configuración terminada.',
   },
+  sound: {
+    title: 'Sonido',
+    all: 'Todo el sonido',
+    voice: 'Voz',
+    signals: 'Tonos de aviso',
+    car: 'Sonidos de conducción',
+    hints: { all: 'Activa o apaga todo, también con la tecla M', voice: 'Avisos hablados', signals: 'Pitidos para girar y frenar, estrellas y vueltas', car: 'Motor, ruedas y conos caídos' },
+    on: 'Sí',
+    off: 'No',
+  },
   expo: {
     title: 'Expo y EPA',
     lead: 'El expo hace la dirección más fina cerca del centro.',
