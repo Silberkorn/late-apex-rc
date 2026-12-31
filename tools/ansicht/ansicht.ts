@@ -1,0 +1,47 @@
+/**
+ * Prüfansicht für die Grafik: freie Kamera in einer der Welten, ohne Oberfläche.
+ * Aufruf mit `npm run dev`: /tools/ansicht/index.html, dann in der Konsole
+ * `await ansicht('halle', [x, Höhe, y], [zielX, Höhe, zielY], fov)`.
+ */
+import * as THREE from 'three';
+import '@fontsource/barlow-semi-condensed/latin-700.css';
+import { TRACKS } from '../../src/courses/tracks';
+import { buildLesson, LESSONS } from '../../src/courses/parking';
+import { ParkingWorld } from '../../src/render/parkingWorld';
+import { loadPhotos } from '../../src/render/photos';
+import { Stage } from '../../src/render/stage';
+import { raceWorld } from '../../src/render/raceWorld';
+import { makeCone } from '../../src/session/cones';
+import { buildCircuit } from '../../src/session/raceSession';
+import { Car } from '../../src/sim/car';
+import { CARS } from '../../src/sim/carSpec';
+
+await loadPhotos();
+await document.fonts.load('700 20px "Barlow Semi Condensed"');
+const canvas = document.querySelector('canvas')!;
+const stage = new Stage(canvas);
+let shown = '';
+type P = [number, number, number];
+
+async function ansicht(world: 'strecke' | 'halle' | 'parkplatz', from: P, to: P, fov = 45, car: [number, number, number] = [0, 6, 0]): Promise<number> {
+  const key = world + car.join();
+  if (shown !== key) {
+    const course = buildLesson(LESSONS[3]!);
+    const circuit = buildCircuit(TRACKS[world === 'halle' ? 'hall' : 'club'], CARS.club);
+    const model = new Car(world === 'parkplatz' ? CARS.trainer : CARS.club);
+    model.reset(...car);
+    stage.show(world === 'parkplatz' ? new ParkingWorld(course.cones.map(makeCone), course, 'none') : raceWorld(circuit, 'full'), model, { x: 0, y: -3, height: 2 }, 6);
+    shown = key;
+  }
+  const camera = stage.pilot.camera;
+  stage.pilot.update = () => {
+    camera.position.set(from[0], from[1], -from[2]);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(new THREE.Vector3(to[0], to[1], -to[2]));
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  };
+  for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(() => (stage.render(1 / 60), r(0))));
+  return stage.info();
+}
+Object.assign(window, { ansicht });

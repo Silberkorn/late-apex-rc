@@ -1,0 +1,27 @@
+name: Something does not work / Fehler melden
+description: The app does not start, behaves wrongly or is not smooth
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Was ist passiert, was hast du erwartet?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it? / Wie lässt es sich nachstellen?
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Mac with Apple chip, Mac with Intel chip, Windows, Linux, Browser]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: App version and system version / Version der App und des Systems
+  - type: input
+    id: radio
+    attributes:
+      label: Transmitter or keyboard / Fernsteuerung oder Tastatur

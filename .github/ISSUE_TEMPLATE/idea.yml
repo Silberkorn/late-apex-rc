@@ -1,0 +1,14 @@
+name: Idea / Idee
+description: A new exercise, track, car or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and who does it help? / Was wünschst du dir, und wem hilft es?
+    validations: { required: true }
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who could build it? / Wer könnte es bauen?
+      options: [I would like to / Ich möchte es selbst, I would like to with an AI agent / Ich mit einem KI-Agent, Someone else / Jemand anderes]

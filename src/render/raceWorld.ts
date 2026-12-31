@@ -1,0 +1,12 @@
+import type { HelpLevel } from '../core/storage';
+import type { Circuit } from '../session/raceSession';
+import { HallWorld } from './hallWorld';
+import type { World } from './stage';
+import { TrackWorld } from './trackWorld';
+
+/** Kulisse zu einer Strecke. Strecken ohne eigene Welt stehen im Freien auf der Wiese. */
+const worlds: Record<string, (circuit: Circuit, help: HelpLevel) => World> = {
+  hall: (circuit, help) => new HallWorld(circuit, help),
+};
+
+export const raceWorld = (circuit: Circuit, help: HelpLevel): World => (worlds[circuit.track.id] ?? ((c, h) => new TrackWorld(c, h)))(circuit, help);

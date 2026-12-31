@@ -1,0 +1,82 @@
+import type { TrackId } from '../courses/tracks';
+import type { Language } from '../i18n';
+import type { Calibration } from '../input/calibration';
+import type { Epa } from '../input/epa';
+
+/** Früherer Name der App. Nicht ändern, sonst sind alle gespeicherten Daten weg. */
+const KEY = 'rc-fahrtrainer';
+const VERSION = 1;
+
+export type HelpLevel = 'full' | 'some' | 'none';
+
+export interface SaveData {
+  version: number;
+  /** Schlüssel: Gerätekennung aus der Gamepad-Schnittstelle */
+  calibrations: Record<string, Calibration>;
+  /** Expo der Lenkung 0..0,8 je Gerät */
+  expo: Record<string, number>;
+  /** Größter Einschlag 0,3..1 je Gerät und Seite; fehlt = 100 % */
+  epa: Record<string, Epa>;
+  /** Sterne je Übung und Hilfestufe, Schlüssel `übung/hilfe` */
+  stars: Record<string, number>;
+  /** Bestzeit je Strecke und Auto, Schlüssel `strecke/auto` */
+  bestLaps: Record<string, number>;
+  settings: {
+    /** null = noch nicht gewählt, dann gilt die Sprache des Systems */
+    language: Language | null;
+    camera: 'stand' | 'chase'; muted: boolean; parkingHelp: HelpLevel; raceHelp: HelpLevel; raceCar: 'stock' | 'club'; raceTrack: TrackId;
+  };
+}
+
+const empty = (): SaveData => ({
+  version: VERSION,
+  calibrations: {},
+  expo: {},
+  epa: {},
+  stars: {},
+  bestLaps: {},
+  settings: { language: null, camera: 'stand', muted: false, parkingHelp: 'full', raceHelp: 'full', raceCar: 'stock', raceTrack: 'club' },
+});
+
+export class Store {
+  data: SaveData;
+
+  constructor(private readonly storage: Pick<Storage, 'getItem' | 'setItem'>) {
+    this.data = this.load();
+  }
+
+  private load(): SaveData {
+    const base = empty();
+    try {
+      const raw = this.storage.getItem(KEY);
+      if (!raw) return base;
+      const saved = JSON.parse(raw) as Partial<SaveData>;
+      // Künftige Formate hier migrieren; Unbekanntes nicht überschreiben, sondern neu beginnen.
+      if (saved.version !== VERSION) return base;
+      // Ältere Speicherstände kennen keine Sprache: Bis dahin war die App immer deutsch.
+      return { ...base, ...saved, settings: { ...base.settings, language: 'de', ...saved.settings } };
+    } catch (error) {
+      console.warn('Gespeicherter Stand ist nicht lesbar, es wird neu begonnen.', error);
+      return base;
+    }
+  }
+
+  update(change: (d: SaveData) => void): void {
+    change(this.data);
+    this.storage.setItem(KEY, JSON.stringify(this.data));
+  }
+
+  /** Speichert nur Verbesserungen. */
+  recordStars(lesson: string, help: HelpLevel, stars: number): void {
+    const key = `${lesson}/${help}`;
+    if (stars > (this.data.stars[key] ?? 0)) this.update((d) => void (d.stars[key] = stars));
+  }
+
+  /** Gibt true zurück, wenn es eine neue Bestzeit ist. */
+  recordLap(key: string, seconds: number): boolean {
+    const best = this.data.bestLaps[key];
+    if (best !== undefined && best <= seconds) return false;
+    this.update((d) => void (d.bestLaps[key] = seconds));
+    return true;
+  }
+}

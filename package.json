@@ -1,0 +1,89 @@
+{
+  "name": "late-apex-rc",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Driving trainer for RC cars: cone exercises and braking points, steered with a real transmitter",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Silberkorn/late-apex-rc.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "tsc --noEmit",
+    "app": "npm run build && electron .",
+    "pack:mac": "npm run build && electron-builder --mac",
+    "pack:win": "npm run build && electron-builder --win",
+    "pack:linux": "npm run build && electron-builder --linux"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-semi-condensed": "^6.0.2",
+    "@types/three": "^0.188.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "author": "Silberkorn",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "net.silberkorn.lateapexrc",
+    "productName": "Late Apex RC",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "LICENSE",
+      "THIRD-PARTY.md"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.sports-games",
+      "identity": "-",
+      "artifactName": "Late-Apex-RC-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Late-Apex-RC-${version}-windows.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Game",
+      "artifactName": "Late-Apex-RC-${version}-linux.${ext}"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

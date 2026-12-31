@@ -1,0 +1,29 @@
+name: Test report / Testbericht
+description: You tried a system or a transmitter, and it worked or it did not
+labels: [test report]
+body:
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Mac with Apple chip, Mac with Intel chip, Windows, Linux]
+    validations: { required: true }
+  - type: input
+    id: radio
+    attributes:
+      label: Transmitter / Fernsteuerung
+      description: Brand and model, or "keyboard" / Marke und Modell oder „Tastatur“
+    validations: { required: true }
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked? / Was hat funktioniert?
+      options:
+        - label: The app starts / Die App startet
+        - label: Steering, throttle and brake were detected / Lenkung, Gas und Bremse wurden erkannt
+        - label: The picture is smooth / Das Bild läuft flüssig
+        - label: Voice and sounds can be heard / Ansagen und Töne sind zu hören
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? / Sonst noch etwas?

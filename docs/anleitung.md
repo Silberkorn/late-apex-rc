@@ -1,0 +1,151 @@
+# Anleitung
+
+**Deutsch** · [English](guide.md) · [Zurück zur Übersicht](../README.de.md)
+
+1. [Fernsteuerung anschließen](#1-fernsteuerung-anschließen)
+2. [Einmal einrichten](#2-einmal-einrichten)
+3. [Menüs bedienen](#3-menüs-bedienen)
+4. [Expo und EPA](#4-expo-und-epa)
+5. [Freies Fahren: die Pylonen-Übungen](#5-freies-fahren-die-pylonen-übungen)
+6. [Rennstrecke: Bremspunkte und Kurven](#6-rennstrecke-bremspunkte-und-kurven)
+7. [Die Teppichstrecke](#7-die-teppichstrecke)
+8. [Die Auswertung lesen](#8-die-auswertung-lesen)
+9. [Wenn etwas nicht klappt](#9-wenn-etwas-nicht-klappt)
+
+## 1. Fernsteuerung anschließen
+
+1. **Mach zuerst dein RC-Auto stromlos**, damit es nicht losfährt. Wenn möglich, schalte am Sender auch den Funk aus.
+2. Schalte die Fernsteuerung ein und verbinde sie mit einem USB-**Datenkabel**. Fragt sie nach einem Modus, wähl „Joystick“ oder „Gamecontroller“.
+3. Beweg kurz das Lenkrad. Erst dann gibt das System das Gerät frei.
+
+![Startseite mit den beiden Bereichen, oben rechts die Sprache, unten die Fernsteuerung](images/de/home.jpg)
+
+Die Leiste unten zeigt, ob deine Fernsteuerung erkannt wurde. Die Sprache wählst du oben rechts. Ohne Fernsteuerung fährst du mit den Pfeiltasten.
+
+## 2. Einmal einrichten
+
+Beim ersten Mal fragt die App nacheinander Mitte, links, rechts, Gas und Bremse ab. Beweg Lenkrad oder Hebel ganz bis zum Anschlag und halte, bis der Balken voll ist. Anklicken musst du nichts.
+
+![Einrichten: Lenkrad ganz nach links drehen und halten](images/de/setup.jpg)
+
+Achsen und Richtungen erkennt die App selbst und merkt sie sich je Fernsteuerung. Mit „Fernsteuerung einrichten“ auf der Startseite kannst du das jederzeit wiederholen.
+
+Am besten legst du im Sender ein eigenes Modell ohne Fahrhilfen und ohne Expo an.
+
+## 3. Menüs bedienen
+
+Beide Hände können an der Fernsteuerung bleiben:
+
+| Fernsteuerung | Tastatur | Im Menü | Beim Fahren |
+|---|---|---|---|
+| Lenkrad drehen | Pfeile links/rechts, A/D | auswählen | lenken |
+| Hebel ziehen | Pfeil hoch, W | bestätigen (Tastatur: Enter) | Gas |
+| Hebel drücken | Pfeil runter, S | zurück (Tastatur: Esc) | Bremse |
+
+Weitere Tasten: **C** wechselt die Ansicht, **R** startet neu oder setzt das Auto zurück, **M** schaltet den Ton ein und aus, **Esc** beendet.
+
+## 4. Expo und EPA
+
+Öffne auf der Startseite „Expo und EPA“.
+
+![Expo 30 %, EPA links 85 %, daneben die Kennlinie](images/de/expo.jpg)
+
+- **Expo** (0 bis 80 %) macht die Lenkung um die Mitte feiner.
+- **EPA** (30 bis 100 %) begrenzt den vollen Einschlag, links und rechts getrennt. 100 % ist alles, was das Auto kann. Mit zu wenig gehen enge Kurven nicht mehr.
+
+Der orange Punkt wandert mit, wenn du am Lenkrad drehst. So siehst du die Wirkung sofort. Beide Werte werden je Fernsteuerung gespeichert. Ist am Sender schon Expo eingestellt, stell es dort auf 0, sonst wirkt es doppelt.
+
+## 5. Freies Fahren: die Pylonen-Übungen
+
+![Sechs Übungen, drei Hilfestufen und Fahren ohne Übung](images/de/free-driving.jpg)
+
+Bei den Übungen geht es um eine Sache: **rechtzeitig zurücklenken**. Das Lenkrad wird dabei nie losgelassen, sondern sauber auf null zurückgeführt.
+
+In den ersten vier Übungen fährt das Auto von allein, du lenkst nur. Bei „Slalom“ und „Die große Acht“ gibst du auch selbst Gas.
+
+**Start:** Zieh am Gas.
+
+![Vor dem Start, mit dem Farbband am Boden](images/de/exercise-start.jpg)
+
+| Farbe am Boden | Bedeutung |
+|---|---|
+| Blau | geradeaus fahren |
+| Gelb | Einschlag halten |
+| Grün | Lenkrad zurück zur Mitte führen |
+
+**Einlenken:** Das Schild zeigt die Richtung. Die grüne Marke an der Skala zeigt, wo das Lenkrad stehen soll. Folge ihr mit dem orangen Zeiger.
+
+![Einlenken, die grüne Marke zeigt die Sollstellung](images/de/exercise-turn.jpg)
+
+**Zurück zur Mitte:** Am grünen Balken führst du das Lenkrad zurück, ruhig und ohne loszulassen.
+
+![Das Schild zum Zurücklenken](images/de/exercise-back.jpg)
+
+**Ergebnis:** Du siehst deine Spur von oben, bis zu drei Sterne und einen Tipp.
+
+![Ergebnis mit Sternen und gefahrener Spur](images/de/exercise-result.jpg)
+
+Klappt eine Übung mit „Viel Hilfe“, probier „Etwas Hilfe“ und danach „Allein“. „Vormachen“ oben im Bild zeigt eine Übung.
+
+**Ohne Übung:** Unter „Ohne Übung fahren“ wählst du „Parkplatz“ oder „Halle“ und fährst einfach, ohne Runden und ohne Bewertung.
+
+## 6. Rennstrecke: Bremspunkte und Kurven
+
+![Auswahl von Strecke, Hilfe und Auto, rechts der Streckenplan](images/de/race-menu-club.jpg)
+
+1. Wähl **Strecke**, **Hilfe** und **Auto**. Zum Einstieg eignet sich „Tourenwagen zahm“ besser.
+2. „5 Runden fahren“ startet. Oder wähl rechts eine Kurve, um nur diese zu üben, acht Versuche nacheinander.
+
+![Geführte Runde vom Fahrerstand](images/de/race-club.jpg)
+
+Mit „Geführt“ siehst du die Ideallinie in Farbe:
+
+| Farbe | Bedeutung |
+|---|---|
+| Grün | Gas |
+| Gelb | rollen lassen, Tempo halten |
+| Rot | bremsen |
+| Blaue Marke | Scheitelpunkt |
+
+Ein roter Balken quer zur Strecke markiert den Bremspunkt, dazu steht eine Tafel mit einem B. Davor läuft ein Countdown, am Punkt selbst erscheint „Bremsen“.
+
+- **Bremspunkte** lässt nur Tafeln, Scheitelpunkte und einen Ton zum Bremsen übrig.
+- **Frei** gibt beim Fahren keine Hilfe, nur die Auswertung danach.
+
+Du stehst normalerweise auf dem Fahrerstand, wie an der Strecke. Mit **C** oder „Ansicht wechseln“ fährt die Kamera stattdessen hinter dem Auto her.
+
+![Die Ansicht hinter dem Auto](images/de/race-chase.jpg)
+
+## 7. Die Teppichstrecke
+
+![Die Teppichstrecke in der Halle](images/de/race-hall.jpg)
+
+In der Halle, mit mehr Grip und engen Gassen. Die Banden sind fest: Das Auto prallt ab oder bleibt hängen. Eine Berührung lässt die Runde gültig, Zurücksetzen nicht. Hängst du fest, fahr rückwärts heraus oder drück **R**.
+
+![Menü der Teppichstrecke mit ihren elf Kurven](images/de/race-menu-hall.jpg)
+
+## 8. Die Auswertung lesen
+
+![Auswertung mit der nächsten Übungskurve, Streckenplan und Tabelle](images/de/race-review.jpg)
+
+*Beispiel: ein Vorführfahrer, der in einigen Kurven zu spät bremst.*
+
+- **Als Nächstes** nennt die Kurve, bei der sich Üben am meisten lohnt, mit einem Tipp. Der Knopf unter der Tabelle führt direkt dorthin.
+- **Plan und Punkte:** Grün kostet kaum Zeit, Gelb etwas, Rot viel.
+- **Tempo** ist die langsamste Stelle der Kurve in km/h, in Klammern der Idealwert.
+- **Verlust** ist die verlorene Zeit gegenüber der Ideallinie.
+
+Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Ablauf, Blick und Timing mit.
+
+## 9. Wenn etwas nicht klappt
+
+| Problem | Was hilft |
+|---|---|
+| Fernsteuerung wird nicht erkannt | Datenkabel statt Ladekabel nehmen, Modus „Joystick“ wählen, danach kurz das Lenkrad bewegen. |
+| Kein Gas beim Einrichten | Meist ist die Gassperre am Sender aktiv. Erst das Auto stromlos machen, dann die Sperre lösen. |
+| Das Auto zieht zur Seite | „Fernsteuerung einrichten“ wiederholen und beim ersten Schritt Lenkrad und Hebel in der Mitte lassen. |
+| Enge Kurven gehen nicht | EPA prüfen, vielleicht ist es zu niedrig. |
+| Kein Ton | **M** drücken. |
+| Das Bild ruckelt | Die App senkt Auflösung und Grasmenge nach kurzer Zeit von selbst. Andere Programme schließen hilft auch. |
+
+Kommst du nicht weiter? [Schreib ein Issue](https://github.com/Silberkorn/late-apex-rc/issues) und nenn dein System und deine Fernsteuerung.

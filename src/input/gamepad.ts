@@ -1,0 +1,76 @@
+import type { DriverInput } from '../sim/car';
+import { t } from '../i18n';
+import { applyCalibration, type Calibration } from './calibration';
+import { applySteering, FULL_EPA, type Epa } from './epa';
+import type { InputSource } from './types';
+
+const ACTIVITY = 0.15;
+
+/** Kurzer Name aus der Browser-Kennung, z. B. "Name (Vendor: ...)". */
+export const padName = (id: string): string => id.replace(/\s*\(.*\)\s*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim() || t.radio.name;
+
+/**
+ * Fernsteuerungen am USB-Anschluss. Sind mehrere gleichzeitig verbunden,
+ * gilt die zuletzt bewegte: So kann man den Fahrer wechseln, ohne umzustellen.
+ */
+export class GamepadInput implements InputSource {
+  private activeIndex: number | null = null;
+  private last = new Map<number, number[]>();
+
+  constructor(
+    private readonly calibrationFor: (padId: string) => Calibration | undefined,
+    private readonly expoFor: (padId: string) => number,
+    private readonly epaFor: (padId: string) => Epa,
+  ) {}
+
+  pads(): Gamepad[] {
+    return [...navigator.getGamepads()].filter((p): p is Gamepad => !!p && p.connected && p.axes.length >= 2);
+  }
+
+  get active(): Gamepad | null {
+    const pads = this.pads();
+    for (const pad of pads) {
+      const before = this.last.get(pad.index);
+      if (!before) this.last.set(pad.index, [...pad.axes]);
+      else if (pad.axes.some((v, i) => Math.abs(v - (before[i] ?? 0)) > ACTIVITY)) {
+        this.last.set(pad.index, [...pad.axes]);
+        this.activeIndex = pad.index;
+      }
+    }
+    return pads.find((p) => p.index === this.activeIndex) ?? pads[0] ?? null;
+  }
+
+  get label(): string {
+    const pad = this.active;
+    return pad ? padName(pad.id) : t.radio.name;
+  }
+
+  get needsCalibration(): boolean {
+    const pad = this.active;
+    return !!pad && !this.calibrationFor(pad.id);
+  }
+
+  get ready(): boolean {
+    return !!this.active && !this.needsCalibration;
+  }
+
+  /** Expo der Fernsteuerung, die gerade benutzt wird */
+  get expo(): number {
+    const pad = this.active;
+    return pad && this.calibrationFor(pad.id) ? this.expoFor(pad.id) : 0;
+  }
+
+  /** EPA der Fernsteuerung, die gerade benutzt wird */
+  get epa(): Epa {
+    const pad = this.active;
+    return pad && this.calibrationFor(pad.id) ? this.epaFor(pad.id) : FULL_EPA;
+  }
+
+  read(): Required<DriverInput> {
+    const pad = this.active;
+    const calibration = pad && this.calibrationFor(pad.id);
+    if (!pad || !calibration) return { steer: 0, throttle: 0, wheel: 0 };
+    const { steer: wheel, throttle } = applyCalibration(pad.axes, calibration);
+    return { steer: applySteering(wheel, this.expoFor(pad.id), this.epaFor(pad.id)), throttle, wheel };
+  }
+}
