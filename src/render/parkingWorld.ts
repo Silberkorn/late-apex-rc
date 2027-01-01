@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import type { Vec2 } from '../core/math';
 import type { HelpLevel } from '../core/storage';
-import { GATE_WIDTH, type BuiltLesson } from '../courses/parking';
+import type { Path } from '../core/path';
+import { BRAKE_LANE, GATE_WIDTH, type BuiltLesson } from '../courses/parking';
+import type { BrakePlan } from '../session/brakeSession';
 import type { Cone } from '../session/cones';
 import { grass, lotAsphalt, paint, paintByVertex, plane, ribbon, roadPaint, slab } from './ground';
 import { bushes, hedge, horizon, lawn, specks, trees } from './nature';
@@ -36,7 +38,10 @@ export class ParkingWorld {
     this.addBays();
     this.addWear();
     this.addSurroundings();
-    if (course) this.addCourse(course, help);
+    if (course) {
+      this.root.add(this.guideLine(course.path, help));
+      this.addFinish(course.path.at(course.path.length - 0.3).heading, course.finish);
+    }
     this.cones = new ConeModels(cones);
     this.moving = this.cones.root;
     this.root.add(this.cones.root);
@@ -123,7 +128,34 @@ export class ParkingWorld {
     this.root.add(horizon(LOT.center));
   }
 
-  private addCourse({ path, finish }: BuiltLesson, help: HelpLevel): void {
+  /** Rundkurs: Farbband je Fahrtrichtung, sichtbar ist nur das passende. */
+  addLoop(paths: Record<1 | -1, Path>, help: HelpLevel): (dir: 1 | -1) => void {
+    const lines = { 1: this.guideLine(paths[1], help), [-1]: this.guideLine(paths[-1], help) } as Record<1 | -1, THREE.Group>;
+    this.root.add(lines[1], lines[-1]);
+    const show = (dir: 1 | -1) => {
+      lines[1].visible = dir === 1;
+      lines[-1].visible = dir === -1;
+    };
+    show(1);
+    return show;
+  }
+
+  /** Bremsbahn: Box zum Anhalten, mit Hilfe auch die Linie, ab der gebremst wird. */
+  addBrakeLane({ line, box }: BrakePlan, help: HelpLevel): void {
+    const { y, boxHalf, halfWidth, start } = BRAKE_LANE;
+    const white = roadPaint(0xffffff, false);
+    const mark = (x: number, width: number, depth: number, material: THREE.Material, dy = 0) => this.root.add(slab(width, depth, { x, y: y + dy }, 0.01, material));
+    mark(box, 2 * boxHalf, 2 * halfWidth, paint(0x35c46a, 0.55));
+    for (const side of [-1, 1]) {
+      mark(box + side * boxHalf, 0.1, 2 * halfWidth, white);
+      mark(box, 2 * boxHalf, 0.1, white, side * halfWidth);
+      mark((start + box) / 2, box - start, 0.06, white, side * (halfWidth + 0.25));
+    }
+    if (help !== 'none') mark(line, 0.22, 2 * halfWidth + 0.5, paint(0xe5352b, 0.95));
+  }
+
+  private guideLine(path: Path, help: HelpLevel): THREE.Group {
+    const root = new THREE.Group();
     const corners = path.corners();
     const colorAt = (s: number): THREE.Color => {
       for (const c of corners) {
@@ -132,15 +164,15 @@ export class ParkingWorld {
       }
       return COLORS.straight;
     };
-    if (help === 'full') this.root.add(ribbon(path, 0.26, -0.26, paintByVertex(0.6), { height: 0.008, color: colorAt }));
-    if (help === 'some') this.root.add(ribbon(path, 0.05, -0.05, paint(0xffffff, 0.45), { height: 0.008 }));
+    if (help === 'full') root.add(ribbon(path, 0.26, -0.26, paintByVertex(0.6), { height: 0.008, color: colorAt }));
+    if (help === 'some') root.add(ribbon(path, 0.05, -0.05, paint(0xffffff, 0.45), { height: 0.008 }));
     if (help !== 'none') {
       for (const c of corners) {
         const from = c.sExit - UNWIND_BEFORE;
-        this.root.add(ribbon(path, 0.6, -0.6, paint(0x35c46a, 0.95), { height: 0.01, from, to: from + 0.12 }));
+        root.add(ribbon(path, 0.6, -0.6, paint(0x35c46a, 0.95), { height: 0.01, from, to: from + 0.12 }));
       }
     }
-    this.addFinish(path.at(path.length - 0.3).heading, finish);
+    return root;
   }
 
   private addFinish(heading: number, [a, b]: [Vec2, Vec2]): void {

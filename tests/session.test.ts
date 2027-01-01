@@ -4,7 +4,7 @@ import { Store } from '../src/core/storage';
 import { CLUB_TRACK } from '../src/courses/clubTrack';
 import { buildLesson, LESSONS } from '../src/courses/parking';
 import { ParkingSession, type ParkingResult } from '../src/session/parkingSession';
-import { buildCircuit, LAPS_PER_STINT, RaceSession, summarize, TRIES_PER_DRILL } from '../src/session/raceSession';
+import { buildCircuit, LAPS_PER_STINT, RaceSession, recommend, summarize, TRIES_PER_DRILL } from '../src/session/raceSession';
 import { holdSpeed, idealSteer, raceDriver } from '../src/sim/autopilot';
 import type { DriverInput } from '../src/sim/car';
 import { CARS } from '../src/sim/carSpec';
@@ -75,6 +75,12 @@ describe('Rennstrecke', () => {
     const [s] = summarize([pass('missedApex', 1), pass('missedApex', 1.4), pass('clean', 0.1)]);
     expect(s!.tip).toBe('missedApex');
     expect(s!.meanApexMiss).toBeCloseTo(1.2);
+  });
+
+  it('empfiehlt die teuerste Kurve, zu der es einen Tipp gibt', () => {
+    const pass = (i: number, tip: 'missedApex' | 'clean', loss: number) => ({ corner: circuit.corners[i]!, tip, apexMiss: 1, minSpeed: circuit.corners[i]!.idealMinimum, loss }) as CornerResult;
+    expect(recommend(summarize([pass(0, 'clean', 0.3), pass(1, 'missedApex', 0.2)]))!.corner).toBe(circuit.corners[1]);
+    expect(recommend(summarize([pass(1, 'missedApex', 0.05)]))).toBeNull();
   });
 
   it('nennt die Gerade als Ursache, wenn nur dort Tempo fehlt', () => {

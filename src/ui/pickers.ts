@@ -17,14 +17,16 @@ export function carPicture(id: CarId): HTMLImageElement {
   return img;
 }
 
-interface Card<T extends string> {
+interface Entry<T extends string> {
   id: T;
   name: string;
   hint: string;
-  /** Zum Beispiel die Bestzeit */
+  /** Zum Beispiel die Bestzeit: Beschriftung und Wert */
+  figure?: { label: string; value: string };
   note?: string;
   offroad: boolean;
-  picture: Node;
+  /** Wird zweimal gebraucht: klein in der Liste, groß in der Vorschau */
+  picture: () => Node | null;
 }
 
 export interface PickActions<T extends string> {
@@ -32,58 +34,87 @@ export interface PickActions<T extends string> {
   back(): void;
 }
 
-/** Seite mit Bildkarten, nach Onroad und Offroad geordnet. Wählen führt sofort zurück. */
-function pickScreen<T extends string>(kind: 'track' | 'car', title: string, cards: Card<T>[], selected: T, a: PickActions<T>): HTMLElement {
+/** Liste nach Onroad und Offroad, daneben groß, was gerade angewählt ist. Wählen führt sofort zurück. */
+function pickScreen<T extends string>(title: string, entries: Entry<T>[], selected: T, a: PickActions<T>, lead: Entry<T> | null = null): HTMLElement {
   const groups = [
-    { name: t.pick.onroad, cards: cards.filter((c) => !c.offroad) },
-    { name: t.pick.offroad, cards: cards.filter((c) => c.offroad) },
-  ].filter((g) => g.cards.length);
+    { name: '', entries: lead ? [lead] : [] },
+    { name: t.pick.onroad, entries: entries.filter((c) => !c.offroad) },
+    { name: t.pick.offroad, entries: entries.filter((c) => c.offroad) },
+  ].filter((g) => g.entries.length);
+  const preview = h('aside', { class: 'sheet preview' });
+  const show = (e: Entry<T>) => {
+    const picture = e.picture();
+    preview.replaceChildren(
+      ...(picture ? [picture] : []),
+      h('h2', {}, e.name),
+      h('p', {}, e.hint),
+      ...(e.figure ? [h('p', { class: 'figure' }, e.figure.label, h('b', {}, e.figure.value))] : []),
+    );
+  };
+  show([...(lead ? [lead] : []), ...entries].find((e) => e.id === selected) ?? entries[0]!);
   return h(
     'main',
-    { class: `asphalt pick ${kind}s` },
-    h('header', {}, h('button', { type: 'button', class: 'quiet', 'data-nav': true, 'data-back': true, onClick: a.back }, t.common.back), h('h1', {}, title)),
-    ...groups.map((g) =>
+    { class: 'page pick' },
+    h('header', {}, h('button', { type: 'button', 'data-nav': true, 'data-back': true, onClick: a.back }, t.common.back), h('h1', {}, title)),
+    h(
+      'div',
+      { class: 'split' },
       h(
-        'section',
-        { 'aria-label': g.name },
-        groups.length > 1 ? h('h2', {}, g.name) : null,
-        h(
-          'ol',
-          { class: 'cards' },
-          ...g.cards.map((c) =>
+        'div',
+        { class: 'list' },
+        ...groups.map((g) =>
+          h(
+            'section',
+            { 'aria-label': g.name || undefined },
+            g.name ? h('h2', {}, g.name) : null,
             h(
-              'li',
-              {},
-              h(
-                'button',
-                { type: 'button', class: 'card', 'data-nav': true, 'data-key': c.id, 'aria-pressed': String(c.id === selected), onClick: () => a.pick(c.id) },
-                c.picture,
-                h('strong', {}, c.name),
-                h('span', {}, c.hint),
-                c.note ? h('span', { class: 'card-note' }, c.note) : null,
+              'ol',
+              { class: 'rows' },
+              ...g.entries.map((e) =>
+                h(
+                  'li',
+                  {},
+                  h(
+                    'button',
+                    {
+                      type: 'button', class: 'line', 'data-nav': true, 'data-key': e.id, 'aria-pressed': String(e.id === selected),
+                      onClick: () => a.pick(e.id), onFocus: () => show(e), onMouseenter: () => show(e),
+                    },
+                    h('span', { class: 'thumb' }, e.picture()),
+                    h('span', { class: 'value' }, h('strong', {}, e.name), h('span', { class: 'hint' }, e.note ?? e.hint)),
+                  ),
+                ),
               ),
             ),
           ),
         ),
       ),
+      preview,
     ),
   );
 }
 
 const isOffroad = (id: CarId) => !['touring', 'gt', 'prototype'].includes(CARS[id].body);
+const bestFigure = (seconds: number | undefined) => (seconds === undefined ? undefined : { label: t.pick.bestLabel, value: lapTime(seconds) });
 
-/** `best`: Bestzeit mit einem Auto, steht dann auf seiner Karte */
+/** `best`: Bestzeit mit einem Auto */
 export const carPicker = (ids: readonly CarId[], selected: CarId, a: PickActions<CarId>, best: (id: CarId) => number | undefined = () => undefined): HTMLElement =>
-  pickScreen('car', t.pick.car, ids.map((id) => {
-    const seconds = best(id);
-    return { id, ...t.race.cars[id], note: seconds === undefined ? undefined : t.pick.best(lapTime(seconds)), offroad: isOffroad(id), picture: carPicture(id) };
-  }), selected, a);
+  pickScreen(t.pick.car, ids.map((id) => ({ id, ...t.race.cars[id], figure: bestFigure(best(id)), offroad: isOffroad(id), picture: () => carPicture(id) })), selected, a);
 
-const trackCard = (id: TrackId): Card<TrackId> => ({ id, name: placeName(id), hint: placeHint(id), offroad: !!TRACKS[id].terrain, picture: trackSketch(TRACKS[id]) });
+/** Für welches Auto Expo und EPA gelten; `null` = alle ohne eigene Werte */
+export function setupPicker(ids: readonly CarId[], selected: CarId | null, hasOwn: (id: CarId) => boolean, a: PickActions<CarId | 'all'>): HTMLElement {
+  const all: Entry<CarId | 'all'> = { id: 'all', name: t.expo.allCars, hint: t.expo.allCarsHint, offroad: false, picture: () => null };
+  const entries = ids.map((id): Entry<CarId | 'all'> => ({ id, ...t.race.cars[id], note: hasOwn(id) ? t.expo.own : t.expo.shared, offroad: isOffroad(id), picture: () => carPicture(id) }));
+  return pickScreen(t.expo.pickCar, entries, selected ?? 'all', a, all);
+}
 
-export const trackPicker = (selected: TrackId, a: PickActions<TrackId>): HTMLElement => pickScreen('track', t.pick.track, TRACK_IDS.map(trackCard), selected, a);
+type Best = (id: TrackId) => number | undefined;
+const trackEntry = (id: TrackId, best?: number): Entry<TrackId> => ({ id, name: placeName(id), hint: placeHint(id), figure: bestFigure(best), offroad: !!TRACKS[id].terrain, picture: () => trackSketch(TRACKS[id]) });
+
+/** `best`: Bestzeit mit dem Auto, das dort gewählt ist */
+export const trackPicker = (selected: TrackId, a: PickActions<TrackId>, best: Best): HTMLElement => pickScreen(t.pick.track, TRACK_IDS.map((id) => trackEntry(id, best(id))), selected, a);
 
 export function placePicker(selected: FreePlace, a: PickActions<FreePlace>): HTMLElement {
-  const lot: Card<FreePlace> = { id: 'lot', name: placeName('lot'), hint: placeHint('lot'), offroad: false, picture: h('span', { class: 'lot-sign', 'aria-hidden': 'true' }, 'P') };
-  return pickScreen('track', t.pick.place, [lot, ...TRACK_IDS.map(trackCard)], selected, a);
+  const lot: Entry<FreePlace> = { id: 'lot', name: placeName('lot'), hint: placeHint('lot'), offroad: false, picture: () => h('span', { class: 'lot-sign', 'aria-hidden': 'true' }, 'P') };
+  return pickScreen(t.pick.place, [lot, ...TRACK_IDS.map((id) => trackEntry(id))], selected, a);
 }

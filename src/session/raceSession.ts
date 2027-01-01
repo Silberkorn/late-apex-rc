@@ -171,14 +171,6 @@ export class RaceSession {
     return this.crashed ? this.rescue() : [];
   }
 
-  /** Beim Üben einer Kurve: den Versuch von vorn beginnen */
-  retry(): RaceEvent[] {
-    if (!this.isDrill || this.state !== 'driving') return [];
-    this.spot.reset();
-    this.placeAtStart();
-    return [{ type: 'reset' }];
-  }
-
   /** Stellt das Auto dort auf die Ideallinie, wo es abgeflogen ist. */
   private rescue(): RaceEvent[] {
     if (this.state !== 'driving') return [];
@@ -334,6 +326,14 @@ export interface CornerSummary {
   tip: Tip;
 }
 
+/** Ab diesem Zeitverlust lohnt es sich, eine Kurve zu üben, s */
+export const WORTH_IT = 0.12;
+
+/** Die Kurve, die am meisten Zeit kostet und zu der es einen Tipp gibt. `null`, wenn nirgends nennenswert Zeit liegen bleibt. */
+export function recommend(summary: CornerSummary[]): CornerSummary | null {
+  return summary.find((s) => s.meanLoss >= WORTH_IT && s.tip !== 'clean') ?? null;
+}
+
 /** Fasst viele Durchfahrten je Kurve zusammen, größter Zeitverlust zuerst. */
 export function summarize(results: CornerResult[]): CornerSummary[] {
   const groups = new Map<RaceCorner, CornerResult[]>();
@@ -346,15 +346,19 @@ export function summarize(results: CornerResult[]): CornerSummary[] {
     counts.delete('clean');
     const worst = [...counts].sort((a, b) => b[1] - a[1])[0];
     const misses = list.filter((r) => r.tip === 'missedApex').map((r) => r.apexMiss);
+    const minSpeed = mean(list.map((r) => r.minSpeed));
+    const meanLoss = mean(list.map((r) => r.loss));
+    const tip = !worst || clean > list.length / 2 ? 'clean' : worst[0];
     const deltas = list.map((r) => r.brakeDelta).filter((d): d is number => d !== undefined);
     return {
       corner,
       tries: list.length,
-      meanLoss: mean(list.map((r) => r.loss)),
+      meanLoss,
       meanBrakeDelta: deltas.length ? mean(deltas) : null,
       meanApexMiss: misses.length ? mean(misses) : 0,
-      minSpeed: mean(list.map((r) => r.minSpeed)),
-      tip: !worst || clean > list.length / 2 ? 'clean' : worst[0],
+      minSpeed,
+      // Jede Durchfahrt für sich war in Ordnung, zusammen fehlt trotzdem Tempo.
+      tip: tip === 'clean' && meanLoss >= WORTH_IT && minSpeed < corner.idealMinimum * 0.95 ? 'tooSlow' : tip,
     };
   }).sort((a, b) => b.meanLoss - a.meanLoss);
 }

@@ -19,15 +19,19 @@
 2. Schalte die Fernsteuerung ein und verbinde sie mit einem USB-**Datenkabel**. Fragt sie nach einem Modus, wähl „Joystick“ oder „Gamecontroller“.
 3. Beweg kurz das Lenkrad. Erst dann gibt das System das Gerät frei.
 
-![Startseite mit den beiden Bereichen, oben rechts die Sprache, unten die Fernsteuerung](images/de/home.jpg)
+![Startseite mit den beiden Bereichen, oben rechts der Fahrer, unten die Fernsteuerung](images/de/home.jpg)
 
-Die Leiste unten zeigt, ob deine Fernsteuerung erkannt wurde. [Diese Liste](fernsteuerungen.md) zeigt, welche Modelle das können. Die Sprache wählst du oben rechts. Ohne Fernsteuerung fährst du mit den Pfeiltasten.
+Die Leiste unten zeigt, ob deine Fernsteuerung erkannt wurde. [Diese Liste](fernsteuerungen.md) zeigt, welche Modelle das können. Die Sprache stellst du unter „Sprache“ um. Ohne Fernsteuerung fährst du mit den Pfeiltasten.
 
 ## 2. Einmal einrichten
 
 Beim ersten Mal fragt die App nacheinander Mitte, links, rechts, Gas und Bremse ab. Beweg Lenkrad oder Hebel ganz bis zum Anschlag und halte, bis der Balken voll ist. Anklicken musst du nichts.
 
 ![Einrichten: Lenkrad ganz nach links drehen und halten](images/de/setup.jpg)
+
+**Fahrer:** Fahren mehrere an einem Computer, legst du oben rechts für jeden einen Fahrer an, bis zu acht. Jeder hat eigene Sterne, Bestzeiten und Einstellungen, auch Expo und EPA. Die eingerichteten Fernsteuerungen gelten für alle. Ab zwei Fahrern fragt die App beim Start, wer fährt. Deine bisherigen Daten gehören dem ersten Fahrer.
+
+![Fahrer wählen oder anlegen](images/de/drivers.jpg)
 
 Achsen und Richtungen erkennt die App selbst und merkt sie sich je Fernsteuerung. Mit „Fernsteuerung einrichten“ auf der Startseite kannst du das jederzeit wiederholen.
 
@@ -39,13 +43,20 @@ Beide Hände können an der Fernsteuerung bleiben:
 
 | Fernsteuerung | Tastatur | Im Menü | Beim Fahren |
 |---|---|---|---|
-| Lenkrad drehen | Pfeile links/rechts, A/D | auswählen | lenken |
+| Lenkrad drehen | Pfeile links/rechts, A/D | auswählen, gehalten blättert es weiter | lenken |
 | Hebel ziehen | Pfeil hoch, W | bestätigen (Tastatur: Enter) | Gas |
 | Hebel drücken | Pfeil runter, S | zurück (Tastatur: Esc) | Bremse |
+| Knopf am Sender | Leertaste oder Esc | | Pause |
 
-**Verunfallt?** Kann dein Auto nicht mehr selbst fahren, drück die **Leertaste** oder einen Knopf an der Fernsteuerung. Dann stellt der Streckenposten dein Auto dort wieder auf die Strecke, wo es abgeflogen ist. Die Runde zählt nicht als Bestzeit. Nach etwa 2 Sekunden kommt er von selbst. Er hilft nur, wenn das Auto umgekippt ist, festhängt oder hinter einer Bande steht. Kann es noch fahren, fährst du selbst zurück.
+Das dunkle Feld mit dem orangen Streifen ist ausgewählt. Kam der Hebel gerade erst aus einem Menü, lass ihn einmal los, dann wirkt das Gas wieder.
 
-Weitere Tasten: **C** wechselt die Ansicht, **R** startet eine Übung neu (bei ganzen Runden wie die Leertaste), **M** schaltet den gesamten Ton ein und aus, **Esc** beendet.
+**Pause:** Hier kannst du weiterfahren, neu starten, dir die Übung vormachen lassen, die Ansicht wechseln oder beenden. Hat dein Sender keinen Knopf, halte im Stand 3 Sekunden die volle Bremse.
+
+![Die Pause während der Fahrt](images/de/pause.jpg)
+
+**Verunfallt?** Kann dein Auto nicht mehr selbst fahren, drück die **Leertaste** oder einen Knopf an der Fernsteuerung. Statt der Pause kommt dann der Streckenposten: Er stellt dein Auto dort wieder auf die Strecke, wo es abgeflogen ist. Die Runde zählt nicht als Bestzeit. Nach etwa 2 Sekunden kommt er von selbst. Er hilft nur, wenn das Auto umgekippt ist, festhängt oder hinter einer Bande steht. Kann es noch fahren, fährst du selbst zurück.
+
+Weitere Tasten: **C** wechselt die Ansicht, **R** startet neu, **M** schaltet den gesamten Ton ein und aus.
 
 ## 4. Expo und EPA
 
@@ -58,15 +69,19 @@ Weitere Tasten: **C** wechselt die Ansicht, **R** startet eine Übung neu (bei g
 - **EPA Gas** begrenzt das Gas. Das Auto beschleunigt schwächer und wird nicht so schnell, praktisch für den Anfang.
 - **EPA Bremse** begrenzt die Bremse. Der Bremsweg wird länger. Hängt das Auto an einer Bande, ist auch das Rückwärtsfahren schwächer.
 
+**Mit dem Sender ändern:** Wähl einen Wert und zieh am Gas. Jetzt ändert das Lenkrad den Wert. Noch einmal Gas übernimmt ihn.
+
+**Je Auto:** Unter „Gilt für“ wählst du „Alle Autos“ oder ein bestimmtes Auto. Stellst du dort etwas ein, hat dieses Auto eigene Werte. „Wie alle Autos“ nimmt sie wieder weg.
+
 Solltempo, Bremspunkte und ideale Rundenzeit passen sich an deine Grenzen für Gas und Bremse an.
 
-Der orange Punkt wandert mit, wenn du am Lenkrad drehst. So siehst du die Wirkung sofort. Alle Werte werden je Fernsteuerung gespeichert. Ist am Sender schon Expo eingestellt, stell es dort auf 0, sonst wirkt es doppelt.
+Der orange Punkt wandert mit, wenn du am Lenkrad drehst. So siehst du die Wirkung sofort. Werte werden je Fahrer und Fernsteuerung gespeichert. Ist am Sender schon Expo eingestellt, stell es dort auf 0, sonst wirkt es doppelt.
 
 ## 5. Freies Fahren: die Pylonen-Übungen
 
-![Sechs Übungen, drei Hilfestufen und Fahren ohne Übung](images/de/free-driving.jpg)
+![Neun Übungen, drei Hilfestufen und Fahren ohne Übung](images/de/free-driving.jpg)
 
-Bei den Übungen geht es um eine Sache: **rechtzeitig zurücklenken**. Das Lenkrad wird dabei nie losgelassen, sondern sauber auf null zurückgeführt.
+Bei den ersten sechs Übungen geht es um eine Sache: **rechtzeitig zurücklenken**. Das Lenkrad wird dabei nie losgelassen, sondern sauber auf null zurückgeführt.
 
 In den ersten vier Übungen fährt das Auto von allein, du lenkst nur. Bei „Slalom“ und „Die große Acht“ gibst du auch selbst Gas.
 
@@ -80,9 +95,9 @@ In den ersten vier Übungen fährt das Auto von allein, du lenkst nur. Bei „Sl
 | Gelb | Einschlag halten |
 | Grün | Lenkrad zurück zur Mitte führen |
 
-**Einlenken:** Das Schild zeigt die Richtung. Die grüne Marke an der Skala zeigt, wo das Lenkrad stehen soll. Folge ihr mit dem orangen Zeiger.
+**Einlenken:** Das Schild zeigt die Richtung. Die türkise Marke an der Skala zeigt, wo das Lenkrad stehen soll. Folge ihr mit dem orangen Zeiger.
 
-![Einlenken, die grüne Marke zeigt die Sollstellung](images/de/exercise-turn.jpg)
+![Einlenken, die türkise Marke zeigt die Sollstellung](images/de/exercise-turn.jpg)
 
 **Zurück zur Mitte:** Am grünen Balken führst du das Lenkrad zurück, ruhig und ohne loszulassen.
 
@@ -92,7 +107,19 @@ In den ersten vier Übungen fährt das Auto von allein, du lenkst nur. Bei „Sl
 
 ![Ergebnis mit Sternen und gefahrener Spur](images/de/exercise-result.jpg)
 
-Klappt eine Übung mit „Viel Hilfe“, probier „Etwas Hilfe“ und danach „Allein“. „Vormachen“ oben im Bild zeigt eine Übung.
+Klappt eine Übung mit „Viel Hilfe“, probier „Etwas Hilfe“ und danach „Allein“. „Vormachen“ in der Pause zeigt eine Übung.
+
+### Oval und kleiner Rundkurs
+
+Zwei Pylonenstrecken, die du so lange fährst, wie du willst. Es gibt keine Sterne, aber jede Runde wird gestoppt. Im **Oval** übst du immer dieselbe Kurve: einlenken, halten, ruhig zurücklenken. Der **kleine Rundkurs** ist unregelmäßig wie eine einfache Rennstrecke, jede Kurve ist anders. Mit der Pause hörst du auf.
+
+![Der kleine Rundkurs aus Pylonen](images/de/exercise-circuit.jpg)
+
+### Bremsen auf den Punkt
+
+Hier geht es nur ums Bremsen, lenken musst du nicht. Gib Gas und brems so, dass dein Auto in der Box stehen bleibt. Du hast fünf Versuche. Nach jedem siehst du, ob du zu früh oder zu spät warst. Lass danach den Hebel los, dann geht es weiter.
+
+![Bremsen in die Box auf dem Parkplatz](images/de/exercise-brake.jpg)
 
 **Ohne Übung:** Unter „Ohne Übung fahren“ wählst du Strecke und Auto. „Losfahren“ startet, ohne Runden und ohne Bewertung. Auf dem Parkplatz kannst du alle Autos ausprobieren.
 
@@ -160,10 +187,10 @@ Zwei Strecken für Geländebuggys und den Monster-Van:
 
 *Beispiel: ein Vorführfahrer, der in einigen Kurven zu spät bremst.*
 
-- **Als Nächstes** nennt die Kurve, bei der sich Üben am meisten lohnt, mit einem Tipp. Der Knopf unter der Tabelle führt direkt dorthin.
-- **Plan und Punkte:** Grün kostet kaum Zeit, Gelb etwas, Rot viel.
+- **Als Nächstes** nennt die Kurve, bei der sich Üben am meisten lohnt, mit einem Tipp. Der dunkle Knopf führt direkt dorthin.
+- **Orange** ist die Kurve, um die es geht: im Plan und in der Tabelle. Die Tabelle beginnt mit dem größten Verlust.
 - **Tempo** ist die langsamste Stelle der Kurve in km/h, in Klammern der Idealwert.
-- **Verlust** ist die verlorene Zeit gegenüber der Ideallinie.
+- **Verlust** ist die verlorene Zeit gegenüber der Ideallinie. Je länger der Balken, desto mehr.
 
 Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Ablauf, Blick und Timing mit.
 
@@ -176,7 +203,7 @@ Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Abl
 | Das Auto zieht zur Seite | „Fernsteuerung einrichten“ wiederholen und beim ersten Schritt Lenkrad und Hebel in der Mitte lassen. |
 | Enge Kurven gehen nicht | EPA prüfen, vielleicht ist es zu niedrig. |
 | Das Auto ist langsam oder bremst schlecht | EPA für Gas und Bremse prüfen. |
-| Ein blauer Balken meldet eine neue Version | Auf „Herunterladen“ klicken und installieren. Sterne, Bestzeiten und Einstellungen bleiben erhalten. |
+| Unten auf der Startseite steht eine neue Version | Auf „Herunterladen“ klicken und installieren. Sterne, Bestzeiten und Einstellungen bleiben erhalten. |
 | Kein Ton | **M** drücken oder auf der Startseite unter „Ton“ nachsehen. |
 | Stimme oder Pieptöne stören | Auf der Startseite unter „Ton“ schaltest du Ansagen, Hinweistöne und Fahrgeräusche einzeln ab. |
 | Das Bild ruckelt | Die App senkt Auflösung und Grasmenge nach kurzer Zeit von selbst. Andere Programme schließen hilft auch. |

@@ -6,6 +6,7 @@ import { heightOn } from '../session/landscape';
 import type { Circuit } from '../session/raceSession';
 import type { Path } from '../core/path';
 import { paint, paintByVertex, ribbon, roadPaint, softStripe, toScene, type Height } from './ground';
+import { veil } from './veil';
 import { labelTexture } from './textures';
 
 export const PEDAL_COLORS = { gas: 0x35c46a, hold: 0xf6c21c, brake: 0xe5352b };
@@ -78,6 +79,8 @@ function brakeBoard(p: Vec2, ground: number, stand: Vec2, size: number): THREE.M
     new THREE.PlaneGeometry(size, size),
     new THREE.MeshBasicMaterial({ map: labelTexture('B', '#e5352b', '#ffffff'), toneMapped: false, side: THREE.DoubleSide }),
   );
+  // Hinter der Tafel kann ein anderes Stück der Strecke liegen.
+  veil(board, size);
   board.position.copy(toScene(p, ground + (size > 0.3 ? 0.17 : 0.06) + size / 2));
   board.rotation.y = Math.atan2(stand.x - p.x, p.y - stand.y);
   return board;

@@ -1,18 +1,20 @@
 import type { Path } from '../core/path';
 import type { FreePlace } from '../courses/garage';
-import type { HelpLevel, SaveData, Sounds } from '../core/storage';
-import { LESSONS } from '../courses/parking';
+import { MAX_NAME, MAX_PROFILES, type HelpLevel, type Profile, type SaveData, type Setup, type Sounds } from '../core/storage';
+import { EXTRA_LESSONS, LESSONS, LOOP_IDS } from '../courses/parking';
 import type { CarId } from '../sim/carSpec';
 import { LANGUAGE_IDS, LANGUAGES, language, t, type Language } from '../i18n';
 import type { CalibrationStep, CalibrationWizard } from '../input/calibration';
 import { applySteering, stepEpa, type Epa } from '../input/epa';
 import { applyExpo, stepExpo } from '../input/expo';
 import type { ParkingResult } from '../session/parkingSession';
-import { summarize, type Circuit, type RaceSession } from '../session/raceSession';
+import { BRAKE_TRIES, type BrakeSession } from '../session/brakeSession';
+import { recommend, summarize, type Circuit, type RaceSession } from '../session/raceSession';
 import icon from '../assets/icon.png';
 import { h, number } from './dom';
-import { expoGraph, lessonArrow, stars, trackMap } from './graphics';
+import { brakeArrow, expoGraph, globe, lessonArrow, stars, trackMap } from './graphics';
 import { carName, carPicture, placeHint, placeName } from './pickers';
+import { adjust } from './radioNav';
 import { cornerName, lapTime, parkingAdvice, tipText } from './texts';
 
 const LEVELS: HelpLevel[] = ['full', 'some', 'none'];
@@ -20,86 +22,164 @@ const LEVELS: HelpLevel[] = ['full', 'some', 'none'];
 const button = (label: string, onClick: () => void, extra: Record<string, unknown> = {}) =>
   h('button', { type: 'button', 'data-nav': true, onClick, ...extra }, label);
 
+const arrow = () => h('i', { class: 'chevron', 'aria-hidden': 'true' });
+
+/** Startnummer wie im Rennen: Die erkennt auch, wer noch langsam liest. */
+const startNumber = (p: Profile) => h('b', { class: 'start-number', 'aria-hidden': 'true' }, p.id);
+
+/** Kopf jeder Seite. Wer fährt, steht überall da, damit keine Bestzeit beim Falschen landet. */
+const pageHeader = (title: string, back: () => void, driver?: Profile) =>
+  h(
+    'header',
+    {},
+    button(t.common.back, back, { 'data-back': true }),
+    h('h1', {}, title),
+    driver ? h('p', { class: 'who' }, startNumber(driver), profileName(driver)) : null,
+  );
+
 /** Auswahl aus wenigen Knöpfen; der Hinweis zur gewählten Möglichkeit steht darunter. */
 function choice<T extends string>(key: string, legend: string, options: { id: T; name: string; hint?: string }[], selected: T, pick: (id: T) => void) {
   const hint = options.find((o) => o.id === selected)?.hint;
   return h(
     'div',
-    { class: 'choice', role: 'group', 'aria-label': legend },
+    { class: 'line choice', role: 'group', 'aria-label': legend },
     h('h2', {}, legend),
-    ...options.map((o) => button(o.name, () => pick(o.id), { 'data-key': `${key}/${o.id}`, 'aria-pressed': String(o.id === selected) })),
+    h('div', { class: 'segments' }, ...options.map((o) => button(o.name, () => pick(o.id), { 'data-key': `${key}/${o.id}`, 'aria-pressed': String(o.id === selected) }))),
     hint ? h('p', {}, hint) : null,
   );
 }
 
-/** Zeigt, was gewählt ist, und führt zur Auswahlseite. */
+/** Zeile, die zeigt, was gewählt ist, und zur Auswahlseite führt. */
 const selection = (key: string, legend: string, name: string, hint: string, open: () => void, picture: Node | null = null) =>
   h(
-    'div',
-    { class: 'selection', role: 'group', 'aria-label': legend },
-    h('h2', {}, legend),
-    h('button', { type: 'button', 'data-nav': true, 'data-key': key, onClick: open }, picture, h('span', {}, h('strong', {}, name), h('span', {}, hint))),
+    'button',
+    { type: 'button', class: 'line selection', 'data-nav': true, 'data-key': key, onClick: open },
+    h('span', { class: 'legend-text' }, legend),
+    h('span', { class: 'value' }, h('strong', {}, name), h('span', { class: 'hint' }, hint)),
+    picture,
+    arrow(),
   );
 
 const levelOptions = (texts: Record<HelpLevel, { name: string; hint: string }>) => LEVELS.map((id) => ({ id, ...texts[id] }));
 
 export interface HomeActions {
+  driver(): void;
   parking(): void;
   race(): void;
   calibrate(): void;
   expo(): void;
   sound(): void;
-  language(id: Language): void;
+  language(): void;
 }
 
 /** Hinweis auf eine neue Version; steht auf der Startseite im Platzhalter `data-update`. */
 export const updateNotice = (version: string, current: string, download: () => void): HTMLElement =>
-  h('div', { class: 'radio-bar update', role: 'status', 'data-update': true }, h('p', {}, t.home.update(version, current)), button(t.home.download, download, { class: 'quiet', 'data-key': 'download' }));
+  h('div', { class: 'update', role: 'status', 'data-update': true }, h('p', {}, t.home.update(version, current)), button(t.home.download, download, { 'data-key': 'download' }));
 
-export function homeScreen(a: HomeActions): HTMLElement {
+export const profileName = (p: Profile): string => p.name || t.profiles.unnamed(p.id);
+
+/** Liste links, rechts bleibt die Strecke frei. `race`: gewählte Strecke und Bestzeit */
+export function homeScreen(driver: Profile, stars: number, race: string, a: HomeActions): HTMLElement {
+  const main = (key: string, name: string, hint: string, state: string, open: () => void) =>
+    h('button', { type: 'button', class: 'main-item', 'data-nav': true, 'data-key': key, onClick: open }, h('strong', {}, name), h('span', { class: 'hint' }, hint), h('span', { class: 'state' }, state));
   return h(
     'main',
     { class: 'home' },
-    h('h1', { class: 'brand' }, h('img', { src: icon, alt: '' }), h('span', {}, 'LateApex', h('i', {}, 'RC'))),
+    h('button', { type: 'button', class: 'driver', 'data-nav': true, 'data-key': 'driver', 'aria-label': `${t.profiles.title} ${profileName(driver)}`, onClick: a.driver }, startNumber(driver), profileName(driver), arrow()),
     h(
       'div',
-      { class: 'signs' },
-      h(
-        'button',
-        { type: 'button', class: 'sign parking', 'data-nav': true, onClick: a.parking },
-        h('span', { class: 'sign-letter', 'aria-hidden': 'true' }, 'P'),
-        h('span', { class: 'sign-text' }, h('strong', {}, t.home.parking), h('span', {}, t.home.parkingHint)),
-      ),
-      h(
-        'button',
-        { type: 'button', class: 'sign race', 'data-nav': true, onClick: a.race },
-        h('span', { class: 'bars', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
-        h('span', { class: 'sign-text' }, h('strong', {}, t.home.race), h('span', {}, t.home.raceHint)),
-      ),
-    ),
-    h(
-      'footer',
-      {},
-      h('div', { 'data-update': true, hidden: true }),
+      { class: 'panel' },
+      h('h1', { class: 'brand' }, h('img', { src: icon, alt: '' }), h('span', {}, 'LateApex', h('i', {}, 'RC'))),
+      main('parking', t.home.parking, t.home.parkingHint, t.profiles.stars(stars), a.parking),
+      main('race', t.home.race, t.home.raceHint, race, a.race),
       h(
         'div',
-        { class: 'radio-bar' },
-        h('p', { 'data-radio-status': true, 'aria-live': 'polite' }),
-        h('div', { class: 'radio-actions' }, button(t.sound.title, a.sound, { class: 'quiet' }), button(t.expo.title, a.expo, { class: 'quiet' }), button(t.radio.setUp, a.calibrate, { class: 'quiet' })),
+        { class: 'side-items' },
+        button(t.sound.title, a.sound, { 'data-key': 'sound' }),
+        button(t.expo.title, a.expo, { 'data-key': 'expo' }),
+        // Die Weltkugel findet man auch in einer fremden Sprache wieder.
+        h('button', { type: 'button', 'data-nav': true, 'data-key': 'language', onClick: a.language }, globe(), t.common.language),
+        button(t.radio.setUp, a.calibrate, { 'data-key': 'calibrate' }),
       ),
     ),
-    // Jede Sprache steht in ihrer eigenen Schreibweise da, damit man sie auch in einer fremden wiederfindet.
+    h('footer', {}, h('p', { class: 'radio-status', 'data-radio-status': true, 'aria-live': 'polite' }), h('div', { 'data-update': true, hidden: true })),
+  );
+}
+
+/** Jede Sprache steht in ihrer eigenen Schreibweise da. */
+export const languageScreen = (pick: (id: Language) => void, back: () => void): HTMLElement =>
+  h(
+    'main',
+    { class: 'page' },
+    pageHeader(t.common.language, back),
     h(
-      'div',
-      { class: 'languages', role: 'group', 'aria-label': t.common.language },
+      'ol',
+      { class: 'rows' },
       ...LANGUAGE_IDS.map((id) =>
-        h('button', { type: 'button', 'data-nav': true, 'data-key': `language/${id}`, lang: id, 'aria-pressed': String(id === language), onClick: () => a.language(id) }, LANGUAGES[id].name),
+        h('li', {}, h('button', { type: 'button', class: 'line', 'data-nav': true, 'data-key': `language/${id}`, lang: id, 'aria-pressed': String(id === language), onClick: () => pick(id) }, h('strong', {}, LANGUAGES[id].name))),
       ),
     ),
+  );
+
+export interface ProfileActions {
+  pick(id: string): void;
+  add(): void;
+  rename(): void;
+  back(): void;
+}
+
+export function profilesScreen(profiles: Profile[], current: string, starsOf: (id: string) => number, a: ProfileActions): HTMLElement {
+  return h(
+    'main',
+    { class: 'page profiles' },
+    pageHeader(t.profiles.title, a.back),
+    h(
+      'ol',
+      { class: 'rows' },
+      ...profiles.map((p) =>
+        h(
+          'li',
+          {},
+          h(
+            'button',
+            { type: 'button', class: 'line', 'data-nav': true, 'data-key': `profile/${p.id}`, 'aria-pressed': String(p.id === current), onClick: () => a.pick(p.id) },
+            startNumber(p),
+            h('strong', {}, profileName(p)),
+            h('span', { class: 'hint' }, t.profiles.stars(starsOf(p.id))),
+          ),
+        ),
+      ),
+    ),
+    h('div', { class: 'actions' }, profiles.length < MAX_PROFILES ? button(t.profiles.add, a.add, { 'data-key': 'add' }) : null, button(t.profiles.rename, a.rename, { 'data-key': 'rename' })),
+    h('p', { class: 'note' }, t.profiles.hint),
+  );
+}
+
+/** Name des gewählten Fahrers. Er wird beim Tippen gespeichert; ohne Tastatur bleibt „Fahrer 2“ stehen. */
+export function profileScreen(profile: Profile, a: { name(name: string): void; remove: (() => void) | null; done(): void }): HTMLElement {
+  const input = h('input', { type: 'text', value: profile.name, placeholder: t.profiles.unnamed(profile.id), maxlength: MAX_NAME, autocomplete: 'off', spellcheck: 'false', 'data-nav': true, 'data-key': 'name' });
+  input.addEventListener('input', () => a.name(input.value));
+  return h(
+    'main',
+    { class: 'page profile' },
+    pageHeader(t.profiles.rename, a.done),
+    h('label', {}, h('span', {}, t.profiles.name), input),
+    h('div', { class: 'actions' }, button(t.common.done, a.done, { class: 'primary' }), a.remove && button(t.profiles.remove, a.remove, {})),
+  );
+}
+
+export function removeProfileScreen(profile: Profile, remove: () => void, keep: () => void): HTMLElement {
+  return h(
+    'main',
+    { class: 'page profile' },
+    pageHeader(t.profiles.removeTitle(profileName(profile)), keep),
+    h('p', {}, t.profiles.removeHint),
+    h('div', { class: 'actions' }, button(t.profiles.removeNo, keep, { class: 'primary' }), button(t.profiles.removeYes, remove, {})),
   );
 }
 
 export interface ParkingActions {
+  setup(): void;
   start(id: string): void;
   /** Seite mit den Orten, den Autos */
   places(): void;
@@ -109,44 +189,56 @@ export interface ParkingActions {
   back(): void;
 }
 
-export function parkingScreen(data: SaveData, paths: Map<string, Path>, free: { place: FreePlace; car: CarId }, a: ParkingActions): HTMLElement {
+export function parkingScreen(driver: Profile, data: SaveData, paths: Map<string, Path>, free: { place: FreePlace; car: CarId }, a: ParkingActions): HTMLElement {
   const help = data.settings.parkingHelp;
   return h(
     'main',
-    { class: 'asphalt' },
-    h('header', {}, button(t.common.back, a.back, { class: 'quiet', 'data-back': true }), h('h1', {}, t.home.parking)),
+    { class: 'page parking' },
+    pageHeader(t.home.parking, a.back, driver),
     h(
-      'ol',
-      { class: 'bays' },
-      ...LESSONS.map((l, i) =>
+      'div',
+      { class: 'split' },
+      h(
+        'section',
+        { 'aria-label': t.parking.exercises },
         h(
-          'li',
-          {},
-          h(
-            'button',
-            { type: 'button', 'data-nav': true, 'data-key': l.id, onClick: () => a.start(l.id) },
-            h('span', { class: 'bay-number', 'aria-hidden': 'true' }, String(i + 1)),
-            lessonArrow(paths.get(l.id)!),
-            h('strong', {}, t.parking.lessons[l.id]!),
-            stars(data.stars[`${l.id}/${help}`] ?? 0),
+          'ol',
+          { class: 'lessons' },
+          ...[...LESSONS.map((l) => l.id), ...EXTRA_LESSONS].map((id) =>
+            h(
+              'li',
+              {},
+              h(
+                'button',
+                { type: 'button', 'data-nav': true, 'data-key': id, onClick: () => a.start(id) },
+                id === 'bremsen' ? brakeArrow() : lessonArrow(paths.get(id)!),
+                h('strong', {}, t.parking.lessons[id]!),
+                (LOOP_IDS as readonly string[]).includes(id) ? h('span', { class: 'endless' }, t.parking.endless) : stars(data.stars[`${id}/${help}`] ?? 0),
+              ),
+            ),
           ),
         ),
       ),
-    ),
-    h('div', { class: 'below-bays' }, choice('help', t.common.help, levelOptions(t.parking.help), help, a.help),
       h(
-        'div',
-        { class: 'free', role: 'group', 'aria-label': t.parking.free },
-        h('h2', {}, t.parking.free),
-        selection('place', t.common.track, placeName(free.place), placeHint(free.place), a.places),
-        selection('car', t.common.car, carName(free.car), t.race.cars[free.car].hint, a.cars, carPicture(free.car)),
-        button(t.parking.freeGo, a.free, { class: 'painted', 'data-key': 'free' }),
+        'section',
+        {},
+        choice('help', t.common.help, levelOptions(t.parking.help), help, a.help),
+        h('h2', { class: 'section-title' }, t.parking.free),
+        h(
+          'div',
+          { class: 'lines' },
+          selection('place', t.common.track, placeName(free.place), placeHint(free.place), a.places),
+          selection('car', t.common.car, carName(free.car), t.race.cars[free.car].hint, a.cars, carPicture(free.car)),
+        ),
+        h('div', { class: 'actions' }, button(t.parking.freeGo, a.free, { class: 'big', 'data-key': 'free' }), button(t.expo.title, a.setup, { 'data-key': 'setup' })),
       ),
     ),
   );
 }
 
 export interface RaceSetupActions {
+  /** Expo und EPA für das gewählte Auto */
+  setup(): void;
   start(corner?: number): void;
   help(level: HelpLevel): void;
   /** Seite mit den Autos, den Strecken */
@@ -155,7 +247,7 @@ export interface RaceSetupActions {
   back(): void;
 }
 
-export function raceScreen(data: SaveData, circuit: Circuit, car: CarId, a: RaceSetupActions): HTMLElement {
+export function raceScreen(driver: Profile, data: SaveData, circuit: Circuit, car: CarId, a: RaceSetupActions): HTMLElement {
   const { raceHelp, raceTrack } = data.settings;
   const best = data.bestLaps[`${raceTrack}/${car}`];
   const map = trackMap(circuit);
@@ -163,25 +255,34 @@ export function raceScreen(data: SaveData, circuit: Circuit, car: CarId, a: Race
     map.querySelectorAll('.map-corner').forEach((g) => g.classList.toggle('active', g.getAttribute('data-corner') === String(i)));
   return h(
     'main',
-    { class: 'asphalt race-setup' },
-    h('header', {}, button(t.common.back, a.back, { class: 'quiet', 'data-back': true }), h('h1', {}, t.race.tracks[circuit.track.id]!)),
+    { class: 'page race-setup' },
+    pageHeader(t.home.race, a.back, driver),
     h(
       'div',
-      { class: 'race-grid' },
+      { class: 'split' },
       h(
         'section',
-        { class: 'race-options' },
-        selection('track', t.common.track, placeName(raceTrack), placeHint(raceTrack), a.tracks),
-        selection('car', t.common.car, carName(car), t.race.cars[car].hint, a.cars, carPicture(car)),
-        choice('help', t.common.help, levelOptions(t.race.help), raceHelp, a.help),
-        button(t.race.fiveLaps, () => a.start(), { class: 'primary' }),
-        h('p', { class: 'note' }, best ? t.race.best(lapTime(best)) : t.race.ideal(lapTime(circuit.profile.lapTime))),
+        {},
+        h(
+          'div',
+          { class: 'lines' },
+          selection('track', t.common.track, placeName(raceTrack), placeHint(raceTrack), a.tracks),
+          selection('car', t.common.car, carName(car), t.race.cars[car].hint, a.cars, carPicture(car)),
+          choice('help', t.common.help, levelOptions(t.race.help), raceHelp, a.help),
+        ),
+        h(
+          'div',
+          { class: 'actions' },
+          button(t.race.fiveLaps, () => a.start(), { class: 'primary big' }),
+          h('p', { class: 'figure' }, best ? t.race.best : t.race.ideal, h('b', {}, lapTime(best ?? circuit.profile.lapTime))),
+        ),
+        h('div', { class: 'actions' }, button(t.expo.title, a.setup, { 'data-key': 'setup' })),
       ),
       h(
         'section',
         // Viele Kurven brauchen viele Zeilen, dann wird der Plan kleiner.
-        { class: 'race-corners', style: `--rows:${Math.ceil(circuit.corners.length / 3)}` },
-        map,
+        { class: 'race-corners', style: `--rows:${Math.ceil(circuit.corners.length / 2)}` },
+        h('div', { class: 'sheet' }, map),
         h('h2', {}, t.race.drillTitle),
         h(
           'ol',
@@ -226,7 +327,7 @@ export function calibrationScreen(back: () => void): CalibrationView {
     { class: 'connect' },
     ...t.radio.connectSteps.map((step) => h('p', {}, step)),
   );
-  const root = h('main', { class: 'asphalt calibrate' }, h('header', {}, button(t.common.back, back, { class: 'quiet', 'data-back': true }), title), connect, steps, text, silent, bar, axesView);
+  const root = h('main', { class: 'page calibrate' }, h('header', {}, button(t.common.back, back, { 'data-back': true }), title), connect, steps, text, silent, bar, axesView);
   return {
     root,
     update(pad, wizard, axes) {
@@ -247,70 +348,90 @@ export function calibrationScreen(back: () => void): CalibrationView {
   };
 }
 
+/** Wofür die Werte gelten: ein Auto oder alle ohne eigene Werte */
+export interface SetupScope {
+  car: CarId | null;
+  own: boolean;
+}
+
 export interface ExpoActions {
-  expo(value: number): void;
-  epa(value: Epa): void;
+  change(setup: Setup): void;
+  /** Seite mit den Autos */
+  scope(): void;
+  /** Auto wieder wie alle anderen */
+  reset(): void;
   back(): void;
 }
 
 const percent = (share: number): string => `${number(share * 100, 0)}\u00a0%`;
 
-export function expoScreen(pad: string, initialExpo: number, initialEpa: Epa, a: ExpoActions): { root: HTMLElement; update(wheel: number): void } {
-  let expo = initialExpo;
-  let epa: Epa = { ...initialEpa };
+/** Eine Zeile je Wert, wie am Sender: Gas öffnet sie, das Lenkrad ändert den Wert. Mit der Maus gehen die Tasten − und +. */
+export function expoScreen(pad: string, scope: SetupScope, initial: Setup, a: ExpoActions): { root: HTMLElement; update(wheel: number): void } {
+  let { expo } = initial;
+  let epa: Epa = { ...initial.epa };
+  const { car } = scope;
+  const applies = selection('scope', t.expo.scope, car ? carName(car) : t.expo.allCars, car ? (scope.own ? t.expo.own : t.expo.shared) : t.expo.allCarsHint, a.scope, car && carPicture(car));
+  const reset = button(t.expo.reset, a.reset, { 'data-key': 'reset' });
+  reset.hidden = !scope.own;
   const graph = expoGraph();
-  const effect = h('p', { class: 'note' });
-  const output = () => h('output', { class: 'expo-value', 'aria-live': 'polite' });
-  const values = { expo: output(), left: output(), right: output(), gas: output(), brake: output() };
-  const show = () => {
-    values.expo.textContent = percent(expo);
-    for (const end of ['left', 'right', 'gas', 'brake'] as const) values[end].textContent = percent(epa[end]);
-    effect.textContent = expo === 0 ? t.expo.off : t.expo.effect(number(applyExpo(0.5, expo) * 100, 0));
-    graph.draw(expo, epa);
+  const about = h('p', { class: 'about', 'aria-live': 'polite' });
+  type Key = 'expo' | keyof Epa;
+  const value = (key: Key) => (key === 'expo' ? expo : epa[key]);
+  const explain = (key: Key) => {
+    about.textContent =
+      key === 'expo' ? `${t.expo.lead} ${expo === 0 ? t.expo.off : t.expo.effect(number(applyExpo(0.5, expo) * 100, 0))}` : key === 'left' || key === 'right' ? t.expo.epaLead : t.expo.epaPedals;
   };
-  const stepper = (key: keyof typeof values, label: string, change: (direction: 1 | -1) => void) => {
-    const step = (direction: 1 | -1) => () => {
-      change(direction);
-      show();
+  const row = (key: Key, label: string) => {
+    const output = h('span', { class: 'percent' });
+    const bar = h('i');
+    const line = h('div', {
+      class: 'line value-row', role: 'spinbutton', tabindex: 0, 'data-nav': true, 'data-edit': true, 'data-key': key, 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': 100,
+      onFocus: () => explain(key), onBlur: () => line.removeAttribute('data-editing'),
+    });
+    const show = () => {
+      const text = percent(value(key));
+      output.textContent = text;
+      bar.style.width = `${value(key) * 100}%`;
+      line.setAttribute('aria-valuenow', String(Math.round(value(key) * 100)));
+      line.setAttribute('aria-valuetext', text);
     };
-    return h(
-      'div',
-      { class: 'expo-stepper', role: 'group', 'aria-label': label },
-      h('strong', {}, label),
-      button(t.expo.less, step(-1), { class: 'painted', 'data-key': `${key}/weniger` }),
-      values[key],
-      button(t.expo.more, step(1), { class: 'painted', 'data-key': `${key}/mehr` }),
-    );
+    line.addEventListener('adjust', (e) => {
+      const direction = (e as CustomEvent<1 | -1>).detail;
+      if (key === 'expo') expo = stepExpo(expo, direction);
+      else epa = { ...epa, [key]: stepEpa(epa[key], direction) };
+      a.change({ expo, epa });
+      show();
+      explain(key);
+      graph.draw(expo, epa);
+      // Mit der ersten Änderung bekommt das Auto eigene Werte.
+      if (!car) return;
+      applies.querySelector('.hint')!.textContent = t.expo.own;
+      reset.hidden = false;
+    });
+    const mouse = (sign: string, direction: 1 | -1, name: string) =>
+      h('button', { type: 'button', class: 'step', tabindex: -1, 'aria-label': `${label}: ${name}`, onClick: () => (line.focus(), adjust(line, direction)) }, sign);
+    line.append(h('strong', {}, label), h('span', { class: 'track' }, bar), mouse('−', -1, t.expo.less), output, mouse('+', 1, t.expo.more));
+    show();
+    return line;
   };
-  const changeEpa = (end: keyof Epa) => (direction: 1 | -1) => {
-    epa = { ...epa, [end]: stepEpa(epa[end], direction) };
-    a.epa(epa);
-  };
-  show();
+  graph.draw(expo, epa);
+  explain('expo');
   return {
     root: h(
       'main',
-      { class: 'asphalt expo' },
-      h('header', {}, button(t.common.back, a.back, { class: 'quiet', 'data-back': true }), h('h1', {}, t.expo.title)),
+      { class: 'page expo' },
+      pageHeader(t.expo.title, a.back),
       h(
         'div',
-        { class: 'expo-grid' },
+        { class: 'split' },
         h(
           'section',
           {},
-          h('p', { class: 'expo-lead' }, t.expo.lead),
-          stepper('expo', t.expo.expo, (direction) => a.expo((expo = stepExpo(expo, direction)))),
-          effect,
-          h('p', { class: 'expo-lead' }, t.expo.epaLead),
-          stepper('left', t.expo.epaLeft, changeEpa('left')),
-          stepper('right', t.expo.epaRight, changeEpa('right')),
-          stepper('gas', t.expo.epaGas, changeEpa('gas')),
-          stepper('brake', t.expo.epaBrake, changeEpa('brake')),
-          h('p', { class: 'note' }, t.expo.epaPedals),
-          h('p', { class: 'note' }, t.expo.note(pad)),
-          h('div', { class: 'actions' }, button(t.common.done, a.back, { class: 'primary' })),
+          h('div', { class: 'lines' }, applies, row('expo', t.expo.expo), row('left', t.expo.epaLeft), row('right', t.expo.epaRight), row('gas', t.expo.epaGas), row('brake', t.expo.epaBrake)),
+          h('p', { class: 'note' }, t.expo.edit),
+          h('div', { class: 'actions' }, button(t.common.done, a.back, { class: 'primary' }), reset),
         ),
-        graph.root,
+        h('section', {}, h('div', { class: 'sheet' }, graph.root), about, h('p', { class: 'note' }, t.expo.note(pad))),
       ),
     ),
     update: (wheel) => graph.point(wheel, applySteering(wheel, expo, epa)),
@@ -327,16 +448,15 @@ export function soundScreen(muted: boolean, sounds: Sounds, a: SoundActions): HT
   const row = (key: 'all' | keyof Sounds, on: boolean, toggle: () => void, dimmed = false) =>
     h(
       'button',
-      { type: 'button', class: dimmed ? 'switch dimmed' : 'switch', 'data-nav': true, 'data-key': `sound/${key}`, 'aria-pressed': String(on), onClick: toggle },
-      h('strong', {}, t.sound[key]),
-      h('span', {}, t.sound.hints[key]),
+      { type: 'button', class: dimmed ? 'line switch dimmed' : 'line switch', 'data-nav': true, 'data-key': `sound/${key}`, 'aria-pressed': String(on), onClick: toggle },
+      h('span', { class: 'value' }, h('strong', {}, t.sound[key]), h('span', { class: 'hint' }, t.sound.hints[key])),
       h('span', { class: 'switch-state', 'aria-hidden': 'true' }, on ? t.sound.on : t.sound.off),
     );
   return h(
     'main',
-    { class: 'asphalt sound' },
-    h('header', {}, button(t.common.back, a.back, { class: 'quiet', 'data-back': true }), h('h1', {}, t.sound.title)),
-    h('section', { class: 'switches' }, row('all', !muted, a.toggleAll), ...(['voice', 'signals', 'car'] as const).map((id) => row(id, sounds[id], () => a.toggle(id), muted))),
+    { class: 'page sound' },
+    pageHeader(t.sound.title, a.back),
+    h('section', { class: 'lines switches' }, row('all', !muted, a.toggleAll), ...(['voice', 'signals', 'car'] as const).map((id) => row(id, sounds[id], () => a.toggle(id), muted))),
     h('div', { class: 'actions' }, button(t.common.done, a.back, { class: 'primary' })),
   );
 }
@@ -348,17 +468,35 @@ export interface ParkingResultActions {
   back(): void;
 }
 
+export function brakeResultScreen(session: BrakeSession, a: Omit<ParkingResultActions, 'next'>): HTMLElement {
+  const good = session.stars === 3;
+  return h(
+    'main',
+    { class: 'result on-dark' },
+    stars(session.stars, 'stars big'),
+    h('h1', {}, t.spoken.brakeLane[session.advice]),
+    h('p', { class: 'note' }, t.parking.brakeHits(session.inBox, BRAKE_TRIES)),
+    h(
+      'div',
+      { class: 'actions' },
+      button(t.common.again, a.again, { class: good && a.lessHelp ? '' : 'primary' }),
+      good && a.lessHelp && button(t.parking.lessHelp, a.lessHelp, { class: 'primary' }),
+      button(t.parking.choose, a.back, { 'data-back': true }),
+    ),
+  );
+}
+
 export function parkingResultScreen(result: ParkingResult, a: ParkingResultActions): HTMLElement {
   const good = result.stars === 3;
   const buttons = [
-    button(t.common.again, a.again, { class: good ? 'painted' : 'primary' }),
-    a.next && button(t.parking.next, a.next, { class: good && !a.lessHelp ? 'primary' : 'painted' }),
+    button(t.common.again, a.again, { class: good ? '' : 'primary' }),
+    a.next && button(t.parking.next, a.next, { class: good && !a.lessHelp ? 'primary' : '' }),
     good && a.lessHelp && button(t.parking.lessHelp, a.lessHelp, { class: 'primary' }),
-    button(t.parking.choose, a.back, { class: 'quiet', 'data-back': true }),
+    button(t.parking.choose, a.back, { 'data-back': true }),
   ];
   return h(
     'main',
-    { class: 'result' },
+    { class: 'result on-dark' },
     stars(result.stars, 'stars big'),
     h('h1', {}, parkingAdvice(result)),
     result.scores.some((s) => s.overshootDeg > 13) &&
@@ -373,84 +511,98 @@ export interface RaceResultActions {
   back(): void;
 }
 
-export function raceResultScreen(session: RaceSession, isRecord: boolean, a: RaceResultActions): HTMLElement {
+export function raceResultScreen(driver: Profile, session: RaceSession, isRecord: boolean, a: RaceResultActions): HTMLElement {
   const { circuit, laps, results, options } = session;
   const { columns } = t.race;
   const summary = summarize(results);
-  const worst = summary.find((s) => s.tip !== 'clean') ?? summary[0];
-  const indexOf = (id: string) => circuit.corners.findIndex((c) => c.id === id);
-  const color = (loss: number) => (loss < 0.12 ? '#35c46a' : loss < 0.35 ? '#f6c21c' : '#e5352b');
-  const map = trackMap(circuit, (i) => {
-    const s = summary.find((x) => x.corner === circuit.corners[i]);
-    return s && color(s.meanLoss);
-  });
-  const valid = laps.filter((l) => l.valid).map((l) => l.seconds);
+  const worst = recommend(summary);
   const drill = options.corner !== undefined ? circuit.corners[options.corner]! : null;
-  const heading = drill ? cornerName(drill.id) : valid.length ? t.race.bestLap(lapTime(Math.min(...valid))) : t.race.noCleanLap;
+  const page = (...content: (Node | null)[]) =>
+    h('main', { class: 'page race-result' }, pageHeader(drill ? t.race.drill(cornerName(drill.id)) : t.race.tracks[circuit.track.id]!, a.back, driver), ...content);
+  if (results.length === 0) return page(h('p', { class: 'instruction' }, t.race.empty), h('div', { class: 'actions' }, button(t.race.driveAgain, a.again, { class: 'primary big' })));
 
-  return h(
-    'main',
-    { class: 'asphalt race-result' },
-    h('header', {}, button(t.common.back, a.back, { class: 'quiet', 'data-back': true }), h('h1', {}, heading)),
-    results.length === 0
-      ? h('p', { class: 'instruction' }, t.race.empty)
-      : h(
+  const indexOf = (id: string) => circuit.corners.findIndex((c) => c.id === id);
+  const valid = laps.filter((l) => l.valid).map((l) => l.seconds);
+  const best = valid.length ? Math.min(...valid) : null;
+  // Beim Üben zählt auch ein Hinweis ohne Zeitverlust, es geht ja nur um diese Kurve.
+  const advice = worst ?? (drill ? summary[0]! : null);
+  const rows = drill
+    ? results.map((r, i) => ({ no: i + 1, name: null, tip: tipText(r), speed: r.minSpeed, ideal: r.corner.idealMinimum, loss: r.loss, strong: false }))
+    : summary.map((s) => ({
+        no: indexOf(s.corner.id) + 1, name: cornerName(s.corner.id), tip: tipText({ tip: s.tip, brakeDelta: s.meanBrakeDelta ?? undefined, apexMiss: s.meanApexMiss }),
+        speed: s.minSpeed, ideal: s.corner.idealMinimum, loss: s.meanLoss, strong: s === worst,
+      }));
+  const most = Math.max(0.15, ...rows.map((r) => r.loss));
+  return page(
+    h(
+      'div',
+      { class: 'split' },
+      h(
+        'section',
+        {},
+        !drill && h('div', { class: 'best' }, h('h2', {}, best === null ? t.race.noCleanLap : t.race.bestLap), best !== null && h('p', { class: 'huge' }, number(best, 2), h('small', {}, ' s')), isRecord && h('p', { class: 'record' }, t.race.record)),
+        laps.length > 0 &&
+          h('ol', { class: 'laps' }, ...laps.map((l, i) => h('li', { class: l.valid ? (l.seconds === best ? 'fastest' : '') : 'invalid', title: l.valid ? undefined : t.race.offTrackLap(lapTime(l.seconds)) }, h('span', {}, String(i + 1)), number(l.seconds, 2)))),
+        laps.some((l) => !l.valid) && h('p', { class: 'note' }, t.race.crossedOut),
+        h('div', { class: 'sheet' }, trackMap(circuit, worst ? indexOf(worst.corner.id) : options.corner)),
+      ),
+      h(
+        'section',
+        {},
+        h('div', { class: 'advice' }, h('h2', {}, !advice || advice.tip === 'clean' && !worst ? t.race.keepGoing : drill ? cornerName(drill.id) : t.race.nextUp(cornerName(advice.corner.id))), h('p', {}, t.race.advice[advice?.tip ?? 'clean'])),
+        h(
           'div',
-          { class: 'race-grid' },
-          h(
-            'section',
-            {},
-            worst &&
-              h(
-                'div',
-                { class: 'focus' },
-                h('h2', {}, worst.tip === 'clean' ? t.race.keepGoing : t.race.nextUp(cornerName(worst.corner.id))),
-                h('p', {}, t.race.advice[worst.tip]),
-              ),
-            isRecord && h('p', { class: 'note' }, t.race.record),
-            map,
-            laps.length > 0 && h('ol', { class: 'laps' }, ...laps.map((l) => h('li', { class: l.valid ? '' : 'invalid' }, l.valid ? lapTime(l.seconds) : t.race.offTrackLap(lapTime(l.seconds))))),
-          ),
-          h(
-            'section',
-            {},
-            h(
-              'table',
-              {},
-              h('thead', {}, h('tr', {}, ...[...(drill ? [columns.attempt, columns.result] : [columns.corner, columns.mostly]), columns.speed, columns.loss].map((title) => h('th', { scope: 'col' }, title)))),
-              h(
-                'tbody',
-                {},
-                ...(drill
-                  ? results.map((r, i) => row(String(i + 1), tipText(r), r.minSpeed, r.corner.idealMinimum, r.loss, color(r.loss)))
-                  : summary.map((s) =>
-                      row(
-                        `${indexOf(s.corner.id) + 1} ${cornerName(s.corner.id)}`,
-                        tipText({ tip: s.tip, brakeDelta: s.meanBrakeDelta ?? undefined, apexMiss: s.meanApexMiss }),
-                        s.minSpeed, s.corner.idealMinimum, s.meanLoss, color(s.meanLoss),
-                      ),
-                    )),
-              ),
-            ),
-            h('p', { class: 'note' }, t.race.legend),
-            h(
-              'div',
-              { class: 'actions' },
-              worst && !drill && worst.tip !== 'clean' && button(t.race.drill(cornerName(worst.corner.id)), () => a.drill(indexOf(worst.corner.id)), { class: 'primary' }),
-              button(t.race.driveAgain, a.again, { class: drill || worst?.tip === 'clean' ? 'primary' : 'painted' }),
-            ),
-          ),
+          { class: 'actions' },
+          worst && !drill && button(t.race.drill(cornerName(worst.corner.id)), () => a.drill(indexOf(worst.corner.id)), { class: 'primary' }),
+          button(t.race.driveAgain, a.again, { class: drill || !worst ? 'primary' : '' }),
         ),
+        h(
+          'table',
+          {},
+          h('thead', {}, h('tr', {}, h('th', { scope: 'col', colspan: drill ? 1 : 2 }, drill ? columns.attempt : columns.corner), ...[columns.loss, '', columns.speed, drill ? columns.result : columns.mostly].map((title) => h('th', { scope: 'col' }, title)))),
+          h('tbody', {}, ...rows.map((r) => resultRow(r, most))),
+        ),
+        h('p', { class: 'note' }, t.race.legend),
+      ),
+    ),
   );
 }
 
-function row(name: string, tip: string, speed: number, ideal: number, loss: number, color: string): HTMLElement {
+interface ResultRow { no: number; name: string | null; tip: string; speed: number; ideal: number; loss: number; strong: boolean }
+
+/** Balken ab einer Nulllinie: Die Länge sagt mehr als eine Farbe und geht auch mit Rot-Grün-Schwäche. */
+function resultRow(r: ResultRow, most: number): HTMLElement {
+  const share = Math.max(-0.2, r.loss / most) * 80;
+  const shown = Math.round(r.loss * 100) / 100;
   return h(
     'tr',
-    {},
-    h('th', { scope: 'row' }, name),
-    h('td', {}, tip),
-    h('td', { class: 'num' }, `${number(speed * 3.6, 0)} (${number(ideal * 3.6, 0)})`),
-    h('td', { class: 'num' }, h('i', { class: 'dot', style: `background:${color}` }), `${loss >= 0 ? '+' : '−'}${number(Math.abs(loss), 2)} s`),
+    { class: r.strong ? 'strong' : undefined },
+    h('td', { class: 'no' }, String(r.no)),
+    r.name && h('th', { scope: 'row' }, r.name),
+    h('td', { class: 'bar' }, h('i', { style: `left:${20 + Math.min(0, share)}%;width:${Math.abs(share)}%` })),
+    h('td', { class: 'num' }, `${shown > 0 ? '+' : shown < 0 ? '−' : ''}${number(Math.abs(shown), 2)} s`),
+    h('td', { class: 'num' }, `${number(r.speed * 3.6, 0)} (${number(r.ideal * 3.6, 0)})`),
+    h('td', { class: 'tip' }, r.tip),
   );
 }
+
+export interface PauseActions {
+  resume(): void;
+  restart: (() => void) | null;
+  demo: (() => void) | null;
+  camera(): void;
+  exit(): void;
+}
+
+/** Liegt über der angehaltenen Fahrt. */
+export const pauseScreen = (a: PauseActions): HTMLElement =>
+  h(
+    'main',
+    { class: 'pause on-dark' },
+    h('h1', {}, t.hud.pause),
+    button(t.hud.resume, a.resume, { class: 'primary', 'data-back': true }),
+    a.restart && button(t.hud.restart, a.restart),
+    a.demo && button(t.hud.demo, a.demo),
+    button(t.hud.camera, a.camera),
+    button(t.hud.exit, a.exit),
+  );

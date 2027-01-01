@@ -9,6 +9,7 @@ import { PilotCamera, type Stand } from './pilotCamera';
 import { photo, skyLightTexture } from './photos';
 import { Quality } from './quality';
 import { neonRoom } from './neonRoom';
+import { updateVeils, veiled } from './veil';
 import { MOVING, SKY_ROTATION, STILL, Sunlight, type Light } from './sunlight';
 
 export interface World {
@@ -33,6 +34,7 @@ export class Stage {
   private world: World | null = null;
   private car: Car | null = null;
   private model: Model | null = null;
+  private signs: ReturnType<typeof veiled> = [];
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -62,7 +64,7 @@ export class Stage {
     resize();
   }
 
-  show(world: World, car: Car, stand: Stand, view: number, topTarget: Path | null = null): void {
+  show(world: World, car: Car, stand: Stand, view: number, topTarget: Path | null = null, goal: Vec2 | null = null): void {
     if (this.world) {
       this.scene.remove(this.world.root);
       dispose(this.world.root);
@@ -75,6 +77,7 @@ export class Stage {
     this.car = car;
     this.model = modelOf(car.spec);
     this.scene.add(world.root, this.model.root);
+    this.signs = veiled(world.root);
     world.root.traverse((o) => o.layers.enable(STILL));
     for (const part of [world.moving, this.model.root]) {
       part?.traverse((o) => {
@@ -86,7 +89,7 @@ export class Stage {
     Object.assign(this.scene, this.air[light]);
     this.sunlight.show(world.shadows.center, world.shadows.half, light);
     this.quality.reset();
-    this.pilot.configure(stand, view, topTarget);
+    this.pilot.configure(stand, view, topTarget, goal);
   }
 
   /** Gezeichnete Dreiecke im letzten Bild, für die Prüfansicht */
@@ -101,6 +104,7 @@ export class Stage {
     this.sunlight.follow(this.car);
     wind.value += dt;
     this.pilot.update(this.car, dt);
+    updateVeils(this.signs, this.pilot.camera.position, this.model.root.position);
     this.renderer.render(this.scene, this.pilot.camera);
     this.quality.tick();
   }

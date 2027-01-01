@@ -14,6 +14,7 @@ export function spokenTexts(language: Language): string[] {
       s.left, s.right, s.unwind,
       ...Object.values(s.intros),
       ...Object.values(s.verdicts),
+      ...Object.values(s.brakeLane),
       s.lost,
       s.gate,
       ...Array.from({ length: mostCones - 1 }, (_, i) => s.cones(i + 2)),

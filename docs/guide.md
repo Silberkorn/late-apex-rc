@@ -19,15 +19,19 @@
 2. Switch on the transmitter and connect it with a USB **data** cable. If it asks for a mode, choose “Joystick” or “Game controller”.
 3. Move the steering wheel briefly. Only then does the system release the device.
 
-![Start screen with the two areas, language at the top right, transmitter at the bottom](images/en/home.jpg)
+![Start screen with the two areas, driver at the top right, transmitter at the bottom](images/en/home.jpg)
 
-The bar at the bottom shows whether your transmitter was found. [This list](transmitters.md) shows which models can do it. You choose the language at the top right. Without a transmitter you can drive with the arrow keys.
+The bar at the bottom shows whether your transmitter was found. [This list](transmitters.md) shows which models can do it. You change the language under “Language”. Without a transmitter you can drive with the arrow keys.
 
 ## 2. Set it up once
 
 The first time, the app asks for center, left, right, throttle and brake one after the other. Move the control all the way and hold it until the bar is full. You do not have to click anything.
 
 ![Setup: turn the wheel all the way left and hold it](images/en/setup.jpg)
+
+**Drivers:** If several people share a computer, add a driver for each at the top right, up to eight. Every driver has their own stars, best laps and settings, including expo and EPA. Transmitters that are set up work for everyone. With two or more drivers, the app asks at the start who is driving. Your existing data belongs to the first driver.
+
+![Choose or add a driver](images/en/drivers.jpg)
 
 The app detects the axes and directions by itself and remembers them for each transmitter. You can repeat this at any time with “Set up transmitter” on the start screen.
 
@@ -39,13 +43,20 @@ You can keep both hands on the transmitter:
 
 | Transmitter | Keyboard | In a menu | While driving |
 |---|---|---|---|
-| Turn the wheel | Left / right arrow, A / D | select | steer |
+| Turn the wheel | Left / right arrow, A / D | select, hold to keep moving | steer |
 | Pull the trigger | Up arrow, W | confirm (keyboard: Enter) | throttle |
 | Push the trigger | Down arrow, S | back (keyboard: Esc) | brake |
+| Button on the transmitter | Space bar or Esc | | pause |
 
-**Crashed?** If your car cannot drive on its own, press the **space bar** or a button on your transmitter. The marshal puts your car back on the track where it left it. The lap does not count as a best lap. After about 2 seconds the marshal comes without being called. They only help if the car has rolled over, is stuck, or is behind a barrier. If it can still drive, you drive back yourself.
+The dark field with the orange stripe is the one selected. If you come straight from a menu, let go of the trigger once, then the throttle works again.
 
-More keys: **C** changes the view, **R** restarts an exercise (for full laps it does the same as the space bar), **M** switches all sound on or off, **Esc** quits.
+**Pause:** Here you can go on, restart, watch a demo, change the view or stop. If your transmitter has no button, hold full brake for 3 seconds while standing still.
+
+![The pause menu while driving](images/en/pause.jpg)
+
+**Crashed?** If your car cannot drive on its own, press the **space bar** or a button on your transmitter. Instead of the pause, the marshal comes and puts your car back on the track where it left it. The lap does not count as a best lap. After about 2 seconds the marshal comes without being called. They only help if the car has rolled over, is stuck, or is behind a barrier. If it can still drive, you drive back yourself.
+
+More keys: **C** changes the view, **R** restarts, **M** switches all sound on or off.
 
 ## 4. Expo and EPA
 
@@ -58,15 +69,19 @@ Open “Expo and EPA” on the start screen.
 - **EPA throttle** limits the throttle. The car accelerates less and has a lower top speed, which is handy for beginners.
 - **EPA brake** limits the brake. The braking distance gets longer. If the car hangs on a barrier, reversing is weaker too.
 
+**Changing values with the transmitter:** select a value and pull the trigger. Now the wheel changes the value. Pull again to keep it.
+
+**For each car:** under “Applies to” you choose all cars or one car. Once you change something there, that car has its own values. The button below removes them again.
+
 Target speed, braking points and ideal lap time adapt to your throttle and brake limits.
 
-The orange dot moves as you turn the wheel, so you see the effect right away. All values are saved for each transmitter. If your transmitter already has expo, set it to 0 there, otherwise it counts twice.
+The orange dot moves as you turn the wheel, so you see the effect right away. Values are saved for each driver and transmitter. If your transmitter already has expo, set it to 0 there, otherwise it counts twice.
 
 ## 5. Free driving: the cone exercises
 
-![Six exercises, three levels of help and driving without an exercise](images/en/free-driving.jpg)
+![Nine exercises, three levels of help and driving without an exercise](images/en/free-driving.jpg)
 
-The exercises are about one thing: **steering back in time**. The wheel is never released. You guide it back to center.
+The first six exercises are about one thing: **steering back in time**. The wheel is never released. You guide it back to center.
 
 In the first four exercises the car drives by itself, so you only steer. In “Slalom” and “The big figure eight” you also control the throttle.
 
@@ -80,9 +95,9 @@ In the first four exercises the car drives by itself, so you only steer. In “S
 | Yellow | hold the turn |
 | Green | guide the wheel back to center |
 
-**Turn in:** the sign shows the direction. The green mark on the dial shows where the wheel should be. Follow it with the orange pointer.
+**Turn in:** the sign shows the direction. The turquoise mark on the dial shows where the wheel should be. Follow it with the orange pointer.
 
-![Turning in, the green mark shows the target position](images/en/exercise-turn.jpg)
+![Turning in, the turquoise mark shows the target position](images/en/exercise-turn.jpg)
 
 **Back to center:** at the green bar you guide the wheel back, calmly and without letting go.
 
@@ -92,7 +107,19 @@ In the first four exercises the car drives by itself, so you only steer. In “S
 
 ![Result with stars and the line driven](images/en/exercise-result.jpg)
 
-Once an exercise works with “Lots of help”, try “Some help” and then “On my own”. “Show me” at the top demonstrates an exercise.
+Once an exercise works with “Lots of help”, try “Some help” and then “On my own”. “Show me” in the pause menu demonstrates an exercise.
+
+### Oval and small circuit
+
+Two cone tracks that you drive as long as you like. There are no stars, but every lap is timed. On the **oval** you practice the same corner again and again: turn in, hold, ease back. The **small circuit** is irregular like a simple race track, every corner is different. Use the pause to stop.
+
+![The small circuit made of cones](images/en/exercise-circuit.jpg)
+
+### Stop on the mark
+
+This one is only about braking, you do not have to steer. Accelerate, then brake so that your car stops in the box. You have five tries. After each one you see whether you were too early or too late. Then let go of the trigger to go on.
+
+![Braking into the box on the parking lot](images/en/exercise-brake.jpg)
 
 **Without an exercise:** under “Drive without an exercise” you choose a track and a car. “Start driving” sets off, without laps and without a rating. You can try every car on the parking lot.
 
@@ -160,10 +187,10 @@ Two tracks for off-road buggies and the monster van:
 
 *Example: a demo driver that brakes too late in some corners.*
 
-- **Next up** names the corner that is most worth practicing, with one tip. The button below the table takes you straight there.
-- **Map and dots:** green costs hardly any time, yellow some, red a lot.
+- **Next up** names the corner that is most worth practicing, with one tip. The dark button takes you straight there.
+- **Orange** is the corner this is about, on the map and in the table. The table starts with the biggest loss.
 - **Speed** is the slowest point in the corner in km/h, with the ideal value in brackets.
-- **Loss** is the time lost compared with the racing line.
+- **Loss** is the time lost compared with the racing line. The longer the bar, the more.
 
 The distances in meters are valid for the simulation. What you take to the real track is the sequence, where you look, and the timing.
 
@@ -176,7 +203,7 @@ The distances in meters are valid for the simulation. What you take to the real 
 | The car pulls to one side | Repeat “Set up transmitter” and leave wheel and trigger centered at the first step. |
 | Tight turns do not work | Check EPA, it may be set too low. |
 | The car is slow or brakes badly | Check EPA for throttle and brake. |
-| A blue bar says that a new version is out | Click “Download”, install it, done. Stars, best laps and settings are kept. |
+| The start screen says that a new version is out | Click “Download”, install it, done. Stars, best laps and settings are kept. |
 | No sound | Press **M**, or check “Sound” on the start screen. |
 | The voice or the beeps are annoying | Under “Sound” on the start screen you can switch off voice, signal tones and driving sounds one by one. |
 | The picture is not smooth | The app lowers resolution and grass by itself after a moment. Closing other programs helps too. |

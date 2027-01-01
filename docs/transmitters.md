@@ -2,9 +2,17 @@
 
 [Deutsch](fernsteuerungen.md) · **English**
 
-LateApexRC works with any transmitter that shows up on the computer as a USB game controller (joystick). This list covers pistol-grip transmitters. As of December 2026.
+LateApexRC works with any transmitter that shows up on the computer as a USB game controller (joystick). This list covers pistol-grip transmitters. As of January 2027.
 
 **Please help complete it:** [Report your transmitter](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml), whether it works or not. Both help others.
+
+## Tip: starting on a budget
+
+- **You need a new transmitter:** The cheapest we found with a documented USB simulator are the FlySky FS-G7P and FS-G7P+, from [about €90](https://www.gl-racing.de/Flysky-FS-G7P-Sender-10-Kanal-mit-1-Empfaenger-Flysky/FS096) including a receiver. Nobody has tested them with LateApexRC yet. The RadioMaster MT12 is tested and costs [about €155](https://www.rotorama.com/product/radiomaster-mt12).
+- **You already have a transmitter and receiver:** An adapter is enough. If you can solder and program a microcontroller, build one from a Pro Micro (board [about €9](https://www.berrybase.de/kompatibler-arduino-pro-micro-mit-atmel-mega-32u4-prozessor), [RCUSB4 project](https://github.com/yarda/RCUSB4)). Ready-made ones exist too, for example the [DLA-USB-RC](https://rsrc.biz/en/electronic/10499-usb-adapter-for-rc-transmitters-and-pc-simulators.html) for about €50. Neither has been tested with LateApexRC yet.
+- **Pure USB controllers shaped like a pistol transmitter** used to exist, for example from VRC ([discontinued in 2011](https://www.vrcworld.com/news.aspx?y=2011&m=10&id=170)) and HSP. We did not find one that is reliably available today.
+
+Prices without shipping, as of 1 January 2027.
 
 ## Directly over USB
 

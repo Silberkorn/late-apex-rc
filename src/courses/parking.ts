@@ -1,5 +1,5 @@
 import { Path, type Waypoint } from '../core/path';
-import type { Vec2 } from '../core/math';
+import { dist, type Vec2 } from '../core/math';
 
 /**
  * Pylonen-Übungen auf dem Parkplatz. Ursprung = Füße des Fahrers, y zeigt von
@@ -74,6 +74,68 @@ export const LESSONS: Lesson[] = [
     gates: [2],
   },
 ];
+
+/** Freie Fläche zwischen den Stellplätzen, m */
+export const LOT_SPACE = { minX: -11.8, maxX: 11.8, minY: -1.6, maxY: 16.6 };
+
+/** Rundkurs ohne Ende; der erste Punkt liegt auf der Geraden vor dem Fahrer, gezeichnet ist er links herum. */
+export interface Loop {
+  waypoints: Waypoint[];
+  /** Abstände der Pylonenreihen vom Weg, positiv = innen; und wie weit die Pylonen in einer Reihe auseinanderstehen, m */
+  rows: number[];
+  spacing: number;
+}
+
+export const LOOPS = {
+  oval: {
+    waypoints: [{ x: 0, y: 4.2 }, { x: 6.8, y: 4.2, r: 2.8 }, { x: 6.8, y: 9.8, r: 2.8 }, { x: -6.8, y: 9.8, r: 2.8 }, { x: -6.8, y: 4.2, r: 2.8 }],
+    rows: [0.95],
+    spacing: 1.4,
+  },
+  /** Ungleichmäßig wie eine kleine Rennstrecke: weite und enge Kurven, eine davon rechts herum */
+  rundkurs: {
+    waypoints: [
+      { x: 0, y: 2.2 },
+      { x: 9.6, y: 2.2, r: 2.4 },
+      { x: 9.6, y: 7.6, r: 1.7 },
+      { x: 4, y: 7.6, r: 1.6 },
+      { x: 4, y: 13.8, r: 2.2 },
+      { x: -9.4, y: 13.8, r: 2.6 },
+      { x: -5.2, y: 7.6, r: 1.7 },
+      { x: -9.6, y: 2.2, r: 1.6 },
+    ],
+    rows: [1.05, -1.05],
+    spacing: 1.5,
+  },
+} satisfies Record<string, Loop>;
+export type LoopId = keyof typeof LOOPS;
+export const LOOP_IDS = Object.keys(LOOPS) as LoopId[];
+
+export const loopPath = (loop: Loop, dir: 1 | -1 = 1): Path =>
+  Path.fromWaypoints(dir === 1 ? loop.waypoints : [loop.waypoints[0]!, ...loop.waypoints.slice(1).reverse()], true);
+
+export function loopCones(loop: Loop): Vec2[] {
+  const path = loopPath(loop);
+  const cones: Vec2[] = [];
+  for (const row of loop.rows) {
+    const inRow: Vec2[] = [];
+    const count = Math.round(path.length / 0.1);
+    for (let i = 0; i < count; i++) {
+      const p = path.offsetPoint((i * path.length) / count, row);
+      // In engen Kurven drängen sich die inneren Punkte; keine Pylone darf in die Fahrbahn ragen.
+      if (Math.abs(path.project(p).offset) < Math.abs(row) - 0.08) continue;
+      if (inRow.every((q) => dist(p, q) >= loop.spacing)) inRow.push(p);
+    }
+    cones.push(...inRow);
+  }
+  return cones;
+}
+
+/** Übungen mit eigenem Ablauf. Titel und Ansage stehen wie bei LESSONS in `src/i18n`. */
+export const EXTRA_LESSONS = ['oval', 'rundkurs', 'bremsen'] as const;
+
+/** Gerade zum Bremsen, von links nach rechts quer über den Platz */
+export const BRAKE_LANE = { y: 6, start: -11.2, longestRunUp: 13, lastBox: 9.6, end: 11.8, boxHalf: 0.6, halfWidth: 0.55 };
 
 export interface BuiltLesson {
   lesson: Lesson;

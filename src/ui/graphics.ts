@@ -28,7 +28,8 @@ function viewBox(path: Path, margin: number, square = false): string {
 
 /** Weg einer Übung als aufgemalter Fahrbahnpfeil */
 export function lessonArrow(path: Path): SVGSVGElement {
-  const end = path.points[path.points.length - 1]!;
+  // Rundkurse enden mit dem Pfeil dort, wo sie anfangen.
+  const end = path.closed ? path.points[0]! : path.points[path.points.length - 1]!;
   return svg(
     'svg',
     { viewBox: viewBox(path, 1.6, true), class: 'arrow', 'aria-hidden': 'true' },
@@ -36,6 +37,17 @@ export function lessonArrow(path: Path): SVGSVGElement {
     svg('path', { d: 'M1.5 0 L-0.3 1.1 L-0.3 -1.1 Z', fill: 'currentColor', transform: `translate(${end.x} ${-end.y}) rotate(${(-end.heading * 180) / Math.PI})` }),
   );
 }
+
+/** Bremsübung: Pfeil geradeaus bis in die Box */
+export const brakeArrow = (): SVGSVGElement =>
+  svg(
+    'svg',
+    { viewBox: '0 0 20 20', class: 'arrow', 'aria-hidden': 'true' },
+    svg('path', { d: 'M10 19.5V6.5', fill: 'none', stroke: 'currentColor', 'stroke-width': 0.9 }),
+    svg('path', { d: 'M10 4.2 L11.4 6.8 L8.6 6.8 Z', fill: 'currentColor' }),
+    svg('path', { d: 'M6 1.5H14V8.5H6Z', fill: 'none', stroke: 'currentColor', 'stroke-width': 0.6 }),
+    svg('path', { d: 'M5.5 13.5H14.5', stroke: 'var(--is-light)', 'stroke-width': 1.1 }),
+  );
 
 const barrierPaths = (track: Track) =>
   (track.barriers ?? []).map((line) => svg('path', { d: `M${line.map((p) => `${p.x.toFixed(2)} ${(-p.y).toFixed(2)}`).join('L')}`, class: 'map-barrier' }));
@@ -53,7 +65,8 @@ export function trackSketch(track: Track): SVGSVGElement {
   );
 }
 
-export function trackMap(circuit: Circuit, colorOf?: (index: number) => string | undefined): SVGSVGElement {
+/** `marked`: Kurve, um die es als Nächstes geht */
+export function trackMap(circuit: Circuit, marked?: number): SVGSVGElement {
   const { center, corners, line, track } = circuit;
   return svg(
     'svg',
@@ -64,16 +77,18 @@ export function trackMap(circuit: Circuit, colorOf?: (index: number) => string |
     ...corners.map((c, i) => {
       const span = line.wrapS(c.sExit - c.sEntry);
       const p = line.offsetPoint(c.sEntry + span / 2, 0);
-      const color = colorOf?.(i);
       return svg(
         'g',
-        { class: 'map-corner', 'data-corner': i, transform: `translate(${p.x} ${-p.y})`, style: color && `--dot:${color}` },
+        { class: i === marked ? 'map-corner marked' : 'map-corner', 'data-corner': i, transform: `translate(${p.x} ${-p.y})` },
         svg('circle', { r: 1.35 }),
         svg('text', { 'text-anchor': 'middle', dy: 0.65 }, String(i + 1)),
       );
     }),
   );
 }
+
+export const globe = (): SVGSVGElement =>
+  svg('svg', { viewBox: '-12 -12 24 24', class: 'globe', 'aria-hidden': 'true' }, svg('path', { d: 'M-10 0A10 10 0 1 1 10 0A10 10 0 1 1 -10 0M-10 0H10M0 -10A5 10 0 0 1 0 10A5 10 0 0 1 0 -10', fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }));
 
 export function stars(count: number, className = 'stars'): HTMLElement {
   return h(

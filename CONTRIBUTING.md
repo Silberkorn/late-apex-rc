@@ -142,6 +142,7 @@ New or changed spoken texts need recordings. `tools/stimme/erzeugen.sh` creates 
 - **Free camera for the graphics:** `npm run dev`, then open `/tools/ansicht/index.html`. Usage is described in `tools/ansicht/ansicht.ts`.
 - **Render the motor sound to a file:** `/tools/klang/index.html`, usage in `tools/klang/klang.ts`.
 - **Build packages:** `npm run pack:mac`, `pack:win` or `pack:linux`. The result is in `release/`.
+- **Release notes:** structure and steps are in [docs/releases](docs/releases/README.md). Every version needs a file there.
 
 ## Working together
 

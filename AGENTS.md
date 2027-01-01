@@ -1,6 +1,6 @@
 # LateApexRC: rules for coding agents
 
-The app only contacts GitHub, once at startup, to look for a newer version (`src/core/update.ts`). Release tags must look like `v0.1.2`, otherwise nobody gets the notice.
+The app only contacts GitHub, once at startup, to look for a newer version (`src/core/update.ts`). Release tags must look like `v0.1.2`, otherwise nobody gets the notice. Release notes live in `docs/releases` and follow the structure described there.
 
 The name is written as one word, LateApexRC. Only the repository address and the package name are `late-apex-rc`.
 
@@ -34,7 +34,7 @@ A change is finished when `npm run check`, `npm test` and `npm run build` pass.
 - In the app, transmitters are called “Fernsteuerung”, “Sender” or “transmitter”, never by model name. Only the name reported by the connected device is shown. The exception is the compatibility list in `docs/transmitters.md` and `docs/fernsteuerungen.md`: update both, name the source, and write “tested” only when someone reported it with LateApexRC.
 - Expo and EPA (`src/input/expo.ts`, `src/input/epa.ts`) act between transmitter and car. Display, target mark, menus and start signals use what the hand does (`wheel`, `trigger` via `lever()`); the physics use the limited values (`steer`, `throttle`), and so does the judging of steering. `buildCircuit` gets the throttle and brake limits so that braking points stay reachable.
 - Everything must be operable with the transmitter alone (`data-nav`, `data-back`).
-- The marshal (space bar or any button on the transmitter, `session/marshal.ts`) only helps a crashed car: rolled over, stuck despite throttle, or behind a barrier. It puts the car back where it left the track, and a little further on from the third time at the same spot. Standing with the brake on is not a crash. A car that can still drive gets no help, neither by key nor automatically.
+- The marshal (space bar or any button on the transmitter, `session/marshal.ts`) only helps a crashed car: rolled over, stuck despite throttle, or behind a barrier. It puts the car back where it left the track, and a little further on from the third time at the same spot. Standing with the brake on is not a crash. A car that can still drive gets no help, neither by key nor automatically: the same button then opens the pause (`App.callMarshalOrPause`).
 - The default view is the driver's view from the fixed stand. Driving aids must stay clearly visible from there.
 - Time-critical hints are sounds, not only speech.
 - Voice lines are recordings in `src/assets/voice/<language>`. Everything spoken is under `spoken` in `src/i18n`. After changing such a text, `tools/stimme/erzeugen.sh` has to run (Mac with Apple chip only), otherwise `tests/voice.test.ts` fails. If you cannot run it, leave the test failing and say so in the pull request. Never add empty or placeholder recordings, and never weaken the test.
@@ -54,6 +54,9 @@ A change is finished when `npm run check`, `npm test` and `npm run build` pass.
 - A track with its own scenery needs a world registered by track ID in `render/raceWorld.ts`. Otherwise it gets the outdoor meadow, which is flat.
 - Graphics: a world reports `shadows` (area of static shadows) and `moving` (what moves). `light: 'hall'` means hall light instead of sun. Static shadows are computed once per world, only the area around the car is updated.
 - The data folder (`electron/main.cjs`) and storage key (`src/core/storage.ts`) are deliberately still called `rc-fahrtrainer`. Renaming them deletes the stars, best laps and transmitter setups of all users. Stored data must stay readable: new fields need a default.
+- Drivers (`Store` in `src/core/storage.ts`): the first one keeps the key `rc-fahrtrainer`, the others get `rc-fahrtrainer/<id>`. Transmitter setups belong to the computer and are stored with the first driver, everything else belongs to the driver. Expo and EPA per car are in `carSetups` under `car/transmitter`. Never overwrite data that cannot be read or has an unknown version.
+- Design (`src/style.css`): orange is what the hand does (focus, pointer, loss), turquoise is the target (mark, racing line, best lap, chosen option), red is only for braking. Each page has exactly one filled field, the focus, with the slanted orange cut from the logo. Lines instead of boxes, no shadows, sizes in `rem`. Check every change in all four languages at 900x590 and 1280x760: nothing may be cut off or overlap.
+- Values that the steering wheel changes have `data-edit` (`src/ui/radioNav.ts`): throttle opens, the wheel adjusts, throttle closes.
 
 ## Working in parallel
 

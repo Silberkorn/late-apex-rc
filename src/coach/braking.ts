@@ -131,7 +131,7 @@ interface Recording {
   hit: boolean;
 }
 
-const COUNT_INTERVAL = 0.32;
+export const COUNT_INTERVAL = 0.32;
 
 export class BrakeCoach {
   private index: number;

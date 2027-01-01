@@ -3,50 +3,66 @@ import { h } from './dom';
 import { directionSign } from './graphics';
 import { SteerDial } from './steerDial';
 
+/** So lange steht da, womit man die Pause öffnet, s */
+const HINT = 6;
+
 export interface HudOptions {
   title: string;
-  kind: 'parking' | 'race';
+  /** `parking`: gezeichnetes Lenkrad; `race`: Tempo, Skala und Hebel; `brake`: nur der Hebel zählt */
+  kind: 'parking' | 'race' | 'brake';
   guide: boolean;
-  onExit(): void;
-  onRestart?(): void;
-  /** Der Streckenposten stellt das Auto zurück auf die Strecke. */
-  onMarshal?(): void;
-  onCamera(): void;
-  /** Fehlt, wenn schon vorgemacht wird oder es nichts vorzumachen gibt. */
-  onDemo?(): void;
+  onPause(): void;
 }
 
-/** Einblendungen während der Fahrt */
+/** Einblendungen während der Fahrt. Jede Angabe hat ihren festen Platz. */
 export class Hud {
   readonly root: HTMLElement;
   private readonly dial: SteerDial;
   private readonly status = h('p', { class: 'hud-status' });
+  private readonly time = h('p', { class: 'hud-time' });
+  private readonly last = h('p', { class: 'hud-last', 'aria-live': 'polite' });
   private readonly cue = h('div', { class: 'cue', 'aria-live': 'assertive' });
   private readonly note = h('p', { class: 'hud-note', 'aria-live': 'polite' });
+  private readonly pause: HTMLButtonElement;
+  private readonly speed = h('b');
   private readonly pedal = h('div', { class: 'pedal', 'aria-hidden': 'true' }, h('i', { class: 'gas' }), h('i', { class: 'brake' }));
   private noteUntil = 0;
   private cueUntil = 0;
+  private lastUntil = 0;
   private clock = 0;
 
   constructor(o: HudOptions) {
-    this.dial = new SteerDial(o.guide);
+    this.dial = new SteerDial(o.guide, o.kind === 'parking');
+    this.time.hidden = this.last.hidden = true;
+    this.pause = h('button', { type: 'button', class: 'hud-pause', onClick: o.onPause, title: t.hud.key('Esc') }, t.hud.pauseHint);
+    const speed = h('div', { class: 'speed' }, this.speed, ' km/h');
+    const instruments = { parking: [this.dial.root], race: [speed, this.dial.root, this.pedal], brake: [speed, this.pedal] }[o.kind];
     this.root = h(
       'div',
       { class: `hud ${o.kind}` },
-      h('div', { class: 'hud-top' }, h('div', { class: 'hud-info' }, h('strong', {}, o.title), this.status), h('div', { class: 'hud-buttons' },
-        o.onDemo ? h('button', { type: 'button', onClick: o.onDemo }, t.hud.demo) : null,
-        h('button', { type: 'button', onClick: o.onCamera, title: t.hud.key('C') }, t.hud.camera),
-        o.onMarshal ? h('button', { type: 'button', onClick: o.onMarshal, title: t.hud.space }, t.hud.resetCar) : null,
-        o.onRestart ? h('button', { type: 'button', onClick: o.onRestart, title: t.hud.key('R') }, t.hud.restart) : null,
-        h('button', { type: 'button', onClick: o.onExit, title: t.hud.key('Esc') }, t.hud.exit))),
+      h('div', { class: 'hud-info' }, h('strong', {}, o.title), this.status, this.time, this.last),
+      this.pause,
       this.cue,
       this.note,
-      h('div', { class: 'hud-controls' }, this.dial.root, o.kind === 'race' ? this.pedal : null),
+      h('div', { class: 'hud-controls' }, ...instruments),
     );
   }
 
   setStatus(text: string): void {
     if (this.status.textContent !== text) this.status.textContent = text;
+  }
+
+  /** Laufende Zeit, groß und mit gleich breiten Ziffern */
+  setTime(text: string): void {
+    this.time.hidden = false;
+    this.time.textContent = text;
+  }
+
+  /** Urteil zur letzten Kurve: steht abseits, damit es den nächsten Hinweis nicht stört. */
+  showLast(text: string, seconds = 2.6): void {
+    this.last.textContent = text;
+    this.last.hidden = false;
+    this.lastUntil = this.clock + seconds;
   }
 
   say(text: string, seconds = 3): void {
@@ -61,7 +77,7 @@ export class Hud {
   }
 
   showBrake(count: 0 | 1 | 2 | 3): void {
-    this.cue.replaceChildren(h('span', {}, count === 0 ? t.hud.brake : String(count)));
+    this.cue.replaceChildren(count === 0 ? h('span', {}, t.hud.brake) : h('span', {}, h('small', {}, t.hud.brakeIn), String(count)));
     this.showCue(count === 0 ? 'brake' : 'count', count === 0 ? 0.6 : 0.32);
   }
 
@@ -70,11 +86,16 @@ export class Hud {
     this.cueUntil = this.clock + seconds;
   }
 
-  update(dt: number, steer: number, throttle: number, guide: number): void {
+  update(dt: number, steer: number, throttle: number, guide: number, speed: number): void {
+    const hinted = this.clock > HINT;
     this.clock += dt;
+    if (this.clock > HINT && !hinted) this.pause.textContent = t.hud.pause;
     if (this.clock > this.noteUntil) this.note.classList.remove('on');
     if (this.clock > this.cueUntil) this.cue.classList.remove('on');
+    if (this.clock > this.lastUntil) this.last.hidden = true;
     this.dial.update(steer, guide);
+    const kmh = String(Math.round(speed * 3.6));
+    if (this.speed.textContent !== kmh) this.speed.textContent = kmh;
     (this.pedal.children[0] as HTMLElement).style.transform = `scaleY(${Math.max(0, throttle)})`;
     (this.pedal.children[1] as HTMLElement).style.transform = `scaleY(${Math.max(0, -throttle)})`;
   }

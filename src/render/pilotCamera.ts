@@ -13,6 +13,8 @@ export interface Stand extends Vec2 {
 }
 
 const DEG = 180 / Math.PI;
+/** Luft links und rechts von Auto und Ziel, im Bogenmaß */
+const GOAL_MARGIN = 0.24;
 
 /**
  * Pilotensicht: Der Fahrer steht fest, nur der Blick folgt dem Auto. Je weiter weg,
@@ -29,10 +31,11 @@ export class PilotCamera {
   private fresh = true;
 
   /** `view`: sichtbare Höhe in Metern auf Entfernung des Autos */
-  constructor(private stand: Stand, private view: number, private topTarget: Path | null = null) {}
+  constructor(private stand: Stand, private view: number, private topTarget: Path | null = null, private goal: Vec2 | null = null) {}
 
-  configure(stand: Stand, view: number, topTarget: Path | null): void {
-    Object.assign(this, { stand, view, topTarget });
+  /** `goal`: bleibt zusammen mit dem Auto im Bild, damit man darauf zielen kann */
+  configure(stand: Stand, view: number, topTarget: Path | null, goal: Vec2 | null): void {
+    Object.assign(this, { stand, view, topTarget, goal });
     this.snap();
   }
 
@@ -58,6 +61,15 @@ export class PilotCamera {
     // Man schaut etwas voraus, dorthin, wo das Auto gleich ist.
     const ahead = Math.min(2.2, car.speed * 0.28);
     const target = toScene({ x: car.x + Math.cos(direction) * ahead, y: car.y + Math.sin(direction) * ahead }, car.z + 0.05);
+    let span = 0;
+    if (this.goal && this.mode === 'stand') {
+      const from = toScene(this.stand, this.stand.height);
+      const toCar = target.clone().sub(from);
+      const toGoal = toScene(this.goal, 0.05).sub(from);
+      span = toCar.angleTo(toGoal) + GOAL_MARGIN;
+      const distance = Math.min(toCar.length(), toGoal.length());
+      target.copy(toCar.normalize().add(toGoal.normalize()).normalize().multiplyScalar(distance).add(from));
+    }
     const blend = this.fresh ? 1 : 1 - Math.exp(-7 * dt);
     this.gaze.lerp(target, blend);
 
@@ -73,7 +85,8 @@ export class PilotCamera {
     } else {
       c.position.copy(toScene(this.stand, this.stand.height));
       c.lookAt(this.gaze);
-      const wanted = clamp(2 * Math.atan(this.view / 2 / c.position.distanceTo(this.gaze)) * DEG, 13, 56);
+      const both = 2 * Math.atan(Math.tan(Math.min(span, 2.4) / 2) / c.aspect);
+      const wanted = clamp(Math.max(both, 2 * Math.atan(this.view / 2 / c.position.distanceTo(this.gaze))) * DEG, 13, 56);
       this.fov += (wanted - this.fov) * (this.fresh ? 1 : 1 - Math.exp(-4 * dt));
     }
     c.up.set(0, 1, 0);

@@ -5,8 +5,11 @@ import type { BuiltLesson } from '../courses/parking';
 import { GATE_WIDTH } from '../courses/parking';
 import { holdSpeed, idealSteer } from '../sim/autopilot';
 import { Car, lever, type DriverInput } from '../sim/car';
-import { CARS } from '../sim/carSpec';
+import { CARS, type CarId } from '../sim/carSpec';
 import { makeCone, updateCones, type Cone } from './cones';
+
+/** Auto der Pylonen-Übungen */
+export const PARKING_CAR: CarId = 'trainer';
 
 export interface TracePoint extends Vec2 {
   /** Hier hätte schon zurückgelenkt werden müssen. */
@@ -25,12 +28,13 @@ export interface ParkingResult {
   throughGate: boolean;
 }
 
-const REACTION: Record<HelpLevel, number> = { full: 0.3, some: 0.2, none: 0 };
+/** Vorlauf der Ansage zum Zurücklenken, s */
+export const REACTION: Record<HelpLevel, number> = { full: 0.3, some: 0.2, none: 0 };
 const LOST_DISTANCE = 3.6;
 
 /** Ein Durchgang einer Pylonen-Übung, ohne Darstellung und Ton. */
 export class ParkingSession {
-  readonly car = new Car(CARS.trainer);
+  readonly car = new Car(CARS[PARKING_CAR]);
   readonly cones: Cone[];
   readonly trace: TracePoint[] = [];
   readonly coach: UnwindCoach;

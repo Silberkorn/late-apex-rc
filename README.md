@@ -18,11 +18,12 @@ A driving trainer for 1/10 RC cars, on-road cars, buggies and a monster van. You
 | ![The clay track with jumps and bridge](docs/images/en/race-clay.jpg) | ![The sports hall with wooden ramps](docs/images/en/race-arena.jpg) |
 | ![Choosing a car](docs/images/en/choose-car.jpg) | ![Choosing a track](docs/images/en/choose-track.jpg) |
 
-- **Free driving:** six cone exercises on a parking lot that teach steering back to center in time, plus driving without any exercise: on the lot or on any of the four tracks, with the car of your choice.
+- **Free driving:** nine cone exercises on a parking lot: six for steering back to center in time, an oval and a small circuit to drive as long as you like, and braking into a box. Plus driving without any exercise: on the lot or on any of the four tracks, with the car of your choice.
 - **Race track:** braking points and corners on four tracks: asphalt, carpet, clay with jumps and a bridge, and a sports hall with wooden ramps and a wall ride. First guided, then with brake boards only, then on your own. Drive full laps or repeat a single corner.
 - **Cars:** a cup coupe and a fast prototype for asphalt and carpet, two off-road buggies for the clay track and the sports hall, and a monster van that drives everywhere, lifts its front wheels and can tip over.
 - **Marshal:** after a crash, press the space bar or a button on your transmitter and the car is put back where it left the track. As long as it can still drive, you drive back yourself.
 - **Your transmitter:** any transmitter that shows up as a USB game controller. [Which ones work?](docs/transmitters.md) Please [report yours](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml). Steering expo and EPA for steering, throttle and brake can be set in the app.
+- **Drivers:** everyone has their own stars, best laps and settings. Expo and EPA can be saved for each car.
 - **Languages:** English, German, French and Spanish, for text and voice. French and Spanish have not been proofread by a native speaker yet.
 
 **[User guide with screenshots](docs/guide.md)** · **[Downloads](https://github.com/Silberkorn/late-apex-rc/releases)** · **[Contributing, also with AI agents](CONTRIBUTING.md)**
