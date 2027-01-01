@@ -47,6 +47,8 @@ func _ready() -> void:
 	_air.cutoff_hz = 9000
 	_echo.wet = 0.0
 	_echo.dry = 0.0
+	_echo.room_size = 0.75
+	_echo.damping = 0.5
 	_bus("Luft", "Fahrt", [_air, _echo, _pan])
 	_bus("Antrieb", "Luft", [_body()])
 	_task = WorkerThreadPool.add_task(_compute)
@@ -193,9 +195,8 @@ func update(car: EngineSound.CarSound, at: Vec2, ear: EngineSound.Ear, quieter: 
 	_near = glide.call(_near, heard.gain, 0.05)
 	_echo.dry = _near
 	# Der Nachhall wird mit der Entfernung kaum leiser, deshalb klingt „weit weg“ halliger.
-	_echo.wet = 0.17 if car.indoor else 0.06
-	_echo.room_size = 0.75 if car.indoor else 0.35
-	_echo.damping = 0.5
+	# Im Freien gibt es keinen: Dort stehen keine Wände, die ihn zurückwerfen.
+	_echo.wet = 0.17 if car.indoor else 0.0
 	_out = glide.call(_out, VOLUME * (0.4 if quieter else 1.0), 0.04 if quieter else 0.15)
 	_volume()
 

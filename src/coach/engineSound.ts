@@ -197,20 +197,7 @@ export function rattleLoop(rate: number): Float32Array<ArrayBuffer> {
   return normalize(out);
 }
 
-/** Nachhall im Freien: einige Rückwürfe von Zaun, Zelten und Bäumen, dann schnell verklingend */
-export function outdoorEcho(rate: number, channel: 0 | 1): Float32Array<ArrayBuffer> {
-  const out = new Float32Array(Math.round(rate * 0.45));
-  const random = seeded(7 + channel);
-  for (let i = 0; i < out.length; i++) {
-    const s = i / rate;
-    if (s > 0.012) out[i] = (random() * 2 - 1) * 0.12 * Math.exp(-s * 13);
-  }
-  for (const [s, level] of [[0.021, 0.7], [0.037, 0.5], [0.058, 0.42], [0.094, 0.3]] as const)
-    out[Math.round((s + random() * 0.006) * rate)]! += level;
-  return normalize(out);
-}
-
-/** Nachhall in der Halle: harte Wände und niedrige Decke, dichter und länger als im Freien */
+/** Nachhall in der Halle: harte Wände und niedrige Decke. Im Freien gibt es keinen. */
 export function hallEcho(rate: number, channel: 0 | 1): Float32Array<ArrayBuffer> {
   const out = new Float32Array(Math.round(rate * 0.95));
   const random = seeded(17 + channel);

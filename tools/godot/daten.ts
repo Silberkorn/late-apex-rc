@@ -1,6 +1,6 @@
 import { COUNT_INTERVAL, type CornerResult, type Tip } from '../../src/coach/braking';
 import type { CornerScore, Verdict } from '../../src/coach/unwind';
-import { CHARACTER, coastLoop, doppler, flutterLoop, hallEcho, hearing, noiseLoop, outdoorEcho, pullLoop, rattleLoop, soundLevels } from '../../src/coach/engineSound';
+import { CHARACTER, coastLoop, doppler, flutterLoop, hallEcho, hearing, noiseLoop, pullLoop, rattleLoop, soundLevels } from '../../src/coach/engineSound';
 import { voiceKey } from '../../src/coach/voice';
 import { approach, clamp, smoothstep, wrapAngle, type Vec2 } from '../../src/core/math';
 import type { Path } from '../../src/core/path';
@@ -468,7 +468,7 @@ const klang = () => {
     doppler: [[10, 10.1, BILD], [10, 9.9, BILD], [10, 20, BILD], [5, 5, 0]].map(([a, b, d]) => [a, b, d, r(doppler(a!, b!, d!))]),
     schleifen: {
       coastLoop: kurz(coastLoop(rate)), pullLoop: kurz(pullLoop(rate)), flutterLoop: kurz(flutterLoop(rate)), rattleLoop: kurz(rattleLoop(rate)), noiseLoop: kurz(noiseLoop(rate)),
-      outdoorEcho0: kurz(outdoorEcho(rate, 0)), outdoorEcho1: kurz(outdoorEcho(rate, 1)), hallEcho0: kurz(hallEcho(rate, 0)), hallEcho1: kurz(hallEcho(rate, 1)),
+      hallEcho0: kurz(hallEcho(rate, 0)), hallEcho1: kurz(hallEcho(rate, 1)),
     },
   };
 };

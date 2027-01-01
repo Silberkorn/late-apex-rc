@@ -188,13 +188,7 @@ static func rattle_loop(rate: float) -> PackedFloat32Array:
 	return _normalize(out)
 
 
-## Rückwürfe von Zaun, Zelten und Bäumen, dann schnell verklingend.
-static func outdoor_echo(rate: float, channel: int) -> PackedFloat32Array:
-	return _echo(rate, 7 + channel, 0.45, 0.012, 0.12, 13.0, 0.006,
-			[[0.021, 0.7], [0.037, 0.5], [0.058, 0.42], [0.094, 0.3]])
-
-
-## Harte Wände und niedrige Decke, dichter und länger als im Freien.
+## Nachhall in der Halle: harte Wände und niedrige Decke. Im Freien gibt es keinen.
 static func hall_echo(rate: float, channel: int) -> PackedFloat32Array:
 	return _echo(rate, 17 + channel, 0.95, 0.006, 0.2, 6.2, 0.004,
 			[[0.008, 0.6], [0.015, 0.55], [0.027, 0.45], [0.043, 0.35], [0.061, 0.3]])

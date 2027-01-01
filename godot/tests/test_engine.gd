@@ -171,8 +171,6 @@ func test_schleifen_und_nachhall_wie_im_original() -> void:
 	}
 	var mitte := Time.get_ticks_usec()
 	var echos := {
-		"outdoorEcho0": EngineSound.outdoor_echo(RATE, 0),
-		"outdoorEcho1": EngineSound.outdoor_echo(RATE, 1),
 		"hallEcho0": EngineSound.hall_echo(RATE, 0),
 		"hallEcho1": EngineSound.hall_echo(RATE, 1),
 	}

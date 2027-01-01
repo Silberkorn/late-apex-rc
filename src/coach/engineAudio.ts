@@ -1,6 +1,6 @@
 import type { Vec2 } from '../core/math';
 import {
-  CHARACTER, coastLoop, doppler, flutterLoop, hallEcho, hearing, LOOP_REVS, noiseLoop, outdoorEcho, pullLoop, rattleLoop, soundLevels,
+  CHARACTER, coastLoop, doppler, flutterLoop, hallEcho, hearing, LOOP_REVS, noiseLoop, pullLoop, rattleLoop, soundLevels,
   type CarSound, type Ear,
 } from './engineSound';
 
@@ -31,7 +31,6 @@ export class EngineAudio {
   private readonly pan: StereoPannerNode;
   private readonly near: GainNode;
   private readonly out: GainNode;
-  private readonly outdoors: GainNode;
   private readonly hall: GainNode;
   private distance: number | null = null;
   private last = 0;
@@ -44,8 +43,7 @@ export class EngineAudio {
     this.pan = new StereoPannerNode(ctx);
     this.air = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 9000, Q: 0.4 });
     this.air.connect(this.near).connect(this.pan).connect(this.out);
-    this.outdoors = this.surroundings(this.air, outdoorEcho);
-    this.hall = this.surroundings(this.air, hallEcho);
+    this.hall = this.hallSound(this.air);
 
     const drivetrain = this.body();
     this.coast = this.voice(coastLoop(rate), drivetrain);
@@ -78,9 +76,9 @@ export class EngineAudio {
   }
 
   /** Der Nachhall kommt von überall und wird mit der Entfernung kaum leiser, deshalb klingt „weit weg“ halliger. */
-  private surroundings(source: AudioNode, echo: typeof outdoorEcho): GainNode {
+  private hallSound(source: AudioNode): GainNode {
     const { ctx } = this;
-    const channels = [echo(ctx.sampleRate, 0), echo(ctx.sampleRate, 1)];
+    const channels = [hallEcho(ctx.sampleRate, 0), hallEcho(ctx.sampleRate, 1)];
     const buffer = ctx.createBuffer(2, channels[0]!.length, ctx.sampleRate);
     channels.forEach((samples, i) => buffer.copyToChannel(samples, i));
     const gain = new GainNode(ctx, { gain: 0 });
@@ -138,7 +136,6 @@ export class EngineAudio {
     this.rollTone.frequency.setTargetAtTime(450 + Math.abs(car.vx) * 55, at, 0.06);
     this.air.frequency.setTargetAtTime(heard.cutoff, at, 0.05);
     this.pan.pan.setTargetAtTime(heard.pan, at, 0.05);
-    this.outdoors.gain.setTargetAtTime(car.indoor ? 0 : 0.1, at, 0.05);
     this.hall.gain.setTargetAtTime(car.indoor ? 0.17 : 0, at, 0.05);
     this.near.gain.setTargetAtTime(heard.gain, at, 0.05);
     this.out.gain.setTargetAtTime(VOLUME * (quieter ? 0.4 : 1), at, quieter ? 0.04 : 0.15);
