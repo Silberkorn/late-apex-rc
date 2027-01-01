@@ -48,12 +48,17 @@ func _ready() -> void:
 
 
 func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+	var until := Time.get_ticks_msec() + roundi(seconds * 1000.0)
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		# Ein verdecktes Fenster zeichnet sonst nicht, und der Lauf bliebe stehen.
+		if not DisplayServer.window_can_draw():
+			RenderingServer.force_draw()
 
 
 func _shot(name: String, seconds: float = 0.5) -> void:
 	await _wait(seconds)
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	_count += 1
 	get_viewport().get_texture().get_image().save_jpg("%s/%02d-%s.jpg" % [_args.bilder, _count, name], 0.9)
 
@@ -210,3 +215,75 @@ func _drive_until_menu(driver: Callable) -> void:
 		if i % 600 == 0:
 			await get_tree().process_frame
 	_app.set_process(true)
+
+
+## Alle Bilder der Anleitung, mit den Namen aus docs/images. Zwischen den Bildern fahren die Autos im Zeitraffer weiter.
+func _teil_anleitung() -> void:
+	_app.store.update(func(d: Dictionary) -> void:
+		d.stars = {"rechts/full": 3, "links/full": 3, "zickzack/full": 2, "rechts/some": 1})
+	_app.home()
+	await _page("home", 2.5)
+	_app.parking_menu()
+	await _page("free-driving", 2.0)
+	_app._pick_free_car()
+	await _page("choose-car", 2.0)
+	_app._pick_track()
+	await _page("choose-track", 1.0)
+	_app.race_menu()
+	await _page("race-menu-club")
+	_app.store.update(func(d: Dictionary) -> void: d.settings.raceTrack = "arena")
+	_app.race_menu()
+	await _page("race-menu-arena")
+	_app.store.update(func(d: Dictionary) -> void: d.expo = {"Testsender (Vendor: 0000 Product: 0000)": 0.3})
+	_app.expo_menu("club", _app.home)
+	await _page("expo")
+	_app.store.add_profile(_args.sprache)
+	_app.store.add_profile(_args.sprache)
+	_app.store.select_profile("1")
+	_app.profile_menu()
+	await _page("drivers")
+	_app._calibrate(_app.home)
+	_pad.wheel = -0.7
+	await _page("setup", 0.8)
+	_pad.wheel = 0.0
+	_app.drive_park("rechts")
+	await _page("exercise-start", 0.8)
+	_app.drive_park("rechts", true)
+	await _ahead(3.2)
+	await _page("exercise-turn", 0.1)
+	await _ahead(0.9)
+	await _page("exercise-back", 0.1)
+	_app.drive_loop("rundkurs")
+	await _wait(0.3)
+	_pad.trigger = 0.6
+	await _page("exercise-circuit", 1.6)
+	_pad.trigger = 0.0
+	_app.drive_brake(true)
+	await _ahead(2.6)
+	await _page("exercise-brake", 0.1)
+	for shot: Array in [["race-club", "club", 2.2], ["race-hall", "hall", 5.0], ["race-clay", "clay", 14.2], ["race-arena", "arena", 4.0], ["race-hangar", "hangar", 9.0]]:
+		_app.store.update(func(d: Dictionary) -> void: d.settings.raceTrack = shot[1])
+		_app.drive_race(-1, true)
+		await _ahead(shot[2])
+		await _page(shot[0], 0.3)
+	_app.store.update(func(d: Dictionary) -> void: d.settings.raceTrack = "club")
+	_app.drive_race(-1, true)
+	await _ahead(6.0)
+	_app._toggle_camera()
+	await _ahead(0.8)
+	await _page("race-chase", 0.3)
+	_app.pause()
+	await _page("pause")
+	_app._toggle_camera()
+	await _teil_ergebnis()
+
+
+func _page(name: String, seconds: float = 0.6) -> void:
+	await _shot(name, seconds)
+
+
+func _ahead(seconds: float) -> void:
+	for i: int in roundi(seconds * 60.0):
+		_app.tick(1.0 / 60.0)
+		if i % 30 == 0:
+			await get_tree().process_frame
