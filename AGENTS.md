@@ -59,6 +59,10 @@ A change is finished when `npm run check`, `npm test` and `npm run build` pass.
 - Design (`src/style.css`): orange is what the hand does (focus, pointer, loss), turquoise is the target (mark, racing line, best lap, chosen option), red is only for braking. Each page has exactly one filled field, the focus, with the slanted orange cut from the logo. Lines instead of boxes, no shadows, sizes in `rem`. Check every change in all four languages at 900x590 and 1280x760: nothing may be cut off or overlap.
 - Values that the steering wheel changes have `data-edit` (`src/ui/radioNav.ts`): throttle opens, the wheel adjusts, throttle closes.
 
+## Godot version
+
+A version in Godot 4.8 is being built in `godot/`. Read [godot/RULES.md](godot/RULES.md) before you work there. It copies the behavior of `src/` and is checked against what `src/` calculates. If you change `core`, `sim`, `courses`, `coach`, `session` or texts in `src/`, say so in your report: then `node tools/godot/erzeugen.mjs` has to run and the Godot version needs the same change.
+
 ## Working in parallel
 
 - Only change the files that belong to your task. If you need a change elsewhere, report it with a suggestion. In `src/i18n`, `src/sim/carSpec.ts` and `src/courses/tracks.ts`, only touch your own entries.
