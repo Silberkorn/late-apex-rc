@@ -231,20 +231,43 @@ func stars_of(id: String) -> int:
 	return sum
 
 
+## Hersteller- und Gerätenummer aus der Kennung, sonst leer
+static func _numbers(pad: String) -> String:
+	var hit := RegEx.create_from_string("(?i)vendor: ?([0-9a-f]{4}) product: ?([0-9a-f]{4})").search(pad)
+	return (hit.get_string(1) + hit.get_string(2)).to_lower() if hit and hit.get_string(1) != "0000" else ""
+
+
+static func _same_device(a: String, b: String) -> bool:
+	var x := _numbers(a)
+	var y := _numbers(b)
+	return x == y if x and y else GamepadInput.pad_name(a) == GamepadInput.pad_name(b)
+
+
+## Schlüssel der Werte für ein Gerät, sonst leer. Die bisherige App benannte Geräte etwas anders, gemeint ist trotzdem dasselbe.
+static func _find(values: Dictionary, pad: String, car: String = "") -> String:
+	var start := car + "/" if car else ""
+	if values.has(start + pad):
+		return start + pad
+	for key: String in values:
+		if pad and key.begins_with(start) and _same_device(key.trim_prefix(start), pad):
+			return key
+	return ""
+
+
 func has_own_setup(pad: String, car: String) -> bool:
-	return data.carSetups.has(car + "/" + pad)
+	return _find(data.carSetups, pad, car) != ""
 
 
 ## Expo und EPA für ein Auto; ohne eigene Werte oder mit leerem `car` die gemeinsamen
 func setup(pad: String, car: String = "") -> Setup:
 	var out := Setup.new()
 	if car and has_own_setup(pad, car):
-		var own: Dictionary = data.carSetups[car + "/" + pad]
+		var own: Dictionary = data.carSetups[_find(data.carSetups, pad, car)]
 		out.expo = own.expo
 		out.epa = Epa.from_data(own.epa)
 	else:
-		out.expo = data.expo.get(pad, 0.0)
-		out.epa = Epa.from_data(data.epa.get(pad, {}))
+		out.expo = data.expo.get(_find(data.expo, pad), 0.0)
+		out.epa = Epa.from_data(data.epa.get(_find(data.epa, pad), {}))
 	return out
 
 
@@ -259,7 +282,9 @@ func save_setup(pad: String, car: String, values: Setup) -> void:
 
 ## Das Auto benutzt wieder die gemeinsamen Werte.
 func clear_setup(pad: String, car: String) -> void:
-	update(func(d: Dictionary) -> void: d.carSetups.erase(car + "/" + pad))
+	update(func(d: Dictionary) -> void: 
+		while _find(d.carSetups, pad, car):
+			d.carSetups.erase(_find(d.carSetups, pad, car)))
 
 
 ## Speichert nur Verbesserungen.

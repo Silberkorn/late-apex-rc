@@ -23,13 +23,13 @@ Die ersten drei Befehle brauchen kein Electron. Der Node-Test baut die Originalg
 
 ## Dateien
 
-Zu jeder glTF-Datei im Binärformat `.glb` gehört eine gleichnamige `.json`.
+Zu jeder glTF-Datei im Binärformat `.glb` gehört eine gleichnamige `.json`, bei vielfach gesetzten Teilen auch eine `.bin` mit den Zahlen dazu. Welten mit Beschriftung haben außerdem `<name>-schilder.json`: je Sprache außer Deutsch die Bilder der Schilder als PNG in Base64, geordnet nach Materialname.
 
 - `auto-<CarId>` hat die Knoten `karosserie`, `lenk0/1` und `dreh0…3` (vorne links, vorne rechts, hinten links, hinten rechts). Das Bremslicht der Straßenautos heißt als Material `bremslicht`. Buggys und Van haben `fahrwerk` und `schatten`, Buggys zusätzlich `nabe2/3`. Der Van hat `hinterachse`, `arm0/1` und `feder0…3`. Die Anlenkpunkte stehen in `struts`.
 - `welt-<TrackId>` enthält die volle Fahrhilfe in der Gruppe `hilfen`. Für die statische Ansicht gilt das erste Rennfahrzeug der Strecke (`car`) ohne EPA. Die Beschriftungen verwenden die Startsprache des Originals (Deutsch). `light` und `shadows` kommen aus der Welt.
 - `welt-lot` ist der Parkplatz ohne Übung. Die bewegliche `pylone` steht einzeln am Ursprung. Fahrspuren entstehen erst beim Fahren.
 - `materials` ordnet die Zusatzwerte den Materialnamen in der jeweiligen GLB zu. Dazu gehören Bodenart und Shaderparameter (`surface`, `options`), Pflanzenwind (`sway`, `tall`), Fahnen (`flag`), Klarlack, Relief aus der Farbkarte (`bumpScale`), Rückseiten und Reihenfolge transparenter Flächen. Bodenfotos und Himmel liegen separat daneben. Die Lehmkachel steckt im Modell.
-- `silent` nennt die Netze ohne Schattenwurf. Für jede Gruppe in `instances` dient der Knoten mit dem angegebenen Namen als Netzvorlage. Die Vorlage ausblenden und `data` als MultiMesh-Puffer in Weltkoordinaten verwenden. Pro Instanz stehen dort drei Matrixzeilen mit je vier Werten, bei `color` zusätzlich RGBA. `shadow` gibt den Schattenwurf an.
+- `silent` nennt die Netze ohne Schattenwurf. Für jede Gruppe in `instances` dient der Knoten mit dem angegebenen Namen als Netzvorlage. Die Vorlage ausblenden und aus der `.bin` ab Zahl `from` `count` Kommazahlen mit 32 Bit als MultiMesh-Puffer in Weltkoordinaten verwenden. Pro Instanz stehen dort drei Matrixzeilen mit je vier Werten, bei `color` zusätzlich RGBA. `shadow` gibt den Schattenwurf an.
 
 Besonderheit aus `ground.ts` und `photos.ts` im Original
 

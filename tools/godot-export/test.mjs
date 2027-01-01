@@ -99,7 +99,8 @@ test('Originale über Vite', async t => {
         for (const part of ['karosserie', 'lenk0', 'lenk1', 'dreh0', 'dreh1', 'dreh2', 'dreh3']) assert.ok(root.getObjectByName(part), part);
         assert.equal('bremslicht' in info.materials, ['touring', 'gt', 'prototype'].includes(spec.body));
       } else if (name.startsWith('welt-')) {
-        assert.ok(info.instances.length);
+        // Im Hangar steht nichts, was vielfach vorkommt.
+        assert.equal(info.instances.length > 0, name !== 'welt-hangar');
         const materials = Object.values(info.materials);
         if (name === 'welt-clay' || name === 'welt-club') {
           assert.ok(materials.some(m => m.sway > 0 && m.tall > 0));

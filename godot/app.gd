@@ -39,7 +39,11 @@ var _car := ParkingSession.PARKING_CAR
 
 ## Tests übergeben einen eigenen Speicher und einen nachgestellten Sender.
 func _init(storage: Store.Backend = null, source: JoySource = null) -> void:
-	store = Store.new(storage if storage else SaveFolder.new())
+	if not storage:
+		var folder := SaveFolder.new()
+		folder.adopt()
+		storage = folder
+	store = Store.new(storage)
 	gamepad = GamepadInput.new(store, source if source else JoySource.new())
 
 

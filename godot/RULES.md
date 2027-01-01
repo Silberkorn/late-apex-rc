@@ -10,6 +10,20 @@ GODOT=/path/to/godot tools/godot/pruefen.sh
 
 Needs Godot 4.8. Add part of a file name to run only some tests: `tools/godot/pruefen.sh car marshal`. Exit code 0 means everything passed. Missing types, whole-number division and runtime errors count as failures, also in files that no test uses. Loading data does not count as a check.
 
+## Setting up after cloning
+
+Models, voice lines and fonts are made from `src/` and not checked in. Needs `npm install`, then once, and again after changes to `src/render`, the voice lines or the car data:
+
+```bash
+node tools/godot/zutaten.mjs && node tools/godot-export/erzeugen.mjs
+```
+
+Then open `godot/` in the editor or run `godot --path godot`. That uses the real save folder. To see every page without it, use the walk-through, it takes photos with a simulated transmitter and keeps everything in memory. `teil` is `menue`, `fahrt`, `ergebnis` or `strecken` (with loading times and frame rates):
+
+```bash
+godot --path godot res://proben/rundgang.tscn -- bilder=/some/folder sprache=en teil=menue
+```
+
 ## Where things go
 
 `src/<folder>/<fileName>.ts` becomes `godot/<folder>/<file_name>.gd`, `tests/<name>.test.ts` becomes `godot/tests/test_<name>.gd`. `render` becomes `welt`. So the original of every file is easy to find.
@@ -40,6 +54,10 @@ Use these, do not create your own: `MathUtil` (`core/math_util.gd`), `Vec2` (`co
 | `Float64Array`, `number[]` | `PackedFloat64Array` |
 | `Float32Array` | `PackedFloat32Array`, keep it 32-bit as in the original |
 | IDs, keys, saved data | unchanged, also upper and lower case |
+
+## Saved data
+
+`SaveFolder` keeps one file per key in `user://spielstand`, in the same format as the browser storage of the app. On the first start it takes over `spielstand.json`, which `electron/main.cjs` writes into the data folder of the app. Stored transmitter setups are left out on purpose: Godot counts axes differently. Expo and EPA stay and are found by vendor and product number (`Store._find`).
 
 ## Traps
 

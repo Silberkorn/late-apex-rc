@@ -144,3 +144,30 @@ func test_update_hinweis() -> void:
 	for answer: Variant in [null, {}, "x", {"message": "rate limit"}]:
 		gleich(UpdateCheck.newer_version(answer, "0.1.2"), "", "Antwort %s" % answer)
 	gleich(UpdateCheck.download_page("0.2.0"), "https://github.com/Silberkorn/late-apex-rc/releases/tag/v0.2.0", "eigene Seite")
+
+
+func test_uebernahme_aus_der_bisherigen_app() -> void:
+	var ordner := "user://pruefung-uebernahme"
+	var alt := "user://pruefung-alt.json"
+	for f: String in DirAccess.get_files_at(ordner) if DirAccess.dir_exists_absolute(ordner) else PackedStringArray():
+		DirAccess.remove_absolute(ordner.path_join(f))
+	var browser := "Beispielsender Extra (Vendor: 1209 Product: 4F54)"
+	var eins := {"version": 1, "calibrations": {browser: {"any": 1}}, "expo": {browser: 0.3}, "carSetups": {"club/" + browser: {"expo": 0.5, "epa": {"gas": 0.7}}}, "stars": {"a/full": 3}, "bestLaps": {"club/stock": 15}, "settings": {"language": "fr"}}
+	var inhalt := JSON.stringify({"rc-fahrtrainer": JSON.stringify(eins), "rc-fahrtrainer/2": JSON.stringify({"version": 1, "stars": {"a/full": 2}}),
+		"rc-fahrtrainer/profiles": JSON.stringify({"current": "2", "list": [{"id": "1", "name": "A"}, {"id": "2", "name": "B"}]}), "fremd": "x"})
+	var datei := FileAccess.open(alt, FileAccess.WRITE)
+	datei.store_string(inhalt)
+	datei.close()
+	var folder := SaveFolder.new(ordner)
+	wahr(folder.adopt(alt), "übernommen")
+	var store := Store.new(folder)
+	gleich([store.profile().name, store.stars_of("1"), store.stars_of("2")], ["B", 3, 2], "Fahrer und Sterne")
+	store.select_profile("1")
+	gleich([store.data.bestLaps["club/stock"], store.data.calibrations], [15.0, {}], "Bestzeit bleibt, Sender neu einrichten")
+	var godot := "Beispielsender (Vendor: 1209 Product: 4f54)"
+	reihe([store.setup(godot).expo, store.setup(godot, "club").expo, store.setup(godot, "club").epa.gas], [0.3, 0.5, 0.7], 0.0, "Expo und EPA desselben Geräts")
+	gleich(store.setup("Anderer (Vendor: 1209 Product: 0001)").expo, 0.0, "anderes Gerät")
+	store.clear_setup(godot, "club")
+	wahr(not store.has_own_setup(godot, "club"), "eigene Werte gelöscht")
+	gleich(FileAccess.get_file_as_string(alt), inhalt, "alte Datei unverändert")
+	wahr(not folder.adopt(alt), "nur beim ersten Mal")
