@@ -203,7 +203,7 @@ static func _buggy_classic() -> CarSpec:
 	car.top_speed = 7.8
 	car.gear_ratio = 10
 	car.max_steer = 0.4
-	car.body_color = 0xd8322a
+	car.body_color = 0x1b6fc4
 	return car
 
 

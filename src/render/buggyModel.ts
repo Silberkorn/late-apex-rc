@@ -35,23 +35,23 @@ const STYLES: Record<'buggy' | 'classicBuggy', Style> = {
     track: 0.105, tyre: { front: 0.032, rear: 0.039 }, rim: 0xf4f4f0, spring: 0x1c1d1f,
     wing: { x: -0.168, y: 0.118, width: 0.168, chord: 0.076 },
   },
-  // Lange schmale Nase, offenes Cockpit mit Fahrer
+  // Schmaler Keil mit geschlossener Kabine in der Mitte, hoher Flügel mit großen Seitenplatten
   classicBuggy: {
     shape: {
-      ...open, nose: 0.196, tail: -0.12,
-      top: [[-0.12, 0.074], [-0.07, 0.088], [-0.03, 0.082], [0.03, 0.08], [0.07, 0.078], [0.13, 0.062], [0.18, 0.045], [0.196, 0.036]],
-      shoulder: [[-0.12, 0.052], [-0.05, 0.056], [0.05, 0.056], [0.13, 0.046], [0.196, 0.028]],
-      width: [[-0.12, 0.042], [-0.07, 0.066], [-0.01, 0.07], [0.05, 0.054], [0.12, 0.038], [0.196, 0.024]],
-      roof: [[-0.12, 0.03], [-0.06, 0.042], [0.02, 0.042], [0.07, 0.036], [0.13, 0.026], [0.196, 0.018]],
+      ...open, nose: 0.2, tail: -0.122,
+      top: [[-0.122, 0.07], [-0.085, 0.083], [-0.045, 0.1], [-0.02, 0.107], [0.004, 0.104], [0.058, 0.074], [0.11, 0.061], [0.16, 0.049], [0.2, 0.034]],
+      shoulder: [[-0.122, 0.06], [-0.05, 0.07], [0.02, 0.068], [0.1, 0.053], [0.16, 0.041], [0.2, 0.026]],
+      width: [[-0.122, 0.036], [-0.08, 0.053], [-0.03, 0.062], [0.03, 0.057], [0.09, 0.041], [0.15, 0.029], [0.2, 0.023]],
+      roof: [[-0.122, 0.022], [-0.06, 0.026], [-0.02, 0.029], [0.01, 0.032], [0.058, 0.037], [0.11, 0.027], [0.2, 0.016]],
     },
-    track: 0.098, tyre: { front: 0.028, rear: 0.04 }, rim: 0xf2f0e6, spring: 0xf2c21a,
-    wing: { x: -0.176, y: 0.128, width: 0.15, chord: 0.062 },
+    track: 0.1, tyre: { front: 0.027, rear: 0.041 }, rim: 0xf5f5f1, spring: 0x34373b,
+    wing: { x: -0.172, y: 0.134, width: 0.166, chord: 0.074 },
   },
 };
 
 const plain = (color: number, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 
-/** Geländebuggy 1/10. Weiße Nase, dunkler Heckflügel: Die Richtung ist von Weitem zu erkennen. */
+/** Geländebuggy 1/10. Flache helle Nase, hoher Heckflügel: Die Richtung ist von Weitem zu erkennen. */
 export class BuggyModel {
   readonly root = new THREE.Group();
   /** Alles außer dem Schatten am Boden; springt, nickt und wankt mit dem Auto */
@@ -61,10 +61,11 @@ export class BuggyModel {
   private readonly shade: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly style: Style;
   private readonly axles: [front: number, rear: number];
+  private readonly classic: boolean;
 
   constructor(private readonly spec: CarSpec) {
-    const kind = spec.body === 'classicBuggy' ? 'classicBuggy' : 'buggy';
-    this.style = STYLES[kind];
+    this.classic = spec.body === 'classicBuggy';
+    this.style = STYLES[this.classic ? 'classicBuggy' : 'buggy'];
     this.axles = [spec.cgToFront, spec.cgToFront - spec.wheelbase];
     this.car.rotation.order = 'YZX';
     this.car.add(this.body);
@@ -72,8 +73,8 @@ export class BuggyModel {
     this.addShell();
     this.addChassis();
     this.addWing();
-    if (kind === 'classicBuggy') this.addDriver();
-    else this.addCab();
+    if (this.classic) this.addMotor();
+    this.addCab();
     this.addWheels();
 
     this.shade = new THREE.Mesh(
@@ -103,17 +104,29 @@ export class BuggyModel {
     return mesh;
   }
 
-  /** Lexanhaut mit hellem Bug und zwei Zierstreifen */
+  /** Lexanhaut mit hellem Bug; der klassische ist oben weiß und an den Flanken farbig, der andere hat zwei Zierstreifen. */
   private addShell(): void {
     const { shape } = this.style;
     const surface = new BodySurface(shape);
     const gloss = (color: number) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide });
     const [paint, white, black] = [gloss(this.spec.bodyColor), gloss(0xf4f4f1), gloss(0x15171a)];
     const flat = (): [number, number] => [0, 0];
-    for (const g of skin(surface, flat, flat, 80)) this.add(g, paint);
+    for (const g of skin(surface, flat, flat, 80)) this.add(g, this.classic ? white : paint);
     this.add(cap(surface, shape.nose, 0.006), white);
     this.add(cap(surface, shape.tail, -0.004), black);
     const x = (from: number, to: number) => (u: number) => lerp(from, to, u);
+    if (this.classic) {
+      // Die Farbe steigt nach hinten an, darüber läuft eine dunkle Linie.
+      const flank = x(shape.tail + 0.002, 0.172);
+      const edge = (u: number) => lerp(1, 0.55, u);
+      for (const sign of [-1, 1]) {
+        this.add(patch((u, v) => surface.side(flank(u), v * edge(u), sign), 40, 8, 0.0006), paint);
+        this.add(patch((u, v) => surface.side(flank(u), edge(u) - 0.09 * v, sign), 40, 2, 0.0009), black);
+      }
+      // Keil auf der Nase
+      this.add(patch((u, v) => surface.lid(lerp(0.082, 0.15, u), lerp(-0.62, 0.62, v) * (1 - u)), 12, 8, 0.0007), paint);
+      return;
+    }
     const bow = x(shape.nose - 0.052, shape.nose);
     this.add(patch((u, v) => surface.lid(bow(u), v * 2 - 1), 12, 10, 0.0006), white);
     for (const sign of [-1, 1]) {
@@ -125,33 +138,25 @@ export class BuggyModel {
     }
   }
 
-  /** Dunkle Scheiben der weit vorn liegenden Kabine */
+  /** Dunkle Scheiben der Kabine */
   private addCab(): void {
     const surface = new BodySurface(this.style.shape);
     const glass = glassMaterial();
-    this.add(patch((u, v) => surface.lid(lerp(0.05, 0.098, u), lerp(-0.92, 0.92, v)), 10, 12, 0.0008), glass);
-    for (const sign of [-1, 1]) this.add(patch((u, v) => surface.band(lerp(-0.03, 0.062 - 0.02 * v, u), lerp(0.14, 0.88, v), sign), 14, 7, 0.0008), glass);
+    const [front, side]: [number, number][] = this.classic ? [[0.008, 0.054], [-0.062, 0.03]] : [[0.05, 0.098], [-0.03, 0.062]];
+    this.add(patch((u, v) => surface.lid(lerp(front![0], front![1], u), lerp(-0.92, 0.92, v)), 10, 12, 0.0008), glass);
+    // Das Seitenfenster des klassischen läuft nach hinten spitz zu.
+    const low = (u: number) => (this.classic ? lerp(0.5, 0.1, u) : 0.14);
+    for (const sign of [-1, 1]) this.add(patch((u, v) => surface.band(lerp(side![0], side![1] - 0.02 * v, u), lerp(low(u), 0.88, v), sign), 14, 7, 0.0008), glass);
   }
 
-  /** Fahrer bis zur Brust im offenen Cockpit, Überrollbügel dahinter */
-  private addDriver(): void {
-    const dark = plain(0x101214, 0.9);
-    const hole = this.add(new THREE.SphereGeometry(0.033, 24, 8), dark, [0.012, 0.081, 0]);
-    hole.scale.set(1.35, 0.2, 1);
-    const torso = this.add(new THREE.SphereGeometry(0.023, 18, 12), plain(0x20468f, 0.8), [0.004, 0.084, 0]);
-    torso.scale.set(0.8, 0.8, 1.25);
-    this.add(new THREE.SphereGeometry(0.0175, 24, 18), new THREE.MeshPhysicalMaterial({ color: 0xf6f5f0, roughness: 0.25, clearcoat: 1 }), [0.006, 0.112, 0]);
-    this.add(new THREE.SphereGeometry(0.0179, 20, 8, -0.9 + Math.PI, 1.8, 1.25, 0.55), glassMaterial(), [0.0062, 0.112, 0]);
-    const steel = plain(0xd0d4d8, 0.35, 0.8);
-    const hoop = this.add(new THREE.TorusGeometry(0.031, 0.0028, 8, 28, Math.PI).rotateY(Math.PI / 2), steel, [-0.032, 0.098, 0]);
-    hoop.scale.y = 1.25;
-    for (const z of [-0.031, 0.031]) {
-      this.rod([-0.032, 0.078, z], [-0.032, 0.1, z], 0.0028, steel);
-      this.rod([-0.032, 0.122, z * 0.72], [-0.085, 0.082, z * 0.9], 0.0024, steel);
-    }
-    // Motor hinter der Hinterachse
-    const motor = this.add(new THREE.CylinderGeometry(0.018, 0.018, 0.05, 22).rotateX(Math.PI / 2), plain(0xb9bec3, 0.35, 0.85), [this.axles[1] - 0.04, 0.045, 0.012]);
-    motor.castShadow = true;
+  /** Motor hinter der Hinterachse, Getriebe davor */
+  private addMotor(): void {
+    const x = this.axles[1];
+    const turned = new THREE.CylinderGeometry(0.018, 0.018, 0.05, 22).rotateX(Math.PI / 2);
+    this.add(turned, plain(0xb9bec3, 0.35, 0.85), [x - 0.04, 0.045, 0.012]);
+    const dark = plain(0x17191b, 0.75);
+    this.add(new THREE.CylinderGeometry(0.0205, 0.0205, 0.012, 22).rotateX(Math.PI / 2), dark, [x - 0.04, 0.045, -0.019]);
+    this.box([0.07, 0.036, 0.034], [x - 0.008, 0.046, 0], dark);
   }
 
   private addChassis(): void {
@@ -161,6 +166,14 @@ export class BuggyModel {
     const alu = plain(0xc3c8cd, 0.3, 0.9);
     const spring = plain(style.spring, 0.45, 0.2);
     this.box([this.spec.wheelbase - 0.02, 0.005, 0.1], [(axles[0] + axles[1]) / 2, 0.018, 0], carbon);
+    if (this.classic) {
+      // Tiefe Wanne, breiter als die Haut: Von der Seite bleibt unten ein dunkler Streifen.
+      const outline = new THREE.Shape();
+      const half: [number, number][] = [[-0.105, 0.034], [-0.07, 0.064], [0.03, 0.066], [0.09, 0.046], [0.15, 0.028]];
+      for (const [k, [x, z]] of [...half, ...half.map(([x, z]): [number, number] => [x, -z]).reverse()].entries()) if (k) outline.lineTo(x, z); else outline.moveTo(x, z);
+      const tub = new THREE.ExtrudeGeometry(outline, { depth: 0.007, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2 }).rotateX(-Math.PI / 2);
+      this.add(tub, plastic, [0, 0.017, 0]);
+    }
     // Rammer vorn, leicht hochgezogen
     const bumper = this.box([0.045, 0.006, 0.07], [axles[0] + 0.045, 0.028, 0], plastic);
     bumper.rotation.z = 0.3;
@@ -170,15 +183,21 @@ export class BuggyModel {
       this.box([0.05, 0.028, 0.04], [x, 0.036, 0], plastic);
       // Dämpferbrücke
       const top = i ? 0.096 : 0.084;
-      this.box([0.004, top - 0.045, 0.05], [x + inward * -0.02, (top + 0.045) / 2, 0], carbon);
-      this.box([0.004, 0.016, 0.086], [x + inward * -0.02, top - 0.006, 0], carbon);
+      if (this.classic && !i) {
+        // Vorn nur zwei schräge Streben, damit die Nase frei bleibt
+        for (const z of [-1, 1]) this.rod([x + 0.018, 0.036, z * 0.016], [x + 0.022, top, z * 0.04], 0.0042, plastic);
+        this.rod([x + 0.021, 0.064, -0.03], [x + 0.021, 0.064, 0.03], 0.0034, plastic);
+      } else {
+        this.box([0.004, top - 0.045, 0.05], [x + inward * -0.02, (top + 0.045) / 2, 0], carbon);
+        this.box([0.004, 0.016, 0.086], [x + inward * -0.02, top - 0.006, 0], carbon);
+      }
       for (const z of [-1, 1]) {
         for (const d of [-0.017, 0.017]) this.rod([x + d, 0.024, z * 0.024], [x + d * 0.5, 0.034, z * reach], 0.0042, plastic);
         this.rod([x - inward * 0.01, 0.052, z * 0.022], [x - inward * 0.006, 0.052, z * reach], 0.002, alu);
         this.rod([x, 0.04, z * 0.02], [x, 0.042, z * reach], 0.003, alu);
         const [upper, lower]: [V3, V3] = [[x - inward * 0.025, top - 0.005, z * 0.038], [x - inward * 0.019, 0.034, z * (reach - 0.016)]];
         const mid = upper.map((v, k) => lerp(v, lower[k]!, 0.5)) as V3;
-        this.rod(upper, mid, 0.0062, alu);
+        this.rod(upper, mid, 0.0062, this.classic ? plastic : alu);
         this.rod(mid, lower, 0.0022, alu);
         this.coil(upper, lower, spring);
       }
@@ -204,10 +223,16 @@ export class BuggyModel {
     const profile = new THREE.Shape();
     profile.moveTo(chord / 2, 0).bezierCurveTo(chord * 0.3, 0.006, -chord * 0.2, 0.004, -chord / 2, 0.017).lineTo(-chord / 2 + 0.001, 0.0145).bezierCurveTo(-chord * 0.2, 0.001, chord * 0.3, 0.003, chord / 2, 0);
     const blade = new THREE.ExtrudeGeometry(profile, { depth: width, bevelEnabled: false, curveSegments: 12 }).translate(0, 0, -width / 2);
-    this.add(blade, dark, [x, y, 0]);
+    const white = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f1, roughness: 0.34, clearcoat: 1, side: THREE.DoubleSide });
+    this.add(blade, this.classic ? white : dark, [x, y, 0]);
     const side = new THREE.MeshPhysicalMaterial({ color: this.spec.bodyColor, roughness: 0.35, clearcoat: 1 });
     for (const z of [-1, 1]) {
-      this.box([chord + 0.006, 0.036, 0.002], [x, y + 0.002, (z * width) / 2], side);
+      if (this.classic) {
+        const plate = (points: [number, number][], depth: number, m: THREE.Material) =>
+          this.add(new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([a, b]) => new THREE.Vector2(a, b))), { depth, bevelEnabled: false }).translate(0, 0, -depth / 2), m, [x, y, (z * width) / 2]);
+        plate([[0.044, -0.012], [0.03, 0.014], [-0.044, 0.036], [-0.052, 0.03], [-0.046, -0.022], [0.02, -0.022]], 0.002, white);
+        plate([[0.03, -0.016], [-0.04, 0.026], [-0.042, -0.018]], 0.0032, side);
+      } else this.box([chord + 0.006, 0.036, 0.002], [x, y + 0.002, (z * width) / 2], side);
       this.rod([this.axles[1] - 0.02, 0.07, z * 0.018], [x + 0.008, y + 0.003, z * 0.022], 0.003, dark);
     }
   }
@@ -215,7 +240,7 @@ export class BuggyModel {
   private addWheels(): void {
     const { track, tyre, rim } = this.style;
     this.axles.forEach((x, i) => {
-      const model = offroadWheel(this.spec.wheelRadius, i ? tyre.rear : tyre.front, rim, i === 0);
+      const model = offroadWheel(this.spec.wheelRadius, i ? tyre.rear : tyre.front, rim, i === 0, this.classic);
       for (const side of [-1, 1]) {
         const [hub, spin, wheel] = [new THREE.Group(), new THREE.Group(), model.clone()];
         if (side < 0) wheel.rotation.y = Math.PI;
@@ -247,8 +272,8 @@ export class BuggyModel {
   }
 }
 
-/** Geländereifen mit Noppen auf geschlossener Scheibenfelge; die Außenseite zeigt nach +z. */
-function offroadWheel(radius: number, width: number, rimColor: number, ribbed: boolean): THREE.Group {
+/** Geländereifen auf geschlossener Scheibenfelge; die Außenseite zeigt nach +z. Der klassische rollt vorn auf Rillen statt Noppen. */
+function offroadWheel(radius: number, width: number, rimColor: number, ribbed: boolean, classic: boolean): THREE.Group {
   const wheel = new THREE.Group();
   const rubber = plain(0x17181a, 0.92);
   const add = (g: THREE.BufferGeometry, m: THREE.Material) => {
@@ -264,6 +289,26 @@ function offroadWheel(radius: number, width: number, rimColor: number, ribbed: b
   lathe([[F * 1.02, h * 0.92], [F * 0.97, h * 0.96], [F * 0.9, h * 0.6], [F * 0.5, h * 0.42], [F * 0.3, h * 0.62], [0.0001, h * 0.64]], rim);
   lathe([[F * 1.01, -h * 0.9], [F * 0.92, -h * 0.5], [0.0001, -h * 0.4]], rim);
   add(new THREE.CylinderGeometry(0.0042, 0.0042, 0.004, 6).rotateX(Math.PI / 2).translate(0, 0, h * 0.72), plain(0x9fa4a9, 0.3, 0.9));
+  if (classic) {
+    // Dreieckige Löcher rundum in der Scheibe, der Fläche zwischen 0,5 und 0,9 F nachgeführt
+    const holes: number[] = [];
+    const point = (r: number, a: number) => holes.push(Math.cos(a) * r * F, Math.sin(a) * r * F, h * (0.42 + ((r - 0.5) / 0.4) * 0.18) + 0.0007);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * 2 * Math.PI;
+      point(0.64, a);
+      point(0.86, a + 0.13);
+      point(0.86, a - 0.13);
+    }
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(holes, 3));
+    g.computeVertexNormals();
+    const dark = plain(0x141517, 0.9);
+    dark.side = THREE.DoubleSide;
+    add(g, dark);
+    if (ribbed) {
+      for (const z of [-0.72, -0.25, 0.25, 0.72]) add(new THREE.TorusGeometry(R + 0.0004, 0.0022, 8, 48).translate(0, 0, z * h), rubber);
+      return wheel;
+    }
+  }
   const pins: THREE.BufferGeometry[] = [];
   const rows = ribbed ? 4 : 5;
   const around = 24;

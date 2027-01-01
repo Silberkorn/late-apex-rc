@@ -206,7 +206,7 @@ export const CARS = {
     topSpeed: 7.8,
     gearRatio: 10,
     maxSteer: 0.4,
-    bodyColor: 0xd8322a,
+    bodyColor: 0x1b6fc4,
   },
   buggy4wd: {
     ...buggy4wd,
