@@ -1,0 +1,148 @@
+## Prüflauf: klickt sich mit nachgestelltem Sender durch die App und fotografiert jede Seite.
+## godot --path godot res://proben/rundgang.tscn -- bilder=/ordner sprache=de teil=menue
+extends Node
+
+
+class Pad extends JoySource:
+	var on := true
+	var wheel := 0.0
+	var trigger := 0.0
+
+	func pads() -> Array[int]:
+		var out: Array[int] = []
+		if on:
+			out.append(0)
+		return out
+
+	func id(_pad: int) -> String:
+		return "Testsender (Vendor: 0000 Product: 0000)"
+
+	func axes(_pad: int) -> PackedFloat64Array:
+		return PackedFloat64Array([wheel, trigger, 0, 0])
+
+	func buttons(_pad: int) -> Array[bool]:
+		return [false]
+
+
+var _args := {"bilder": "", "sprache": "de", "teil": "menue"}
+var _pad := Pad.new()
+var _app: App
+var _count := 0
+
+
+func _ready() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		var kv := a.split("=")
+		_args[kv[0]] = kv[1]
+	DirAccess.make_dir_recursive_absolute(_args.bilder)
+	var memory := Store.Backend.new()
+	_app = App.new(memory, _pad)
+	_app.store.update(func(d: Dictionary) -> void:
+		d.settings.language = _args.sprache
+		d.settings.muted = true
+		d.calibrations["Testsender (Vendor: 0000 Product: 0000)"] = {"steer": {"axis": 0, "left": -1, "center": 0, "right": 1}, "throttle": {"axis": 1, "full": 1, "center": 0, "brake": -1}}
+		d.stars = {"rechts/full": 3, "links/full": 2, "zickzack/full": 1}
+		d.bestLaps = {"club/stock": 21.37})
+	add_child(_app)
+	call_deferred("_teil_" + str(_args.teil))
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _shot(name: String, seconds: float = 0.5) -> void:
+	await _wait(seconds)
+	await RenderingServer.frame_post_draw
+	_count += 1
+	get_viewport().get_texture().get_image().save_jpg("%s/%02d-%s.jpg" % [_args.bilder, _count, name], 0.9)
+
+
+func _end() -> void:
+	print("fertig, %d Bilder" % _count)
+	get_tree().quit()
+
+
+func _teil_menue() -> void:
+	await _shot("start", 2.5)
+	_app.parking_menu()
+	await _shot("parkplatz", 2.0)
+	_app._pick_free_car()
+	await _shot("autos", 1.5)
+	_app.race_menu()
+	await _shot("rennen")
+	_app._pick_track()
+	await _shot("strecken")
+	_app.expo_menu("club", _app.home)
+	await _shot("expo")
+	_app.sound_menu()
+	await _shot("ton")
+	_app._show(Screens.controls_screen(_app.home))
+	await _shot("steuerung")
+	_app._show(Screens.language_screen(_app._choose_language, _app.home), "language/fr")
+	await _shot("sprache")
+	_app.store.add_profile(_args.sprache)
+	_app.profile_menu()
+	await _shot("fahrer")
+	_app._edit_profile()
+	await _shot("name")
+	_app._calibrate(_app.home)
+	await _shot("einrichten")
+	_end()
+
+
+func _teil_fahrt() -> void:
+	_app.drive_park("rechts", true)
+	await _shot("uebung", 2.6)
+	_app.pause()
+	await _shot("pause")
+	_app.drive_loop("rundkurs")
+	_pad.trigger = 0.0
+	await _wait(0.3)
+	_pad.trigger = 0.6
+	await _shot("rundkurs", 1.2)
+	_pad.trigger = 0.0
+	_app.drive_brake(true)
+	await _shot("bremsen", 2.2)
+	_app.drive_free()
+	await _wait(0.3)
+	_pad.trigger = 0.6
+	_pad.wheel = 0.5
+	await _shot("platz", 1.0)
+	_pad.trigger = 0.0
+	_app.drive_race(-1, true)
+	await _shot("rennen", 7.0)
+	_end()
+
+
+## Ergebnisse: Der Autopilot fährt im Zeitraffer, ohne dass etwas davon als Vorführung gilt.
+func _teil_ergebnis() -> void:
+	_app.set_process(false)
+	_app.drive_park("zickzack")
+	var course: Path = _app._lesson_paths["zickzack"]
+	await _drive_until_menu(func(car: Car, at: Dictionary) -> DriverInput:
+		at.s = course.project(car, at.s).s
+		return DriverInput.new(Autopilot.ideal_steer(car, course, at.s), 1.0 if car.speed() < 0.1 else Autopilot.hold_speed(car, 1.7)))
+	await _shot("uebung")
+	_app.set_process(false)
+	_app.drive_race()
+	var c := _app._circuit()
+	await _drive_until_menu(func(car: Car, at: Dictionary) -> DriverInput:
+		at.s = c.line.project(car, at.s).s
+		var out := Autopilot.race_driver(car, c.line, c.profile, at.s, 0.82)
+		if car.speed() < 0.1:
+			out.throttle = 1.0
+		return out)
+	await _shot("rennen")
+	_end()
+
+
+func _drive_until_menu(driver: Callable) -> void:
+	var at := {"s": 0.0}
+	for i: int in 60 * 200:
+		if _app.screen:
+			break
+		_app.activity.update.call(1.0 / 60.0, driver.call(_app.activity.car.call(), at))
+		if i % 600 == 0:
+			await get_tree().process_frame
+	_app.set_process(true)

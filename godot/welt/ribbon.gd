@@ -45,10 +45,10 @@ static func along(path: Path, left: float, right: float, material: Material, hei
 				colors.append(c)
 		var k := 4 * i
 		index.append_array([k, k + 1, k + 2, k + 2, k + 1, k + 3])
-	return _mesh(points, index, material, colors)
+	return mesh(points, index, material, colors)
 
 
-static func _mesh(points: PackedVector3Array, index: PackedInt32Array, material: Material, colors: PackedColorArray = []) -> MeshInstance3D:
+static func mesh(points: PackedVector3Array, index: PackedInt32Array, material: Material, colors: PackedColorArray = []) -> MeshInstance3D:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
@@ -72,7 +72,7 @@ static func _mesh(points: PackedVector3Array, index: PackedInt32Array, material:
 static func slab(width: float, depth: float, center: Vec2, height: float, material: Material, turn: float = 0.0) -> MeshInstance3D:
 	var w := width / 2.0
 	var d := depth / 2.0
-	var mi := _mesh([Vector3(-w, 0, -d), Vector3(w, 0, -d), Vector3(-w, 0, d), Vector3(w, 0, d)], [0, 1, 2, 2, 1, 3], material)
+	var mi := mesh([Vector3(-w, 0, -d), Vector3(w, 0, -d), Vector3(-w, 0, d), Vector3(w, 0, d)], [0, 1, 2, 2, 1, 3], material)
 	mi.position = Vector3(center.x, height, -center.y)
 	mi.rotation.y = turn
 	return mi
@@ -85,6 +85,6 @@ static func disc(radius: float, center: Vec2, height: float, material: Material)
 		points.append(Vector3(cos(i * TAU / 24.0), 0, sin(i * TAU / 24.0)) * radius)
 		if i > 0:
 			index.append_array([0, i, i + 1])
-	var mi := _mesh(points, index, material)
+	var mi := mesh(points, index, material)
 	mi.position = Vector3(center.x, height, -center.y)
 	return mi
