@@ -1,10 +1,10 @@
 # LateApexRC: rules for coding agents
 
-The app only contacts GitHub, once at startup and when the update button is pressed, to look for a newer version (`src/core/update.ts`). Release tags must look like `v0.1.2`, otherwise nobody gets the notice. Release notes live in `docs/releases` and follow the structure described there.
+The app only contacts GitHub, once at startup and when the update button is pressed, to look for a newer version (`godot/core/update_check.gd`, `src/core/update.ts`). Release tags must look like `v0.1.2`, otherwise nobody gets the notice. Release notes live in `docs/releases` and follow the structure described there.
 
 The name is written as one word, LateApexRC. Only the repository address and the package name are `late-apex-rc`.
 
-RC car driving trainer. TypeScript, Three.js, Electron. Read this file before you change anything. How people and agents work together here is described in [CONTRIBUTING.md](CONTRIBUTING.md).
+RC car driving trainer. The released app is the Godot version in `godot/`. `src/` holds the previous version (TypeScript, Three.js, Electron) and is the template for rules, tracks, cars, texts and models. Read this file before you change anything. How people and agents work together here is described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Commands
 
@@ -15,13 +15,15 @@ RC car driving trainer. TypeScript, Three.js, Electron. Read this file before yo
 | `npm test` | all tests, no browser needed, takes seconds |
 | `npm run build` | type check and web build |
 | `npm run dev` | run in the browser |
-| `npm run app` | run as a desktop app |
+| `npm run app` | run the previous version as a desktop app |
+| `godot --path godot` | run the app, setup in [godot/RULES.md](godot/RULES.md) |
+| `GODOT=/path/to/godot tools/godot/pruefen.sh` | check the Godot version |
 
 To check graphics, run `npm run dev` and open `/tools/ansicht/index.html`: a free camera for every world, called from the console. Usage is in `tools/ansicht/ansicht.ts`.
 
 Logo and app icons are generated: change `tools/logo/logo.ts`, then run `tools/logo/erzeugen.cjs` as described there. Do not edit the files in `build`, `src/assets/icon.png` or `docs/images/logo*.png` by hand.
 
-A change is finished when `npm run check`, `npm test` and `npm run build` pass.
+A change is finished when `npm run check`, `npm test`, `npm run build` and `tools/godot/pruefen.sh` pass.
 
 ## Rules
 
@@ -61,7 +63,7 @@ A change is finished when `npm run check`, `npm test` and `npm run build` pass.
 
 ## Godot version
 
-A version in Godot 4.8 is being built in `godot/`. Read [godot/RULES.md](godot/RULES.md) before you work there. It copies the behavior of `src/` and is checked against what `src/` calculates. If you change `core`, `sim`, `courses`, `coach`, `session` or texts in `src/`, say so in your report: then `node tools/godot/erzeugen.mjs` has to run and the Godot version needs the same change.
+Released since 0.2.4. Read [godot/RULES.md](godot/RULES.md) before you work in `godot/`. It has the same behavior as `src/` and is checked against what `src/` calculates. The version number is in `godot/project.godot` and `package.json`, keep both the same. On its first start it reads the saved data of versions up to 0.2.2 (`core/level_db.gd`, `core/save_folder.gd`) and never changes them. If you change `core`, `sim`, `courses`, `coach`, `session` or texts in `src/`, say so in your report: then `node tools/godot/erzeugen.mjs` has to run and the Godot version needs the same change.
 
 ## Working in parallel
 

@@ -22,7 +22,7 @@ Collect changes and release rarely. Normally only the last digit goes up (0.2.0 
 
 ## Publishing
 
-1. Set the version with `npm version X.Y.Z --no-git-tag-version`, write `vX.Y.Z.md`, commit, push, and wait for the checks.
-2. Build all packages from a fresh clone and start the one for your system with an empty data folder.
+1. Set the version with `npm version X.Y.Z --no-git-tag-version` and in `godot/project.godot`, write `vX.Y.Z.md`, commit, push, and wait for the checks.
+2. Build all packages from a fresh clone with `tools/godot/pakete.sh` and start the one for your system with an empty data folder.
 3. Create the release as a draft with the title `LateApexRC X.Y.Z` and the tag `vX.Y.Z`, upload the packages, compare the checksums, then publish it as a pre-release.
 4. To correct an entry, change the file first: `gh release edit vX.Y.Z --notes-file docs/releases/vX.Y.Z.md`

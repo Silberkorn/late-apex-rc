@@ -16,6 +16,7 @@ A driving trainer for 1/10 RC cars, on-road cars, buggies and a monster van. You
 | | |
 |---|---|
 | ![The clay track with jumps and bridge](docs/images/en/race-clay.jpg) | ![The sports hall with wooden ramps](docs/images/en/race-arena.jpg) |
+| ![The hangar with its red twin jumps](docs/images/en/race-hangar.jpg) | ![The carpet track in the hall](docs/images/en/race-hall.jpg) |
 | ![Choosing a car](docs/images/en/choose-car.jpg) | ![Choosing a track](docs/images/en/choose-track.jpg) |
 
 - **Free driving:** nine cone exercises on a parking lot: six for steering back to center in time, an oval and a small circuit to drive as long as you like, and braking into a box. Plus driving without any exercise: on the lot or on any of the five tracks, with the car of your choice.
@@ -40,12 +41,15 @@ Get the file for your system from the [releases page](https://github.com/Silberk
 
 | System | File |
 |---|---|
-| Mac with Apple chip | `…-mac-arm64.dmg` |
-| Mac with Intel chip | `…-mac-x64.dmg` |
-| Windows | `…-windows.exe`, runs without installing |
-| Linux | `…-linux.AppImage`, make it executable first |
+| Mac, Apple or Intel chip | `…-mac.zip` |
+| Windows | `…-windows.zip` |
+| Linux | `…-linux.tar.gz` |
 
-This is a public beta. It has been run on Macs with Apple chip and, by a first tester, on Windows. **The Linux and Intel builds are untested**, so reports are very welcome.
+Unpack it and open LateApexRC in the folder. There is nothing to install.
+
+This is a public beta. Since 0.2.4 the app runs on the Godot engine. So far this version has been run only on a Mac with Apple chip. **Windows, Linux and Intel Macs are untested**, so reports are very welcome. If it does not start, [0.2.2](https://github.com/Silberkorn/late-apex-rc/releases/tag/v0.2.2) is still available.
+
+**Coming from 0.2.2 or older?** On its first start the app takes over your stars, best laps, drivers and settings from the same computer. Only the transmitter has to be set up once more. The old data stays where it is. On a Mac, replace the old app with the new one.
 
 The builds are not signed with a developer certificate, so your system will warn you on first start:
 
@@ -60,13 +64,13 @@ This means “playable”: about 30 frames per second with simple graphics.
 
 | | Windows | Mac |
 |---|---|---|
-| System | Windows 10, 64-bit | macOS 13 Ventura |
+| System | Windows 10, 64-bit* | macOS 13 with Apple chip, macOS 11 with Intel chip* |
 | Processor | 2 cores, Intel or AMD* | Apple chip or Intel |
 | Memory | 8 GB* | 8 GB* |
-| Graphics | integrated graphics from about 2017, such as Intel UHD 620, with WebGL 2* | the built-in one* |
-| Free space | 500 MB | 300 MB |
+| Graphics | integrated graphics from about 2017, such as Intel UHD 620, with Vulkan or DirectX 12* | the built-in one* |
+| Free space | 500 MB | 500 MB |
 
-\* Estimated, not tested on such computers. Measured on a Mac: the game needs about 1 GB of memory. If it runs well or badly on your older computer, [please tell us](https://github.com/Silberkorn/late-apex-rc/issues).
+\* Estimated or stated by the engine, not tested on such computers. Measured on a Mac with M4 Pro: the game needs about 0.8 GB of memory. If it runs well or badly on your older computer, [please tell us](https://github.com/Silberkorn/late-apex-rc/issues).
 
 On Linux you need a current 64-bit system with an Intel or AMD processor; otherwise the same applies as for Windows.
 
@@ -74,16 +78,19 @@ If the picture stutters, the game simplifies its graphics by itself after a few 
 
 ## Run from source
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+You need [Node.js](https://nodejs.org) 22.12 or newer and [Godot](https://godotengine.org/download) 4.8 (standard version, without .NET).
 
 ```bash
 git clone https://github.com/Silberkorn/late-apex-rc.git
 cd late-apex-rc
 npm install
-npm run app
+node tools/godot/zutaten.mjs && node tools/godot-export/erzeugen.mjs
+godot --path godot
 ```
 
-`npm run dev` starts it in the browser instead (Chrome or Edge recommended).
+The fourth line creates models, voice lines and fonts for Godot from `src/`. It is needed once, and again after changes there.
+
+`src/` also contains the previous version in TypeScript. It is the template for the Godot version: rules, tracks, cars and texts are compared with it. `npm run dev` starts it in the browser.
 
 ## What you cannot adjust yet
 
@@ -101,17 +108,18 @@ The clay track follows a real track. Its course was derived from a photo, height
 
 | Folder | Content |
 |---|---|
+| `godot` | the app, in GDScript. Its subfolders match those of `src`, `welt` is `render` |
+| `godot/tests` | tests, with values calculated by `src` |
 | `src/core` | geometry, path, racing line, storage |
 | `src/sim` | car data, physics, terrain heights, barriers, autopilot |
 | `src/input` | transmitter, calibration, expo and EPA, keyboard |
 | `src/coach` | judging steering and braking, sound |
 | `src/courses` | cone exercises and race tracks |
 | `src/session` | flow of an exercise or a stint |
-| `src/render` | 3D world and driver's view |
+| `src/render` | 3D models and worlds, exported for Godot |
 | `src/i18n` | all texts, one file per language |
-| `src/ui`, `src/app.ts` | menus, display, wiring |
-| `electron` | desktop shell |
-| `tools` | recording voice lines, preparing textures, previews |
+| `src/ui`, `src/app.ts`, `electron` | menus and desktop shell of the previous version |
+| `tools` | export for Godot, packages, voice lines, textures, previews |
 
 How to add cars, tracks, exercises and languages is described in [CONTRIBUTING.md](CONTRIBUTING.md).
 

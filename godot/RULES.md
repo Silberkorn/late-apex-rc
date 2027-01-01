@@ -1,6 +1,6 @@
 # Rules for the Godot version
 
-The Godot version is being built next to the app in `src/`. Until it can do everything the app does, `src/` stays the original: same behavior, no improvements on the way. [AGENTS.md](../AGENTS.md) applies here too, apart from what belongs to TypeScript, Three.js and Electron.
+The Godot version is the released app since 0.2.4. `src/` stays the original for behavior, tracks, cars, texts and models: change it there first, then here. [AGENTS.md](../AGENTS.md) applies here too, apart from what belongs to TypeScript, Three.js and Electron.
 
 ## Check
 
@@ -18,7 +18,7 @@ Models, voice lines and fonts are made from `src/` and not checked in. Needs `np
 node tools/godot/zutaten.mjs && node tools/godot-export/erzeugen.mjs
 ```
 
-Then open `godot/` in the editor or run `godot --path godot`. That uses the real save folder. To see every page without it, use the walk-through, it takes photos with a simulated transmitter and keeps everything in memory. `teil` is `menue`, `fahrt`, `ergebnis` or `strecken` (with loading times and frame rates):
+Then open `godot/` in the editor or run `godot --path godot`. That uses the real save folder. To see every page without it, use the walk-through, it takes photos with a simulated transmitter and keeps everything in memory. `teil` is `menue`, `fahrt`, `ergebnis`, `strecken` (with loading times and frame rates) or `anleitung` (all pictures of the guide, `--resolution 2560x1592`, then scale to 1280x796):
 
 ```bash
 godot --path godot res://proben/rundgang.tscn -- bilder=/some/folder sprache=en teil=menue

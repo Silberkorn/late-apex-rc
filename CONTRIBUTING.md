@@ -4,7 +4,7 @@ Everyone is welcome: drivers, translators, developers, and people who work with 
 
 ## You do not have to write code
 
-- **Try it on Linux or an Intel Mac.** Nobody has yet. On Windows it has only one tester so far. Tell us whether it starts, runs smoothly and has sound.
+- **Try it on Windows, Linux or an Intel Mac.** Nobody has yet since the move to Godot in 0.2.4. Tell us whether it starts, runs smoothly and has sound.
 - **Try your transmitter** and report what it is called and whether steering, throttle and brake were detected.
 - **Proofread French or Spanish** in `src/i18n/fr.ts` and `src/i18n/es.ts`, and listen to the voice lines.
 - **Compare with your real car.** Measured lap times, braking distances or grip values help to improve the physics.
@@ -14,7 +14,7 @@ Please use the [issue forms](https://github.com/Silberkorn/late-apex-rc/issues/n
 ## Contributing code
 
 1. For anything larger than a small fix, open an issue first so nobody works in vain. For a typo or a text fix, skip what does not apply below.
-2. Fork the repository, clone your fork and create a branch. You need Node.js 22.12 or newer.
+2. Fork the repository, clone your fork and create a branch. You need Node.js 22.12 or newer and Godot 4.8.
 3. Make one change per pull request.
 4. Run the checks:
 
@@ -23,9 +23,12 @@ Please use the [issue forms](https://github.com/Silberkorn/late-apex-rc/issues/n
    npm run check
    npm test
    npm run build
+   GODOT=/path/to/godot tools/godot/pruefen.sh
    ```
 
-5. Start the app and look at your change: `npm run app`. It uses the same data as an installed LateApexRC, so your real stars and best laps. If you change how data is saved (`src/core/storage.ts`), use `npm run dev` instead, which has its own storage in the browser, and add a test that loads old data.
+   The released app is the Godot version in `godot/`. `src/` is its template: change behavior, tracks, cars and texts there first, run `node tools/godot/erzeugen.mjs`, then make the same change in `godot/`. Setup and rules are in [godot/RULES.md](godot/RULES.md). If you only know one of the two sides, submit that part and say so.
+
+5. Start the app and look at your change: `godot --path godot`. It uses the same data as an installed LateApexRC, so your real stars and best laps. If you change how data is saved (`core/store.gd`, `core/save_folder.gd`), use the walk-through from `godot/RULES.md` instead, which keeps everything in memory, and add a test that loads old data.
 6. Open the pull request and fill in the template. Add a screenshot for anything visible.
 
 By contributing you agree that your contribution is released under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only), like the rest of the project. Only submit what you wrote yourself or what has a license compatible with it. Versions up to and including 0.1.2 were released under the MIT license.
@@ -50,7 +53,7 @@ Large parts of this project were written with an AI agent, and you are welcome t
 
    Look at the existing code before you change anything and tell me your plan.
    Keep the change small and add tests for the behavior.
-   Finish with npm run check, npm test and npm run build.
+   Finish with npm run check, npm test, npm run build and tools/godot/pruefen.sh.
    Then list what you changed and what you could not test.
    Do not push and do not open a pull request without asking me.
    ```
@@ -141,7 +144,8 @@ New or changed spoken texts need recordings. `tools/stimme/erzeugen.sh` creates 
 
 - **Free camera for the graphics:** `npm run dev`, then open `/tools/ansicht/index.html`. Usage is described in `tools/ansicht/ansicht.ts`.
 - **Render the motor sound to a file:** `/tools/klang/index.html`, usage in `tools/klang/klang.ts`.
-- **Build packages:** `npm run pack:mac`, `pack:win` or `pack:linux`. The result is in `release/`.
+- **Build packages:** `tools/godot/pakete.sh`, see [godot/RULES.md](godot/RULES.md#packages). The result is in `release/godot`.
+- **Screenshots of the guide:** the walk-through in `godot/RULES.md` with `teil=anleitung`.
 - **Release notes:** structure and steps are in [docs/releases](docs/releases/README.md). Every version needs a file there.
 
 ## Working together

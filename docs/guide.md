@@ -175,6 +175,8 @@ You can drive off-road buggies and the monster van on these three tracks.
 
 ![The sports hall with ramps and steep wall](images/en/race-arena.jpg)
 
+![The hangar with its red twin jumps](images/en/race-hangar.jpg)
+
 ![Menu of the sports hall with its 15 corners](images/en/race-menu-arena.jpg)
 
 | Car | Good to know |
@@ -189,7 +191,7 @@ You can drive off-road buggies and the monster van on these three tracks.
 
 ![Review with the corner to practice next, the track map and a table](images/en/race-review.jpg)
 
-*Example: a demo driver that brakes too late in some corners.*
+*Example: a demo driver that is careful and too slow in the corners.*
 
 - **Next up** names the corner that is most worth practicing, with one tip. The dark button takes you straight there.
 - **Orange** is the corner this is about, on the map and in the table. The table starts with the biggest loss.
@@ -207,7 +209,8 @@ The distances in meters are valid for the simulation. What you take to the real 
 | The car pulls to one side | Repeat “Set up transmitter” and leave wheel and trigger centered at the first step. |
 | Tight turns do not work | Check EPA, it may be set too low. |
 | The car is slow or brakes badly | Check EPA for throttle and brake. |
-| The start screen says that a new version is out | Click “Download”, install it, done. Stars, best laps and settings are kept. |
+| The start screen shows a new version at the top right | Click it, download it and replace the old app. Stars, best laps and settings are kept. |
+| The transmitter does not respond after moving from 0.2.2 | Repeat “Set up transmitter” once. The old values do not fit the new app. |
 | No sound | Press **M**, or check “Sound” on the start screen. |
 | The voice or the beeps are annoying | Under “Sound” on the start screen you can switch off voice, signal tones and driving sounds one by one. |
 | The picture is not smooth | The app lowers resolution and grass by itself after a moment. Closing other programs helps too. See [minimum requirements](../README.md#minimum-requirements). |

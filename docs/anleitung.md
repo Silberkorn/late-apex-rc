@@ -175,6 +175,8 @@ Auf diesen drei Strecken fahren Geländebuggys und der Monster-Van.
 
 ![Die Sporthalle mit Rampen und Steilwand](images/de/race-arena.jpg)
 
+![Der Hangar mit der roten Doppelwelle](images/de/race-hangar.jpg)
+
 ![Menü der Sporthalle mit ihren 15 Kurven](images/de/race-menu-arena.jpg)
 
 | Auto | Gut zu wissen |
@@ -189,7 +191,7 @@ Auf diesen drei Strecken fahren Geländebuggys und der Monster-Van.
 
 ![Auswertung mit der nächsten Übungskurve, Streckenplan und Tabelle](images/de/race-review.jpg)
 
-*Beispiel: ein Vorführfahrer, der in einigen Kurven zu spät bremst.*
+*Beispiel: ein Vorführfahrer, der vorsichtig fährt und in den Kurven zu langsam ist.*
 
 - **Als Nächstes** nennt die Kurve, bei der sich Üben am meisten lohnt, mit einem Tipp. Der dunkle Knopf führt direkt dorthin.
 - **Orange** ist die Kurve, um die es geht: im Plan und in der Tabelle. Die Tabelle beginnt mit dem größten Verlust.
@@ -207,7 +209,8 @@ Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Abl
 | Das Auto zieht zur Seite | „Fernsteuerung einrichten“ wiederholen und beim ersten Schritt Lenkrad und Hebel in der Mitte lassen. |
 | Enge Kurven gehen nicht | EPA prüfen, vielleicht ist es zu niedrig. |
 | Das Auto ist langsam oder bremst schlecht | EPA für Gas und Bremse prüfen. |
-| Unten auf der Startseite steht eine neue Version | Auf „Herunterladen“ klicken und installieren. Sterne, Bestzeiten und Einstellungen bleiben erhalten. |
+| Oben rechts auf der Startseite steht eine neue Version | Anklicken, herunterladen und die alte App ersetzen. Sterne, Bestzeiten und Einstellungen bleiben erhalten. |
+| Nach dem Wechsel von 0.2.2 reagiert die Fernsteuerung nicht | „Fernsteuerung einrichten“ einmal wiederholen. Die alten Werte passen nicht zur neuen App. |
 | Kein Ton | **M** drücken oder auf der Startseite unter „Ton“ nachsehen. |
 | Stimme oder Pieptöne stören | Auf der Startseite unter „Ton“ schaltest du Ansagen, Hinweistöne und Fahrgeräusche einzeln ab. |
 | Das Bild ruckelt | Die App senkt Auflösung und Grasmenge nach kurzer Zeit von selbst. Andere Programme schließen hilft auch. Siehe [Mindestanforderungen](../README.de.md#mindestanforderungen). |
