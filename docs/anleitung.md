@@ -9,7 +9,7 @@
 5. [Freies Fahren: die Pylonen-Übungen](#5-freies-fahren-die-pylonen-übungen)
 6. [Rennstrecke: Bremspunkte und Kurven](#6-rennstrecke-bremspunkte-und-kurven)
 7. [Die Teppichstrecke](#7-die-teppichstrecke)
-8. [Die Lehmstrecke und die Sporthalle](#8-die-lehmstrecke-und-die-sporthalle)
+8. [Lehmstrecke, Sporthalle und Hangar](#8-lehmstrecke-sporthalle-und-hangar)
 9. [Die Auswertung lesen](#9-die-auswertung-lesen)
 10. [Wenn etwas nicht klappt](#10-wenn-etwas-nicht-klappt)
 
@@ -132,7 +132,7 @@ Hier geht es nur ums Bremsen, lenken musst du nicht. Gib Gas und brems so, dass 
 
 ![Auswahl von Strecke, Hilfe und Auto, rechts der Streckenplan](images/de/race-menu-club.jpg)
 
-1. Wähl **Strecke**, **Auto** und **Hilfe**. Strecke und Auto öffnen jeweils eine eigene Seite. Auf der Autoseite steht auch deine Bestzeit. Welche Autos es gibt, hängt von der Strecke ab: Cup-Coupé und Prototyp auf Clubstrecke und Teppichstrecke, Buggys auf der Lehmstrecke und in der Sporthalle. Den Monster-Van gibt es überall. Zum Einstieg eignen sich „Cup-Coupé“ und „Buggy klassisch“ besser. Leistung, Geometrie und Setup der Autos lassen sich bisher nicht ändern.
+1. Wähl **Strecke**, **Auto** und **Hilfe**. Strecke und Auto öffnen jeweils eine eigene Seite. Auf der Autoseite steht auch deine Bestzeit. Welche Autos es gibt, hängt von der Strecke ab: Cup-Coupé und Prototyp auf Clubstrecke und Teppichstrecke, Buggys auf der Lehmstrecke, in der Sporthalle und im Hangar. Den Monster-Van gibt es überall. Zum Einstieg eignen sich „Cup-Coupé“ und „Buggy klassisch“ besser. Leistung, Geometrie und Setup der Autos lassen sich bisher nicht ändern.
 2. „5 Runden fahren“ startet. Oder wähl rechts eine Kurve, um nur diese zu üben, acht Versuche nacheinander.
 
 ![Alle Strecken zur Auswahl](images/de/choose-track.jpg)
@@ -163,12 +163,13 @@ Du stehst normalerweise auf dem Fahrerstand, wie an der Strecke. Mit der Taste *
 
 In der Halle, mit mehr Grip und engen Gassen. Die Banden sind fest: Das Auto prallt ab oder bleibt hängen. Eine Berührung lässt die Runde gültig, Zurücksetzen nicht. Hängst du fest, fahr rückwärts heraus oder drück die **Leertaste**.
 
-## 8. Die Lehmstrecke und die Sporthalle
+## 8. Lehmstrecke, Sporthalle und Hangar
 
-Zwei Strecken für Geländebuggys und den Monster-Van:
+Auf diesen drei Strecken fahren Geländebuggys und der Monster-Van.
 
 - **Lehmstrecke:** draußen, 104 m, mit vier Sprüngen, einer Bogenbrücke und einer grünen Steilwand vor der letzten Kurve: Du fährst rechts hinauf, oben um den Balken herum und links wieder herunter. Die Strecke führt auch unter der Brücke hindurch. Auf Lehm rutscht das Auto etwas. An manchen Rändern stehen Bretter, an denen das Auto anstößt.
 - **Sporthalle:** Teppich, 146 m, mit Holzbalken, Rampen und einer Steilwand, an der man wendet. Über die roten Kissen kannst du fahren, mit Tempo hebt das Auto ab.
+- **Hangar** mit grauem Teppich, 139 m. Über die drei weißen Platten kannst du fahren. Nach der roten Doppelwelle geht es um den Reifen und über den einzelnen Hügel. An der Steilwand fährst du links hinauf. Wende über dem Schlauchende nach rechts. Fahr rechts wieder hinunter.
 
 ![Die Lehmstrecke vom Fahrerstand](images/de/race-clay.jpg)
 

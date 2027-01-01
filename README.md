@@ -18,9 +18,9 @@ A driving trainer for 1/10 RC cars, on-road cars, buggies and a monster van. You
 | ![The clay track with jumps and bridge](docs/images/en/race-clay.jpg) | ![The sports hall with wooden ramps](docs/images/en/race-arena.jpg) |
 | ![Choosing a car](docs/images/en/choose-car.jpg) | ![Choosing a track](docs/images/en/choose-track.jpg) |
 
-- **Free driving:** nine cone exercises on a parking lot: six for steering back to center in time, an oval and a small circuit to drive as long as you like, and braking into a box. Plus driving without any exercise: on the lot or on any of the four tracks, with the car of your choice.
-- **Race track:** braking points and corners on four tracks: asphalt, carpet, clay with jumps and a bridge, and a sports hall with wooden ramps and a wall ride. First guided, then with brake boards only, then on your own. Drive full laps or repeat a single corner.
-- **Cars:** a cup coupe and a fast prototype for asphalt and carpet, two off-road buggies for the clay track and the sports hall, and a monster van that drives everywhere, lifts its front wheels and can tip over.
+- **Free driving:** nine cone exercises on a parking lot: six for steering back to center in time, an oval and a small circuit to drive as long as you like, and braking into a box. Plus driving without any exercise: on the lot or on any of the five tracks, with the car of your choice.
+- **Race track:** braking points and corners on five tracks. Drive on asphalt, carpet or clay with jumps and a bridge. Try the wooden ramps in the Sports hall and the red twin jumps in the Hangar. Both halls have a wall ride. First guided, then with brake boards only, then on your own. Drive full laps or repeat a single corner.
+- **Cars:** a cup coupe and a fast prototype for asphalt and carpet, two off-road buggies for the clay track, sports hall and hangar, and a monster van that drives everywhere, lifts its front wheels and can tip over.
 - **Marshal:** the space bar puts the car back on the track at any time, where it was driving or where it left the track. After a crash, a button on your transmitter does the same.
 - **Your transmitter:** any transmitter that shows up as a USB game controller. [Which ones work?](docs/transmitters.md) Please [report yours](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml). Steering expo and EPA for steering, throttle and brake can be set in the app.
 - **Drivers:** everyone has their own stars, best laps and settings. Expo and EPA can be saved for each car.
@@ -95,7 +95,7 @@ The car values are plausible choices, not measurements from a real car. Braking 
 
 The carpet track is modeled on the hall of an RC club, from an ultra-wide photo. Scale and driving direction are estimates.
 
-The clay track follows a real track. Its course was derived from a photo, heights and jumps are estimates. The sports hall is based on a video, its dimensions are estimates too. The values of the buggies are assumptions as well, and so is how they behave in the air.
+The clay track follows a real track. Its course was derived from a photo, heights and jumps are estimates. The sports hall is based on a video, its dimensions are estimates too. The hangar is based on video stills. Its dimensions are estimates and parts of the infield were filled in. The values of the buggies are assumptions as well, and so is how they behave in the air.
 
 ## Project layout
 

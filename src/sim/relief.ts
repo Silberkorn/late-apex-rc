@@ -153,7 +153,7 @@ export class Relief {
     }
   }
 
-  /** Punkt auf einer Steilwand: `along` ab ihrem Anfang in Fahrtrichtung, `out` ab ihrem Fuß, m */
+  /** Punkt auf einer Steilwand: `along` von `from` nach `to`, `out` ab ihrem Fuß, m */
   bankPoint(bank: Bank, along: number, out: number): Vec2 {
     const { from, to } = bank;
     const length = dist(from, to);
@@ -250,7 +250,7 @@ export class Relief {
   }
 }
 
-/** Lage zu einer Steilwand: `along` in Fahrtrichtung, `out` nach rechts ab ihrem Fuß, m */
+/** Lage zu einer Steilwand: `along` von `from` nach `to`, `out` nach rechts ab ihrem Fuß, m */
 function onWall({ from, to }: Bank, p: Vec2): { along: number; out: number; length: number } {
   const length = dist(from, to);
   const [x, y] = [(to.x - from.x) / length, (to.y - from.y) / length];
@@ -258,8 +258,9 @@ function onWall({ from, to }: Bank, p: Vec2): { along: number; out: number; leng
   return { along: dx * x + dy * y, out: dx * y - dy * x, length };
 }
 
-/** Ebene Platte, unten ausgerundet */
-function wallHeight({ depth, height }: Bank, out: number): number {
+/** Viertelrohr oder ebene Platte mit ausgerundetem Fuß */
+function wallHeight({ depth, height, quarterPipe }: Bank, out: number): number {
+  if (quarterPipe) return height * (1 - Math.sqrt(1 - clamp(out / depth, 0, 1) ** 2));
   const rise = (v: number) => (v < FOOT ? Math.max(0, v + FOOT) ** 2 / (4 * FOOT) : v);
   return (height * rise(out)) / rise(depth);
 }
