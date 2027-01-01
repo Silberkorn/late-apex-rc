@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import '@fontsource/barlow-semi-condensed/latin-700.css';
+import '@fontsource/barlow-semi-condensed/latin-700-italic.css';
 import { TRACKS } from '../../src/courses/tracks';
 import { buildLesson, LESSONS } from '../../src/courses/parking';
 import { ParkingWorld } from '../../src/render/parkingWorld';
@@ -18,6 +19,7 @@ import { CARS, type CarId } from '../../src/sim/carSpec';
 
 await loadPhotos();
 await document.fonts.load('700 20px "Barlow Semi Condensed"');
+await document.fonts.load('italic 700 20px "Barlow Semi Condensed"');
 const canvas = document.querySelector('canvas')!;
 const stage = new Stage(canvas);
 let shown = '';

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GamepadInput } from '../src/input/gamepad';
 import { FULL_EPA } from '../src/input/epa';
-import { TRACKS } from '../src/courses/tracks';
+import { lapKey, TRACKS } from '../src/courses/tracks';
+import { BrakeSession } from '../src/session/brakeSession';
+import { LoopSession } from '../src/session/loopSession';
 import { FreeDrive } from '../src/session/freeDrive';
 import { buildCircuit, RaceSession } from '../src/session/raceSession';
 import { raceDriver } from '../src/sim/autopilot';
@@ -50,19 +52,80 @@ describe('Streckenposten im Rennen', () => {
     expect(session.laps[1]!.results).toHaveLength(corners.length);
   });
 
-  it('hilft nicht, solange das Auto selbst fahren kann, auch nicht von allein', () => {
+  it('kommt auf Wunsch immer, auch wenn das Auto noch fährt', () => {
     const session = raceTo('club', 0.3);
-    expect(session.marshal()).toEqual([]);
+    const { line } = session.circuit;
+    const here = session.s;
+    expect(session.car.speed).toBeGreaterThan(1);
+    expect(session.marshal()).toEqual([{ type: 'reset' }]);
+    expect(Math.abs(line.delta(here, session.s))).toBeLessThan(0.5);
+    expect(session.car.speed).toBe(0);
+    expect(session.state).toBe('driving');
+  });
+
+  it('bringt niemanden durch mehrfaches Rufen voran', () => {
+    const session = raceTo('club', 0.3);
+    session.marshal();
+    const first = session.s;
+    for (let i = 0; i < 10; i++) {
+      session.marshal();
+      session.update(FRAME, still);
+    }
+    expect(Math.abs(session.circuit.line.delta(first, session.s))).toBeLessThan(0.1);
+  });
+
+  it('wertet eine Kurve nicht, die er unterbrochen hat', () => {
+    const session = raceTo('club', 0.1);
+    const { line, profile, corners } = session.circuit;
+    const corner = corners[2]!;
+    const go = () => session.update(FRAME, raceDriver(session.car, line, profile, session.s));
+    for (let t = 0; t < 60 && Math.abs(line.delta(session.s, corner.sApex)) > 0.5; t += FRAME) go();
+    session.marshal();
+    const judged: string[] = [];
+    for (let t = 0; t < 60 && !session.laps.length; t += FRAME) for (const e of go()) if (e.type === 'corner') judged.push(e.result.corner.id);
+    expect(judged.length).toBeGreaterThan(0);
+    expect(judged).not.toContain(corner.id);
+  });
+
+  it('beginnt beim Üben einer Kurve immer von vorn', () => {
+    const session = new RaceSession(buildCircuit(TRACKS.club, CARS.stock), CARS.stock, { corner: 2 });
+    const start = session.s;
+    for (let i = 0; i < 6; i++) {
+      for (let t = 0; t < 1; t += FRAME) session.update(FRAME, { steer: 0, throttle: 1 });
+      session.marshal();
+      expect(session.state).toBe('ready');
+      expect(session.s).toBeCloseTo(start, 3);
+    }
+  });
+
+  it.each(['buggyClassic', 'buggy4wd', 'monsterVan'] as const)('stellt an der Auffahrt zur Steilwand mit Anlauf ab: %s', (id) => {
+    const circuit = buildCircuit(TRACKS.clay, CARS[id]);
+    const { line, profile, land } = circuit;
+    const climb = line.points.filter((p) => land!.relief.onBank(p));
+    for (const share of [0.15, 0.25, 0.35]) {
+      const session = new RaceSession(circuit, CARS[id]);
+      session.update(FRAME, { steer: 0, throttle: 1 });
+      const spot = climb[Math.floor(climb.length * share)]!.s;
+      const go = () => session.update(FRAME, raceDriver(session.car, line, profile, session.s));
+      for (let t = 0; t < 40 && Math.abs(line.delta(session.s, spot)) > 0.3; t += FRAME) go();
+      expect(land!.relief.onBank(session.car)).toBe(true);
+      session.marshal();
+      expect(land!.relief.onBank(session.car)).toBe(false);
+      const resets: string[] = [];
+      for (let t = 0; t < 12 && !session.laps.length; t += FRAME) resets.push(...go().map((e) => e.type).filter((e) => e === 'reset'));
+      expect(resets).toEqual([]);
+      expect(session.laps).toHaveLength(1);
+    }
+  });
+
+  it('kommt nicht von allein, solange das Auto selbst fahren kann', () => {
+    const session = raceTo('club', 0.3);
     const { center } = session.circuit;
     const p = center.offsetPoint(center.project(session.car).s, 3);
     Object.assign(session.car, { x: p.x, y: p.y, vx: 0, vy: 0 });
     // Steht auf der Wiese, ohne dass jemand Gas gibt
     for (let t = 0; t < 4; t += FRAME) expect(session.update(FRAME, still).map((e) => e.type)).not.toContain('reset');
     expect(session.onTrack).toBe(false);
-    expect(session.marshal()).toEqual([]);
-    const from = { x: session.car.x, y: session.car.y };
-    for (let t = 0; t < 1.5; t += FRAME) session.update(FRAME, { steer: 0, throttle: 0.6 });
-    expect(Math.hypot(session.car.x - from.x, session.car.y - from.y)).toBeGreaterThan(0.5);
     expect(session.crashed).toBe(false);
   });
 
@@ -94,11 +157,37 @@ describe('Streckenposten beim freien Fahren', () => {
     Object.assign(drive.car, { x: p.x + 40, y: p.y + 40 });
     for (let i = 0; i < 3; i++) drive.update(FRAME, still);
     expect(drive.onTrack).toBe(false);
-    expect(drive.marshal()).toBe(false);
-    drive.car.rolledOver = true;
-    expect(drive.marshal()).toBe(true);
+    drive.marshal();
     expect(Math.hypot(drive.car.x - p.x, drive.car.y - p.y)).toBeLessThan(0.5);
     expect(Math.cos(drive.car.heading - p.heading - turned)).toBeGreaterThan(0.95);
+  });
+});
+
+describe('Bestzeiten', () => {
+  it('beginnen neu, wenn sich die Strecke geändert hat', () => {
+    expect(lapKey('club', 'stock')).toBe('club/stock');
+    expect(lapKey('clay', 'buggy4wd')).toBe('clay@2/buggy4wd');
+  });
+});
+
+describe('Helfer auf dem Parkplatz', () => {
+  it('stellt das Auto im Rundkurs auf die nächste Stelle der Linie', () => {
+    const session = new LoopSession('oval', CARS.stock, 'full');
+    session.update(FRAME, { steer: 0, throttle: 1 });
+    Object.assign(session.car, { x: session.car.x + 1.5, y: session.car.y + 1, rolledOver: true });
+    session.marshal();
+    expect(Math.abs(session.path.project(session.car).offset)).toBeLessThan(0.05);
+    expect(session.car.rolledOver).toBe(false);
+  });
+
+  it('beginnt beim Bremsen den Versuch von vorn', () => {
+    const session = new BrakeSession(CARS.stock, FULL_EPA);
+    session.update(FRAME, { steer: 0, throttle: 1 });
+    for (let t = 0; t < 1; t += FRAME) session.update(FRAME, { steer: 0, throttle: 1 });
+    session.marshal();
+    expect(session.state).toBe('ready');
+    expect(session.car.speed).toBe(0);
+    expect(session.tries).toHaveLength(0);
   });
 });
 

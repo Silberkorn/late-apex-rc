@@ -5,7 +5,7 @@ import { CARPET } from '../sim/car';
 import type { Track } from './track';
 
 /**
- * Teppichstrecke in der Halle des MCC Fellbach, Onroad-Aufbau.
+ * Teppichstrecke in einer echten Vereinshalle, Onroad-Aufbau.
  *
  * Abgenommen aus einem Ultraweitwinkelfoto vom Fahrerstand: Bodenebene über zwei
  * Fluchtpunkte entzerrt, die Zahlen unten sind Vielfache der Kamerahöhe. Den Maßstab

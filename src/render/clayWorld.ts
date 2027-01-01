@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { clamp, smoothstep, type Vec2 } from '../core/math';
 import { Path } from '../core/path';
 import type { HelpLevel } from '../core/storage';
-import type { Terrain } from '../courses/track';
+import type { Bank, Terrain } from '../courses/track';
 import { t } from '../i18n';
 import { heightOn } from '../session/landscape';
 import { trackBounds, type Circuit } from '../session/raceSession';
@@ -40,6 +40,7 @@ export class ClayWorld {
     this.root.add(rubber(circuit), startLine(circuit));
     this.ruts();
     this.boards();
+    for (const bank of this.terrain.banks ?? []) this.bank(bank);
     this.kerbs();
     this.bridge();
     this.gate();
@@ -61,7 +62,9 @@ export class ClayWorld {
   /** Feines Netz für Strecke und Böschungen, grobes für die Wiese ringsum, Lehm mit weichem Rand darüber */
   private ground(): void {
     const { relief } = this;
-    const { nx, ny, cell, minX, minY, heights, edge } = relief;
+    const { nx, ny, cell, minX, minY, edge } = relief;
+    // Die Steilwand steht als eigener Aufbau darauf.
+    const heights = relief.under;
     const position = new Float32Array(nx * ny * 3);
     const uv = new Float32Array(nx * ny * 2);
     const tone = new Float32Array(nx * ny * 4);
@@ -193,6 +196,80 @@ export class ClayWorld {
         this.root.add(fence(line, (p) => land!.relief.laneHeight(center.project(p).s), { rise: 0.018, lean: 0, side: WOOD, depth: j.height + 0.12 }));
       }
     }
+  }
+
+  /** Steilwand: grüner Belag auf einem Holzgerüst, in der Fahrspur staubig; in der Mitte der Balken mit Kappe */
+  private bank(bank: Bank): void {
+    const { relief } = this;
+    const length = Math.hypot(bank.to.x - bank.from.x, bank.to.y - bank.from.y);
+    const surface = (along: number, out: number, lift = 0.005) => {
+      const p = relief.bankPoint(bank, along, out);
+      return toScene(p, this.heightAt(p) + lift);
+    };
+    const [wide, up] = [70, 30];
+    const rnd = random(29);
+    const position: number[] = [];
+    const color: number[] = [];
+    const index: number[] = [];
+    const dust = new THREE.Color(0xa88a66);
+    for (let i = 0; i <= wide; i++) for (let k = 0; k <= up; k++) {
+      const [a, o] = [(length * i) / wide, -0.25 + ((bank.depth + 0.25) * k) / up];
+      const p = surface(a, o);
+      // Spur der Autos: ein Bogen um den Balken
+      const track = Math.abs(Math.hypot((a - length / 2) / 1.55, o / 1.05) - 1);
+      const c = GREEN.clone().lerp(dust, Math.max(0.85 * (1 - smoothstep(-0.1, 0.4, o)), 0.4 * (1 - smoothstep(0, 0.5, track))) + rnd() * 0.07);
+      position.push(p.x, p.y, p.z);
+      color.push(c.r, c.g, c.b);
+      const n = i * (up + 1) + k;
+      if (i < wide && k < up) index.push(n, n + up + 1, n + 1, n + 1, n + up + 1, n + up + 2);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }));
+    m.castShadow = m.receiveShadow = true;
+    this.root.add(m);
+
+    this.root.add(fence(relief.bankRim(bank), this.heightAt, { rise: 0.06, lean: 0, side: WOOD, depth: 0.12 }));
+    this.root.add(fence(relief.bankDivider(bank), this.heightAt, { rise: 0.07, lean: 0, side: WOOD }));
+    // Gerüst: Pfosten, Streben und Latten an der Rückseite
+    const timber = standard(0x4b3a2b, 0.9);
+    const ground = (along: number, out: number) => {
+      const p = relief.bankPoint(bank, along, out);
+      return toScene(p, this.terrain.ground(p) - 0.05);
+    };
+    for (let i = 0; i <= 4; i++) {
+      const a = (length * i) / 4;
+      this.beam(ground(a, bank.depth), surface(a, bank.depth - 0.03, -0.03), 0.04, timber);
+      this.beam(ground(a, bank.depth * 0.45), surface(a, bank.depth * 0.45, -0.05), 0.03, timber);
+      this.beam(ground(a, 0.1), surface(a, bank.depth - 0.03, -0.05), 0.03, timber);
+    }
+    for (const part of [0.25, 0.5, 0.75]) {
+      const [a, b] = [0, length].map((x) => ground(x, bank.depth).lerp(surface(x, bank.depth - 0.03, -0.03), part)) as [THREE.Vector3, THREE.Vector3];
+      this.beam(a, b, 0.05, timber);
+    }
+
+    // Runde Kappe auf dem Ende des Balkens, blau und weiß geteilt
+    const cap = new THREE.SphereGeometry(0.15, 24, 6, 0, 2 * Math.PI, 0, Math.PI / 2).toNonIndexed();
+    const tint: number[] = [];
+    const at = cap.getAttribute('position');
+    for (let i = 0; i < at.count; i += 3) {
+      const [x, z] = [0, 1, 2].reduce(([a, b], k) => [a! + at.getX(i + k), b! + at.getZ(i + k)], [0, 0]) as [number, number];
+      const c = Math.floor(((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * 8) % 2 ? BLUE : WHITE;
+      for (let k = 0; k < 3; k++) tint.push(c.r, c.g, c.b);
+    }
+    cap.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
+    const knob = new THREE.Mesh(cap, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }));
+    const end = relief.bankDivider(bank).at(-1)!;
+    const slope = Math.atan(bank.height / bank.depth);
+    const outward = { x: (bank.to.y - bank.from.y) / length, y: -(bank.to.x - bank.from.x) / length };
+    knob.position.copy(toScene(end, this.heightAt(end) + 0.03));
+    knob.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-outward.x * Math.sin(slope), Math.cos(slope), outward.y * Math.sin(slope)));
+    knob.scale.y = 0.6;
+    knob.castShadow = knob.receiveShadow = true;
+    this.root.add(knob);
   }
 
   /** Blau-weiße Kurvensteine am Innenrand der offenen Kurven */

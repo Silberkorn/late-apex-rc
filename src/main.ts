@@ -8,5 +8,6 @@ import './style.css';
 import { App } from './app';
 import { loadPhotos } from './render/photos';
 
-await loadPhotos();
+// Banner und Schilder werden auf Leinwände gemalt; ohne geladene Schrift nähmen sie eine Ersatzschrift.
+await Promise.all([loadPhotos(), ...['700', 'italic 700'].map((style) => document.fonts.load(`${style} 20px "Barlow Semi Condensed"`))]);
 new App(document.querySelector<HTMLCanvasElement>('#stage')!, document.querySelector<HTMLElement>('#overlay')!);

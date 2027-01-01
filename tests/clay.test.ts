@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLAY_TRACK } from '../src/courses/clayTrack';
+import { applyTrigger } from '../src/input/epa';
 import { FreeDrive } from '../src/session/freeDrive';
 import { buildCircuit, LAPS_PER_STINT, RaceSession } from '../src/session/raceSession';
 import { raceDriver } from '../src/sim/autopilot';
@@ -26,7 +27,7 @@ describe('Lehmstrecke', () => {
   const relief = land!.relief;
 
   it('hat die im Menü genannte Länge und für jede Kurve einen Namen', () => {
-    expect(Math.round(center.length)).toBe(101);
+    expect(Math.round(center.length)).toBe(104);
     expect(center.corners()).toHaveLength(CLAY_TRACK.cornerIds.length);
     expect(corners.map((c) => c.id)).toEqual(CLAY_TRACK.cornerIds);
   });
@@ -63,6 +64,76 @@ describe('Lehmstrecke', () => {
     }));
     expect(highest.buggy4wd).toBeGreaterThan(0.1);
     expect(highest.buggyClassic).toBeLessThan(highest.buggy4wd! / 2);
+  });
+});
+
+describe('Steilwand der Lehmstrecke', () => {
+  const { land } = circuits.buggy4wd;
+  const relief = land!.relief;
+  const bank = CLAY_TRACK.terrain!.banks![0]!;
+  const length = Math.hypot(bank.to.x - bank.from.x, bank.to.y - bank.from.y);
+  const height = (along: number, out: number) => {
+    const p = relief.bankPoint(bank, along, out);
+    return relief.height(p.x, p.y);
+  };
+
+  it('steigt vom Fuß bis zur Oberkante stetig an', () => {
+    for (const share of [0.3, 0.5, 0.7]) {
+      let last = height(share * length, 0);
+      expect(Math.abs(last - bank.base)).toBeLessThan(0.1);
+      for (let out = 0.1; out <= bank.depth; out += 0.1) {
+        expect(height(share * length, out)).toBeGreaterThan(last);
+        last = height(share * length, out);
+      }
+      expect(last - bank.base).toBeGreaterThan(bank.height * 0.9);
+    }
+  });
+
+  it.each(cars)('%s: die Strecke führt hinauf, um den Balken und wieder herunter', (id) => {
+    const circuit = circuits[id];
+    const session = new RaceSession(circuit, CARS[id]);
+    session.update(FRAME, { steer: 0, throttle: 1 });
+    let [top, climbs, was] = [0, 0, false] as [number, number, boolean];
+    for (let t = 0; t < 70 && session.laps.length < 2; t += FRAME) {
+      session.update(FRAME, raceDriver(session.car, circuit.line, circuit.profile, session.s));
+      const on = circuit.land!.relief.onBank(session.car) && session.car.z > bank.base + 0.5;
+      if (on && !was) climbs++;
+      was = on;
+      if (on) top = Math.max(top, session.car.z - bank.base);
+      expect(session.impact).toBe(0);
+      expect(session.car.rolledOver).toBe(false);
+    }
+    expect(session.laps.map((l) => l.valid)).toEqual([true, true]);
+    expect(climbs).toBe(2);
+    expect(top).toBeGreaterThan(bank.divider.up * (bank.height / bank.depth));
+  });
+
+  it.each(['buggyClassic', 'buggy4wd', 'monsterVan'] as const)('%s: auch mit halbem Gas kommt man mit dem Helfer hinüber', (id) => {
+    const pedals = { gas: 0.5, brake: 1 };
+    const { line, profile, ...rest } = buildCircuit(CLAY_TRACK, CARS[id], pedals);
+    const free = new FreeDrive({ line, profile, ...rest }, CARS[id]);
+    let [s, far] = [line.project(free.car).s, 0];
+    for (let t = 0; t < 100 && far < line.length; t += FRAME) {
+      const d = raceDriver(free.car, line, profile, s);
+      free.update(FRAME, { ...d, throttle: applyTrigger(d.throttle, { ...pedals }), trigger: d.throttle > 0 ? 1 : d.throttle });
+      if (free.crashed) free.marshal();
+      const now = line.project(free.car, s).s;
+      far += line.delta(s, now);
+      s = now;
+    }
+    expect(far).toBeGreaterThanOrEqual(line.length);
+  });
+
+  it('der Balken lässt sich unten nicht abkürzen', () => {
+    const [from, , end] = relief.bankDivider(bank);
+    const mid = relief.bankPoint(bank, 0, 0);
+    const way = Math.atan2(bank.to.y - bank.from.y, bank.to.x - bank.from.x);
+    const free = new FreeDrive(circuits.buggy4wd, CARS.buggy4wd);
+    const [x, y] = [(from!.x + end!.x) / 2 - Math.cos(way) * 1.2, (from!.y + end!.y) / 2 - Math.sin(way) * 1.2];
+    free.car.reset(x, y, way, 2, (px, py) => relief.height(px, py));
+    for (let t = 0; t < 1.5; t += FRAME) free.update(FRAME, { steer: 0, throttle: 0.2 });
+    const passed = (free.car.x - mid.x) * Math.cos(way) + (free.car.y - mid.y) * Math.sin(way);
+    expect(passed).toBeLessThan((end!.x - mid.x) * Math.cos(way) + (end!.y - mid.y) * Math.sin(way));
   });
 });
 

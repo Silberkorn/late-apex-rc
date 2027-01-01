@@ -7,3 +7,9 @@ import type { Track } from './track';
 export const TRACKS = { club: CLUB_TRACK, hall: CARPET_HALL, clay: CLAY_TRACK, arena: SPORTS_HALL } satisfies Record<string, Track>;
 export type TrackId = keyof typeof TRACKS;
 export const TRACK_IDS = Object.keys(TRACKS) as TrackId[];
+
+/** Unter diesem Namen steht die Bestzeit eines Autos auf einer Strecke. */
+export function lapKey(track: string, car: string): string {
+  const { layout }: Track = TRACKS[track as TrackId];
+  return `${track}${layout ? `@${layout}` : ''}/${car}`;
+}

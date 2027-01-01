@@ -2,13 +2,15 @@ import { dist } from '../core/math';
 import { Car, type DriverInput } from '../sim/car';
 import type { CarSpec } from '../sim/carSpec';
 import { Level } from './level';
-import { CrashWatch, HelpSpot, Upright } from './marshal';
+import { beforeWall, CrashWatch, HelpSpot, Upright } from './marshal';
 import { keepInside, type Circuit } from './raceSession';
 
 /** Halbe Autobreite: Erst wenn das ganze Auto daneben ist, gilt es als neben der Bahn. */
 const HALF_CAR = 0.1;
 /** In diesem Umkreis wird zwischen Banden nach einer erreichbaren Fahrbahn gesucht, m */
 const LANE_REACH = 3;
+/** So weit muss ein Auto falsch herum fahren, damit das als neue Fahrtrichtung gilt, m */
+const TURNED = 3;
 
 /** Fahren ohne Runden: Niemand weiß, wo auf der Strecke das Auto ist, auch rückwärts oder quer ist erlaubt. */
 export class FreeDrive {
@@ -18,7 +20,10 @@ export class FreeDrive {
   private readonly watch: CrashWatch;
   private readonly spot: HelpSpot;
   /** Wo das Auto zuletzt auf Rädern und auf der Strecke war */
-  private last = { x: 0, y: 0, heading: 0, onDeck: false };
+  private last = { x: 0, y: 0, onDeck: false };
+  /** Fahrtrichtung auf der Strecke, und wo das Auto zuletzt so herum stand */
+  private direction: 1 | -1 = 1;
+  private facedAt = { x: 0, y: 0 };
   /** Nur im Gelände */
   private readonly level: Level | null;
 
@@ -35,7 +40,13 @@ export class FreeDrive {
 
   private remember(): void {
     const { x, y, heading } = this.car;
-    this.last = { x, y, heading, onDeck: this.level?.onDeck ?? false };
+    this.last = { x, y, onDeck: this.level?.onDeck ?? false };
+    const { line } = this.circuit;
+    const faces = Math.cos(heading - line.at(line.project(this.car).s).heading) < 0 ? -1 : 1;
+    // Wer hängen bleibt oder einen Hang hinunterrutscht, dreht sich leicht um. Erst wer so herum weiterfährt, will das auch.
+    if (faces !== this.direction && dist(this.car, this.facedAt) < TURNED) return;
+    this.direction = faces;
+    this.facedAt = { x, y };
   }
 
   /** Hinter einer Bande kommt das Auto nicht allein zurück. */
@@ -43,22 +54,21 @@ export class FreeDrive {
     return this.watch.crashed || (this.circuit.barriers !== null && !this.onTrack);
   }
 
-  /** Der Streckenposten stellt ein verunfalltes Auto dort auf die Strecke, wo es abgeflogen ist, in Fahrtrichtung. */
-  marshal(): boolean {
-    if (!this.crashed) return false;
+  /** Der Streckenposten stellt das Auto dort auf die Strecke, wo es gerade fährt oder abgeflogen ist, in Fahrtrichtung. */
+  marshal(): void {
     const { last, car } = this;
     const { line, bridge } = this.circuit;
     const onBridge = (s: number) => bridge !== null && s > bridge.from && s < bridge.to;
     // Auf und unter der Brücke liegen zwei Fahrbahnen übereinander: die nehmen, auf der das Auto war.
     const near = line.points.filter((q) => onBridge(q.s) === last.onDeck);
     const left = near.reduce((a, b) => (dist(b, last) < dist(a, last) ? b : a));
-    const backwards = Math.cos(last.heading - left.heading) < 0;
-    const p = line.at(this.spot.next(left.s, backwards ? -1 : 1));
+    const { direction } = this;
+    const spot = this.crashed ? this.spot.next(left.s, direction) : left.s;
+    const p = line.at(this.crashed && this.spot.moving ? spot : beforeWall(line, this.circuit.land?.relief, spot, direction));
     this.level?.place(onBridge(p.s));
-    car.reset(p.x, p.y, p.heading + (backwards ? Math.PI : 0), 0, this.level?.ground);
+    car.reset(p.x, p.y, p.heading + (direction < 0 ? Math.PI : 0), 0, this.level?.ground);
     this.watch.reset();
     this.onTrack = true;
-    return true;
   }
 
   update(dt: number, input: DriverInput): void {

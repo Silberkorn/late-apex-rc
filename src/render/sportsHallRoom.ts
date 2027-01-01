@@ -96,7 +96,7 @@ export function leftWall(parts: Parts): THREE.Object3D[] {
     for (let k = 0; k < 6; k++) parts.box(decal, 0.002, 0.007, 0.15 - (k % 3) * 0.03, { x: minX + (y < PILASTER.to ? 0.068 : 0.034), y }, h + 0.06 + k * 0.032, 0xa5a9ac);
   }
   speaker(parts, { x: minX + 0.75, y: maxY - 0.75 });
-  return [poster(labelTexture(t.signs.calm, '#2f6b50', '#ffffff', 1024, 160), 3.2, 0.5, { x: minX + 0.03, y: (PIPE.from + PIPE.to) / 2 }, 4.35, 0)];
+  return [poster(labelTexture(t.signs.glue, '#14232b', '#ffb07a', 1024, 160), 3.2, 0.5, { x: minX + 0.03, y: (PIPE.from + PIPE.to) / 2 }, 4.35, 0)];
 }
 
 /** Lautsprecher auf Stativ */
@@ -155,7 +155,7 @@ export function rightWall(parts: Parts): THREE.Object3D[] {
   }
   return [
     poster(labelTexture(t.signs.battery, '#e0a21a', '#15181c', 1024, 192), 2.4, 0.45, { x: maxX - 0.03, y: mats[0] }, 2.45, Math.PI),
-    poster(labelTexture(t.signs.tyres, '#1b1e22', '#f0ede2', 1024, 192), 2.4, 0.45, { x: maxX - 0.03, y: mats[1] }, 2.45, Math.PI),
+    poster(labelTexture(t.signs.calm, '#2f6b50', '#ffffff', 1024, 192), 2.4, 0.45, { x: maxX - 0.03, y: mats[1] }, 2.45, Math.PI),
   ];
 }
 

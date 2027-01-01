@@ -97,6 +97,13 @@ export class LoopSession {
     return events;
   }
 
+  /** Der Helfer stellt das Auto auf die Linie, neben der es gerade ist. */
+  marshal(): void {
+    const p = this.path.at(this.path.project(this.car).s);
+    this.car.reset(p.x, p.y, p.heading);
+    this.coach = null;
+  }
+
   /** Umgefallene Pylonen stehen in der nächsten Runde wieder. */
   private restartLap(): void {
     this.progress = 0;

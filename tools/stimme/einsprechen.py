@@ -1,4 +1,4 @@
-"""Spricht fehlende Ansagen mit der Stimme aus sprecherin.wav ein (Qwen3-TTS, läuft lokal auf Apple-Chips).
+"""Spricht fehlende Ansagen mit den Stimmen aus sprecherin-<Sprache>.wav ein (Qwen3-TTS, läuft lokal auf Apple-Chips).
 
 Jede Ansage entsteht mehrmals; behalten wird die Fassung, die den übrigen am ähnlichsten ist.
 Versprecher und verschluckte Silben sind Ausreißer und fallen so heraus.
@@ -12,8 +12,13 @@ from mlx_audio.tts.utils import load_model
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "src/assets/voice"
 MODEL = os.environ.get("STIMME_MODELL", "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit")
-REFERENCE = str(HERE / "sprecherin.wav")
-REFERENCE_TEXT = "Das Auto fährt von allein. Lenke nach rechts und führe das Lenkrad dann ruhig zurück zur Mitte."
+# Jede Sprache braucht eine Vorlage in dieser Sprache, sonst färbt der Akzent der Vorlage ab.
+REFERENCE_TEXT = {
+    "de": "Das Auto fährt von allein. Lenke nach rechts und führe das Lenkrad dann ruhig zurück zur Mitte.",
+    "en": "The car drives by itself. Steer to the right, then gently guide the wheel back to the center.",
+    "fr": "La voiture roule toute seule. Tourne à droite, puis ramène doucement le volant au centre.",
+    "es": "El coche va solo. Gira a la derecha y luego lleva el volante con calma al centro.",
+}
 TAKES = 4
 LANGUAGES = {"de": "german", "en": "english", "fr": "french", "es": "spanish"}
 NUMBERS = {
@@ -98,7 +103,7 @@ def main():
         takes = []
         for take in range(TAKES):
             mx.random.seed(100 + take)
-            result = list(model.generate(text=text, lang_code=LANGUAGES[language], ref_audio=REFERENCE, ref_text=REFERENCE_TEXT, temperature=0.6))
+            result = list(model.generate(text=text, lang_code=LANGUAGES[language], ref_audio=str(HERE / f"sprecherin-{language}.wav"), ref_text=REFERENCE_TEXT[language], temperature=0.6))
             sr = result[0].sample_rate
             a = trim(np.concatenate([np.array(r.audio, dtype=np.float32) for r in result]), sr)
             if len(a) > sr * 0.2:

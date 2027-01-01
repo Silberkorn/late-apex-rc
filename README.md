@@ -21,7 +21,7 @@ A driving trainer for 1/10 RC cars, on-road cars, buggies and a monster van. You
 - **Free driving:** nine cone exercises on a parking lot: six for steering back to center in time, an oval and a small circuit to drive as long as you like, and braking into a box. Plus driving without any exercise: on the lot or on any of the four tracks, with the car of your choice.
 - **Race track:** braking points and corners on four tracks: asphalt, carpet, clay with jumps and a bridge, and a sports hall with wooden ramps and a wall ride. First guided, then with brake boards only, then on your own. Drive full laps or repeat a single corner.
 - **Cars:** a cup coupe and a fast prototype for asphalt and carpet, two off-road buggies for the clay track and the sports hall, and a monster van that drives everywhere, lifts its front wheels and can tip over.
-- **Marshal:** after a crash, press the space bar or a button on your transmitter and the car is put back where it left the track. As long as it can still drive, you drive back yourself.
+- **Marshal:** the space bar puts the car back on the track at any time, where it was driving or where it left the track. After a crash, a button on your transmitter does the same.
 - **Your transmitter:** any transmitter that shows up as a USB game controller. [Which ones work?](docs/transmitters.md) Please [report yours](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml). Steering expo and EPA for steering, throttle and brake can be set in the app.
 - **Drivers:** everyone has their own stars, best laps and settings. Expo and EPA can be saved for each car.
 - **Languages:** English, German, French and Spanish, for text and voice. French and Spanish have not been proofread by a native speaker yet.
@@ -54,6 +54,24 @@ The builds are not signed with a developer certificate, so your system will warn
 
 When it starts, the app asks GitHub whether there is a newer version and shows a notice on the start screen. It sends nothing about you or your driving, and it also works offline.
 
+### Minimum requirements
+
+This means “playable”: about 30 frames per second with simple graphics.
+
+| | Windows | Mac |
+|---|---|---|
+| System | Windows 10, 64-bit | macOS 13 Ventura |
+| Processor | 2 cores, Intel or AMD* | Apple chip or Intel |
+| Memory | 8 GB* | 8 GB* |
+| Graphics | integrated graphics from about 2017, such as Intel UHD 620, with WebGL 2* | the built-in one* |
+| Free space | 500 MB | 300 MB |
+
+\* Estimated, not tested on such computers. Measured on a Mac: the game needs about 1 GB of memory. If it runs well or badly on your older computer, [please tell us](https://github.com/Silberkorn/late-apex-rc/issues).
+
+On Linux you need a current 64-bit system with an Intel or AMD processor; otherwise the same applies as for Windows.
+
+If the picture stutters, the game simplifies its graphics by itself after a few seconds. If that is not enough, make the window smaller and close other programs. The keyboard is enough for practice, a [transmitter with USB](docs/transmitters.md) is better.
+
 ## Run from source
 
 You need [Node.js](https://nodejs.org) 22.12 or newer.
@@ -75,7 +93,7 @@ To keep things simple, the car itself cannot be tuned so far: no motor power, no
 
 The car values are plausible choices, not measurements from a real car. Braking points in meters are therefore only valid inside the simulation. What carries over is the sequence, where you look, and the timing.
 
-The carpet track is modeled on the hall of the RC club MCC Fellbach, from an ultra-wide photo. Scale and driving direction are estimates.
+The carpet track is modeled on the hall of an RC club, from an ultra-wide photo. Scale and driving direction are estimates.
 
 The clay track follows a real track. Its course was derived from a photo, heights and jumps are estimates. The sports hall is based on a video, its dimensions are estimates too. The values of the buggies are assumptions as well, and so is how they behave in the air.
 
@@ -103,4 +121,4 @@ Copyright (C) 2026 Silberkorn. LateApexRC is free software under the [GNU Genera
 
 In short: you may use, change and share LateApexRC. If you share it, changed or not, you have to provide the source code under the same license. There is no warranty. Only the license text itself is binding.
 
-Fonts, photos and libraries by others are listed in [THIRD-PARTY.md](THIRD-PARTY.md). The spoken lines are computer-generated. The GPL gives you no rights to the name and banners of MCC Fellbach. They belong to the club.
+Fonts, photos and libraries by others are listed in [THIRD-PARTY.md](THIRD-PARTY.md). The spoken lines are computer-generated.

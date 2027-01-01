@@ -1,5 +1,6 @@
 import type { Path } from '../core/path';
 import type { FreePlace } from '../courses/garage';
+import { lapKey } from '../courses/tracks';
 import { MAX_NAME, MAX_PROFILES, type HelpLevel, type Profile, type SaveData, type Setup, type Sounds } from '../core/storage';
 import { EXTRA_LESSONS, LESSONS, LOOP_IDS } from '../courses/parking';
 import type { CarId } from '../sim/carSpec';
@@ -32,7 +33,7 @@ const pageHeader = (title: string, back: () => void, driver?: Profile) =>
   h(
     'header',
     {},
-    button(t.common.back, back, { 'data-back': true }),
+    button(t.common.back, back, { 'data-back': true, 'data-key': 'back' }),
     h('h1', {}, title),
     driver ? h('p', { class: 'who' }, startNumber(driver), profileName(driver)) : null,
   );
@@ -69,6 +70,7 @@ export interface HomeActions {
   calibrate(): void;
   expo(): void;
   sound(): void;
+  controls(): void;
   language(): void;
 }
 
@@ -100,10 +102,36 @@ export function homeScreen(driver: Profile, stars: number, race: string, a: Home
         // Die Weltkugel findet man auch in einer fremden Sprache wieder.
         h('button', { type: 'button', 'data-nav': true, 'data-key': 'language', onClick: a.language }, globe(), t.common.language),
         button(t.radio.setUp, a.calibrate, { 'data-key': 'calibrate' }),
+        button(t.controls.title, a.controls, { 'data-key': 'controls' }),
       ),
     ),
     h('footer', {}, h('p', { class: 'radio-status', 'data-radio-status': true, 'aria-live': 'polite' }), h('div', { 'data-update': true, hidden: true })),
   );
+}
+
+type ControlId = keyof typeof t.controls.rows;
+
+/** Tasten je Aktion; muss zu `App.onKey` und `input/keyboard.ts` passen. `SPACE` heißt in jeder Sprache anders. */
+const SPACE = 'space';
+const DRIVING: [ControlId, string[][]][] = [
+  ['steer', [['←', '→'], ['A', 'D']]], ['throttle', [['↑'], ['W']]], ['brake', [['↓'], ['S']]], ['pause', [['Esc']]],
+  ['marshal', [[SPACE]]], ['restart', [['R']]], ['camera', [['C']]], ['sound', [['M']]],
+];
+const MENUS: [ControlId, string[][]][] = [['select', [['←', '→']]], ['confirm', [['Enter']]], ['back', [['Esc']]]];
+
+/** Alles auf einer Seite ohne Rollen, denn mit dem Sender kann man nicht rollen. */
+export function controlsScreen(back: () => void): HTMLElement {
+  const c = t.controls;
+  const key = (name: string) => h('kbd', {}, name === SPACE ? c.space : name);
+  const keys = (ways: string[][]) => ways.flatMap((way, i) => [...(i ? [` ${c.or} `] : []), ...way.map(key)]);
+  const group = (title: string, rows: [ControlId, string[][]][]) =>
+    h(
+      'tbody',
+      {},
+      h('tr', { class: 'group' }, h('th', { scope: 'colgroup' }, title), h('th', { scope: 'col' }, c.radio), h('th', { scope: 'col' }, c.keyboard)),
+      ...rows.map(([id, ways]) => h('tr', {}, h('th', { scope: 'row' }, c.rows[id][0]), h('td', {}, c.rows[id][1]), h('td', {}, ...keys(ways)))),
+    );
+  return h('main', { class: 'page controls' }, pageHeader(c.title, back), h('table', {}, group(c.driving, DRIVING), group(c.menus, MENUS)));
 }
 
 /** Jede Sprache steht in ihrer eigenen Schreibweise da. */
@@ -249,7 +277,7 @@ export interface RaceSetupActions {
 
 export function raceScreen(driver: Profile, data: SaveData, circuit: Circuit, car: CarId, a: RaceSetupActions): HTMLElement {
   const { raceHelp, raceTrack } = data.settings;
-  const best = data.bestLaps[`${raceTrack}/${car}`];
+  const best = data.bestLaps[lapKey(raceTrack, car)];
   const map = trackMap(circuit);
   const highlight = (i: number | null) =>
     map.querySelectorAll('.map-corner').forEach((g) => g.classList.toggle('active', g.getAttribute('data-corner') === String(i)));
@@ -595,14 +623,18 @@ export interface PauseActions {
 }
 
 /** Liegt über der angehaltenen Fahrt. */
+/** Knopf, der auch zeigt, mit welcher Taste es schneller geht */
+const shortcut = (label: string, key: string, onClick: () => void) =>
+  h('button', { type: 'button', 'data-nav': true, onClick }, label, h('kbd', { title: t.hud.key(key) }, key));
+
 export const pauseScreen = (a: PauseActions): HTMLElement =>
   h(
     'main',
     { class: 'pause on-dark' },
     h('h1', {}, t.hud.pause),
     button(t.hud.resume, a.resume, { class: 'primary', 'data-back': true }),
-    a.restart && button(t.hud.restart, a.restart),
+    a.restart && shortcut(t.hud.restart, 'R', a.restart),
     a.demo && button(t.hud.demo, a.demo),
-    button(t.hud.camera, a.camera),
+    shortcut(t.hud.camera, 'C', a.camera),
     button(t.hud.exit, a.exit),
   );

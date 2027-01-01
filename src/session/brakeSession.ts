@@ -65,6 +65,11 @@ export class BrakeSession {
     this.toStart();
   }
 
+  /** Der Helfer stellt das Auto an den Start zurück; ein laufender Versuch beginnt von vorn. */
+  marshal(): void {
+    if (this.state === 'driving' || (this.state === 'stopped' && this.tries.length < BRAKE_TRIES)) this.toStart();
+  }
+
   private toStart(): void {
     this.car.reset(BRAKE_LANE.start, BRAKE_LANE.y, 0);
     this.state = 'ready';

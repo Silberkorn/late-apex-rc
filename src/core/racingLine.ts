@@ -82,18 +82,23 @@ const ROUGH_SPEED = 0.78;
 /** Steile Rampen werfen sie um, wenn sie schräg oder schnell darauf treffen: Tempo in m/s ab dieser Steigung, samt Anlauf. */
 const RAMP = { slope: 0.25, speed: 2.4, margin: 3 };
 
-/** Mit `heights` (je Punkt der Linie) zählen Steigung, Kuppen und Sprünge mit: In der Luft kann niemand bremsen. */
-export function computeSpeedProfile(line: Path, spec: CarSpec, pedals: PedalLimits = { gas: 1, brake: 1 }, heights?: Float64Array): SpeedProfile {
+/** Auf einer Steilwand kippen hohe Autos nicht so leicht: so viel mehr Querbeschleunigung geht dort, m/s². */
+const WALL_HELP = 2;
+/** Hinunter werden sie zu schnell für die Kurve am Fuß: Tempo in m/s, bis so viele Punkte dahinter. */
+const WALL_EXIT = { speed: 3.4, margin: 6 };
+
+/** Mit `heights` (je Punkt der Linie) zählen Steigung, Kuppen und Sprünge mit: In der Luft kann niemand bremsen. `onWall`: Punkte auf Steilwänden, die man mit Schwung nimmt. */
+export function computeSpeedProfile(line: Path, spec: CarSpec, pedals: PedalLimits = { gas: 1, brake: 1 }, heights?: Float64Array, onWall?: boolean[]): SpeedProfile {
   if (!heights) return profileWith(line, spec, pedals);
   const n = line.points.length;
   const slope = heights.map((h, i) => (heights[(i + 1) % n]! - h) / line.step);
   let load = new Float64Array(n).fill(1);
-  let profile = profileWith(line, spec, pedals, { load, slope });
+  let profile = profileWith(line, spec, pedals, { load, slope, onWall });
   // Wo das Auto abhebt, hängt vom Tempo ab und umgekehrt; das pendelt sich rasch ein.
   for (let round = 0; round < 6; round++) {
     const next = wheelLoad(line, heights, profile.target);
     load = load.map((v, i) => (v + next[i]!) / 2);
-    profile = profileWith(line, spec, pedals, { load, slope });
+    profile = profileWith(line, spec, pedals, { load, slope, onWall });
   }
   return profile;
 }
@@ -124,24 +129,28 @@ export function wheelLoad(line: Path, heights: Float64Array, speed: Float64Array
   return out;
 }
 
-function profileWith(line: Path, spec: CarSpec, pedals: PedalLimits, hills?: { load: Float64Array; slope: Float64Array }): SpeedProfile {
+function profileWith(line: Path, spec: CarSpec, pedals: PedalLimits, hills?: { load: Float64Array; slope: Float64Array; onWall?: boolean[] | undefined }): SpeedProfile {
   const n = line.points.length;
   const ds = line.step;
   const aLat = Math.min(spec.grip * GRAVITY * GRIP_USE, tipLimit(spec) * (hills ? ROUGH_TIP_USE : TIP_USE));
   const top = spec.sway && hills ? spec.topSpeed * ROUGH_SPEED : spec.topSpeed;
   const aBrake = Math.min((spec.brakeForce * pedals.brake) / spec.mass, spec.grip * GRAVITY) * BRAKE_USE;
   const smooth = smoothCurvature(line, 4);
-  const corner = Float64Array.from(smooth, (k) => Math.min(top, Math.sqrt(aLat / Math.max(1e-4, Math.abs(k)))));
+  const grip = (i: number) => aLat + (spec.sway && hills?.onWall?.[i] ? WALL_HELP : 0);
+  const corner = Float64Array.from(smooth, (k, i) => Math.min(top, Math.sqrt(grip(i) / Math.max(1e-4, Math.abs(k)))));
   if (spec.sway && hills) {
     for (let i = 0; i < n; i++) {
-      if (hills.slope[i]! < RAMP.slope) continue;
+      if (hills.onWall?.[i] && hills.slope[i]! < -RAMP.slope) {
+        for (let k = 0; k <= WALL_EXIT.margin; k++) corner[(i + k) % n] = Math.min(corner[(i + k) % n]!, WALL_EXIT.speed);
+      }
+      if (hills.slope[i]! < RAMP.slope || hills.onWall?.[i]) continue;
       for (let k = -RAMP.margin; k <= RAMP.margin; k++) corner[(i + k + n) % n] = Math.min(corner[(i + k + n) % n]!, RAMP.speed);
     }
   }
   const load = (i: number) => hills?.load[i]! ?? 1;
   /** Hangabtrieb in Fahrtrichtung */
   const pull = (i: number) => (hills ? -GRAVITY * clamp(hills.slope[i]!, -0.5, 0.5) * load(i) : 0);
-  const lateralShare = (v: number, i: number) => Math.sqrt(Math.max(0, 1 - ((v * v * Math.abs(smooth[i]!)) / aLat) ** 2));
+  const lateralShare = (v: number, i: number) => Math.sqrt(Math.max(0, 1 - ((v * v * Math.abs(smooth[i]!)) / grip(i)) ** 2));
 
   // Zwei Umläufe, damit der Übergang über Start/Ziel stimmt.
   const brakeLimit = corner.slice();

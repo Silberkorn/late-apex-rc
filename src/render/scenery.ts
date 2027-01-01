@@ -430,7 +430,7 @@ export function flag(p: Vec2, height: number, color: string, label: string): THR
   return g;
 }
 
-/** Vereinsbanner aus Stoff am Maschendrahtzaun, mit Ösen und Kabelbindern; `heading` 0 = zum Fahrerstand */
+/** Banner aus Stoff am Maschendrahtzaun, mit Ösen und Kabelbindern; `heading` 0 = zum Fahrerstand */
 export function fenceBanner(p: Vec2, heading: number, width: number, style: ClubStyle): THREE.Group {
   const g = new THREE.Group();
   const height = (width * 320) / 1536;
@@ -461,7 +461,7 @@ export function fenceBanner(p: Vec2, heading: number, width: number, style: Club
   return g;
 }
 
-/** Vereinsbande auf Beinen direkt an der Strecke */
+/** Bande auf Beinen direkt an der Strecke */
 export const clubBoard = (p: Vec2, width: number, style: ClubStyle): THREE.Group => board(p, width, clubTexture(style), (width * 320) / 1536);
 
 /** Werbebande mit erfundenen Sprüchen, zum Fahrerstand geneigt */

@@ -52,7 +52,7 @@ describe('Brücke', () => {
     const deck = land!.relief.deckHeight(drive.car.x, drive.car.y)!;
     expect(drive.car.z).toBeGreaterThan(deck - 0.08);
     Object.assign(drive.car, { rolledOver: true });
-    expect(drive.marshal()).toBe(true);
+    drive.marshal();
     for (let t = 0; t < 1; t += FRAME) drive.update(FRAME, still);
     expect(drive.car.z).toBeGreaterThan(land!.relief.deckHeight(drive.car.x, drive.car.y)! - 0.08);
   });
@@ -123,7 +123,7 @@ describe('Streckenposten, Sonderfälle', () => {
     let [s, far] = [line.project(free.car).s, 0];
     for (let t = 0; t < 240 && far < line.length; t += FRAME) {
       free.update(FRAME, weak(free.car, s));
-      free.marshal();
+      if (free.crashed) free.marshal();
       const now = line.project(free.car, s).s;
       far += line.delta(s, now);
       s = now;
@@ -149,7 +149,7 @@ describe('Streckenposten, Sonderfälle', () => {
     drive.car.reset(8, 1.5, 0, 0, () => 0);
     drive.update(FRAME, still);
     expect(drive.crashed).toBe(true);
-    expect(drive.marshal()).toBe(true);
+    drive.marshal();
     drive.update(FRAME, still);
     expect(drive.crashed).toBe(false);
   });

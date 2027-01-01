@@ -71,7 +71,7 @@ export class TrackWorld {
     this.root.add(meshFence({ x: b.minX - 8, y: back }, { x: b.maxX + 8, y: back }, 1.5));
     this.root.add(meshFence({ x: b.minX - 8, y: b.minY - 2 }, { x: b.minX - 8, y: back }, 1.5), meshFence({ x: b.maxX + 8, y: b.minY - 2 }, { x: b.maxX + 8, y: back }, 1.5));
     // Zwischen den Zelten, damit man sie vom Fahrerstand sieht, und an beiden Seitenzäunen
-    const styles = ['white', 'red', 'black'] as const;
+    const styles = ['white', 'orange', 'dark'] as const;
     for (let i = 0; i < 6; i++) this.root.add(fenceBanner({ x: cx - 17 + i * 6.8, y: back }, 0, 4.2, styles[i % 3]!));
     for (let i = 0; i < 3; i++) {
       const y = b.minY + (d * (i + 0.5)) / 3;
@@ -126,19 +126,19 @@ export class TrackWorld {
     this.root.add(litterBin({ x: cx - 10.2, y: back + 2.6 }), litterBin({ x: cx + 10.4, y: back + 2.6 }));
     // Vereinsbanden im Wechsel mit Sprüchen
     const slogans: ([string, string, string] | ClubStyle)[] = [
-      'red',
+      'orange',
       [t.signs.order, '#c9302a', '#ffffff'],
       'white',
       [t.signs.battery, '#e0a21a', '#15181c'],
       [t.signs.calm, '#2e7d4f', '#ffffff'],
       [t.signs.tyres, '#1b1e22', '#f0ede2'],
-      'red',
+      'orange',
     ];
     slogans.forEach((s, i) => {
       const p = { x: cx - 18 + i * 6, y: back + 0.62 };
       this.root.add(typeof s === 'string' ? clubBoard(p, 3.4, s) : banner(p, 3.4, ...s));
     });
-    [['#1f5fae', t.signs.start], ['#cf0302', 'MCC'], ['#e0a21a', t.signs.finish], ['#2e7d4f', '1:10']].forEach(([color, label], i) =>
+    [['#1f5fae', t.signs.start], ['#e8641b', 'RC'], ['#e0a21a', t.signs.finish], ['#2e7d4f', '1:10']].forEach(([color, label], i) =>
       this.root.add(flag({ x: cx - 16.8 + i * 11.2, y: back + 1.4 }, 3.4, color!, label!)));
     for (const x of [cx - 20.5, cx + 20.5]) this.root.add(floodlight({ x, y: back + 1.6 }, 6.2, Math.PI / 2 + Math.sign(cx - x) * -0.5 + Math.PI));
   }

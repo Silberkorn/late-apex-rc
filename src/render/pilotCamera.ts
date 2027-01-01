@@ -29,6 +29,7 @@ export class PilotCamera {
   private chaseZ = 0;
   private fov = 45;
   private fresh = true;
+  private covered = 0;
 
   /** `view`: sichtbare Höhe in Metern auf Entfernung des Autos */
   constructor(private stand: Stand, private view: number, private topTarget: Path | null = null, private goal: Vec2 | null = null) {}
@@ -36,7 +37,17 @@ export class PilotCamera {
   /** `goal`: bleibt zusammen mit dem Auto im Bild, damit man darauf zielen kann */
   configure(stand: Stand, view: number, topTarget: Path | null, goal: Vec2 | null): void {
     Object.assign(this, { stand, view, topTarget, goal });
+    this.cover(0);
     this.snap();
+  }
+
+  /** Links verdeckt ein Menü diesen Anteil der Breite: Das Auto soll mitten im freien Rest fahren. */
+  cover(share: number): void {
+    if (share === this.covered) return;
+    this.covered = share;
+    const { camera: c } = this;
+    if (share) c.setViewOffset(c.aspect, 1, (-share / 2) * c.aspect, 0, c.aspect, 1);
+    else c.clearViewOffset();
   }
 
   /** Nächstes Bild ohne weiche Überblendung (neuer Start, andere Ansicht). */

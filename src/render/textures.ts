@@ -322,16 +322,16 @@ export const hazardTexture = once(() => {
   return t;
 });
 
-export type ClubStyle = 'white' | 'red' | 'black';
+export type ClubStyle = 'white' | 'orange' | 'dark';
 
 const clubTextures = new Map<ClubStyle, THREE.CanvasTexture>();
 
-/** Vereinsbanner in den Farben von mcc-fellbach.de, nur als Schriftzug */
+/** Banner mit dem Namen des Spiels in den Farben des Logos */
 export function clubTexture(style: ClubStyle): THREE.CanvasTexture {
   const known = clubTextures.get(style);
   if (known) return known;
-  const [red, ink, paper] = ['#cf0302', '#111111', '#ffffff'];
-  const look = { white: [paper, red, ink, red], red: [red, paper, paper, paper], black: [ink, '#f0312c', paper, red] } as const;
+  const [orange, teal, ink, paper] = ['#e8641b', '#12a5b5', '#14232b', '#ffffff'];
+  const look = { white: [paper, ink, orange, teal], orange: [orange, paper, ink, paper], dark: [ink, paper, orange, teal] } as const;
   const [ground, first, second, stripe] = look[style];
   const [width, height] = [1536, 320];
   const [c, g] = canvas(width, height);
@@ -341,17 +341,13 @@ export function clubTexture(style: ClubStyle): THREE.CanvasTexture {
   g.fillRect(0, 22, width, 12);
   g.fillRect(0, height - 34, width, 12);
   g.textBaseline = 'middle';
-  g.font = '700 196px "Barlow Semi Condensed", sans-serif';
-  const gap = 46;
-  const [a, b] = [g.measureText('MCC').width, g.measureText('FELLBACH').width];
-  const left = (width - a - gap - b) / 2;
+  g.font = 'italic 700 220px "Barlow Semi Condensed", sans-serif';
+  const [a, b] = [g.measureText('LateApex').width, g.measureText('RC').width];
+  const left = (width - a - b) / 2;
   g.fillStyle = first;
-  g.fillText('MCC', left, 136);
+  g.fillText('LateApex', left, 168);
   g.fillStyle = second;
-  g.fillText('FELLBACH', left + a + gap, 136);
-  g.textAlign = 'center';
-  g.font = '600 52px "Barlow Semi Condensed", sans-serif';
-  g.fillText('RC-CAR-VEREIN SEIT 2001', width / 2, 252);
+  g.fillText('RC', left + a, 168);
   const texture = colorTexture(c);
   clubTextures.set(style, texture);
   return texture;

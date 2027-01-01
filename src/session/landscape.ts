@@ -32,7 +32,7 @@ export function landscape(terrain: Terrain, center: Path): Landscape {
     const widths = center.points.map((p) => terrain.lanes[Math.round((p.s / center.length) * terrain.lanes.length) % terrain.lanes.length]!.width);
     const half = widths.map((w) => w / 2);
     const relief = new Relief(center, terrain, widths);
-    land = { relief, room: { left: half, right: half }, boards: new Barriers([...terrain.boards, ...terrain.walls]), rails: new Barriers(relief.rails()) };
+    land = { relief, room: { left: half, right: half }, boards: new Barriers([...terrain.boards, ...terrain.walls, ...relief.bankBoards()]), rails: new Barriers(relief.rails()) };
     cache.set(terrain, land);
   }
   return land;

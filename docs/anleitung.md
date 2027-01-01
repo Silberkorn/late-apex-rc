@@ -46,15 +46,18 @@ Beide Hände können an der Fernsteuerung bleiben:
 | Lenkrad drehen | Pfeile links/rechts, A/D | auswählen, gehalten blättert es weiter | lenken |
 | Hebel ziehen | Pfeil hoch, W | bestätigen (Tastatur: Enter) | Gas |
 | Hebel drücken | Pfeil runter, S | zurück (Tastatur: Esc) | Bremse |
-| Knopf am Sender | Leertaste oder Esc | | Pause |
+| Knopf am Sender | Esc | | Pause, nach einem Unfall der Streckenposten |
+| | Leertaste | | Streckenposten stellt das Auto zurück |
 
 Das dunkle Feld mit dem orangen Streifen ist ausgewählt. Kam der Hebel gerade erst aus einem Menü, lass ihn einmal los, dann wirkt das Gas wieder.
 
-**Pause:** Hier kannst du weiterfahren, neu starten, dir die Übung vormachen lassen, die Ansicht wechseln oder beenden. Hat dein Sender keinen Knopf, halte im Stand 3 Sekunden die volle Bremse.
+**Pause:** Öffne sie auch mit der Maus über „Menü“ oben rechts. Hier kannst du weiterfahren, neu starten, dir die Übung vormachen lassen, die Ansicht wechseln oder beenden. Hat dein Sender keinen Knopf, halte im Stand 3 Sekunden die volle Bremse.
 
 ![Die Pause während der Fahrt](images/de/pause.jpg)
 
-**Verunfallt?** Kann dein Auto nicht mehr selbst fahren, drück die **Leertaste** oder einen Knopf an der Fernsteuerung. Statt der Pause kommt dann der Streckenposten: Er stellt dein Auto dort wieder auf die Strecke, wo es abgeflogen ist. Die Runde zählt nicht als Bestzeit. Nach etwa 2 Sekunden kommt er von selbst. Er hilft nur, wenn das Auto umgekippt ist, festhängt oder hinter einer Bande steht. Kann es noch fahren, fährst du selbst zurück.
+**Auto zurückstellen:** Drück die **Leertaste**, und der Streckenposten stellt dein Auto sofort auf die Strecke zurück, egal was es gerade macht. Es steht dann dort, wo es gefahren oder abgeflogen ist. Die Runde zählt nicht als Bestzeit. Übst du eine einzelne Kurve, das Bremsen oder eine Pylonen-Übung mit Ziel, beginnt der Versuch von vorn. Der Knopf an der Fernsteuerung ruft ihn nur nach einem Unfall, sonst öffnet er die Pause. Auf der Rennstrecke kommt er nach einem Unfall nach etwa 2 Sekunden auch von selbst.
+
+Im Spiel findest du alles auf der Startseite unter „Steuerung“.
 
 Weitere Tasten: **C** wechselt die Ansicht, **R** startet neu, **M** schaltet den gesamten Ton ein und aus.
 
@@ -150,7 +153,7 @@ Ein roter Balken quer zur Strecke markiert den Bremspunkt, dazu steht eine Tafel
 - **Bremspunkte** lässt nur Tafeln, Scheitelpunkte und einen Ton zum Bremsen übrig.
 - **Frei** gibt beim Fahren keine Hilfe, nur die Auswertung danach.
 
-Du stehst normalerweise auf dem Fahrerstand, wie an der Strecke. Mit **C** oder „Ansicht wechseln“ fährt die Kamera stattdessen hinter dem Auto her.
+Du stehst normalerweise auf dem Fahrerstand, wie an der Strecke. Mit der Taste **C** oder „Ansicht wechseln“ im Menü fährt die Kamera stattdessen hinter dem Auto her.
 
 ![Die Ansicht hinter dem Auto](images/de/race-chase.jpg)
 
@@ -164,7 +167,7 @@ In der Halle, mit mehr Grip und engen Gassen. Die Banden sind fest: Das Auto pra
 
 Zwei Strecken für Geländebuggys und den Monster-Van:
 
-- **Lehmstrecke:** draußen, 101 m, mit vier Sprüngen und einer Bogenbrücke. Die Strecke führt auch unter der Brücke hindurch. Auf Lehm rutscht das Auto etwas. An manchen Rändern stehen Bretter, an denen das Auto anstößt.
+- **Lehmstrecke:** draußen, 104 m, mit vier Sprüngen, einer Bogenbrücke und einer grünen Steilwand vor der letzten Kurve: Du fährst rechts hinauf, oben um den Balken herum und links wieder herunter. Die Strecke führt auch unter der Brücke hindurch. Auf Lehm rutscht das Auto etwas. An manchen Rändern stehen Bretter, an denen das Auto anstößt.
 - **Sporthalle:** Teppich, 146 m, mit Holzbalken, Rampen und einer Steilwand, an der man wendet. Über die roten Kissen kannst du fahren, mit Tempo hebt das Auto ab.
 
 ![Die Lehmstrecke vom Fahrerstand](images/de/race-clay.jpg)
@@ -206,6 +209,6 @@ Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Abl
 | Unten auf der Startseite steht eine neue Version | Auf „Herunterladen“ klicken und installieren. Sterne, Bestzeiten und Einstellungen bleiben erhalten. |
 | Kein Ton | **M** drücken oder auf der Startseite unter „Ton“ nachsehen. |
 | Stimme oder Pieptöne stören | Auf der Startseite unter „Ton“ schaltest du Ansagen, Hinweistöne und Fahrgeräusche einzeln ab. |
-| Das Bild ruckelt | Die App senkt Auflösung und Grasmenge nach kurzer Zeit von selbst. Andere Programme schließen hilft auch. |
+| Das Bild ruckelt | Die App senkt Auflösung und Grasmenge nach kurzer Zeit von selbst. Andere Programme schließen hilft auch. Siehe [Mindestanforderungen](../README.de.md#mindestanforderungen). |
 
 Kommst du nicht weiter? [Schreib ein Issue](https://github.com/Silberkorn/late-apex-rc/issues) und nenn dein System und deine Fernsteuerung.

@@ -24,7 +24,7 @@ const paint = {
 };
 for (const m of Object.values(paint)) m.userData.shared = true;
 
-/** Halle des MCC Fellbach mit Teppich, Banden, Säule, Fahrerlager und Fahrerstand hinter der Mauer */
+/** Vereinshalle mit Teppich, Banden, Säule, Fahrerlager und Fahrerstand hinter der Mauer */
 export class HallWorld {
   readonly root = new THREE.Group();
   readonly light: Light = 'hall';
@@ -124,7 +124,7 @@ export class HallWorld {
       this.box(bw, 0.08, bd, x, y, 0, paint.dark, false);
     this.root.add(hazard({ x: maxX - 0.02, y: minY }, { x: maxX - 0.02, y: pits.y }), hazard({ x: maxX, y: pits.y - 0.02 }, { x: pits.x, y: pits.y - 0.02 }));
 
-    // Vereinsbanner an den Wänden, Tafeln unter der Fensterbank
+    // Banner an den Wänden, Tafeln unter der Fensterbank
     const sign = (map: THREE.Texture, width: number, height: number, x: number, y: number, middle: number, turn: number) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshStandardMaterial({ map, roughness: 0.7 }));
       m.position.copy(toScene({ x, y }, middle));
@@ -134,9 +134,9 @@ export class HallWorld {
     };
     const club = (style: ClubStyle, width: number, x: number, y: number, middle: number, turn: number) => sign(clubTexture(style), width, (width * 320) / 1536, x, y, middle, turn);
     club('white', 3.4, ROOM.maxX - 0.07, 6.6, 0.72, -Math.PI / 2);
-    club('red', 2.6, ROOM.maxX - 0.07, 2.2, 0.72, -Math.PI / 2);
-    club('red', 3.6, (minX + pits.x) / 2, maxY - 0.02, 0.5, 0);
-    club('black', 3, minX + 0.01, 13.2, 0.47, Math.PI / 2);
+    sign(labelTexture(t.signs.glue, '#14232b', '#ffb07a', 1024, 190), 3, 0.56, ROOM.maxX - 0.07, 2.2, 0.72, -Math.PI / 2);
+    club('orange', 3.6, (minX + pits.x) / 2, maxY - 0.02, 0.5, 0);
+    club('dark', 3, minX + 0.01, 13.2, 0.47, Math.PI / 2);
     club('white', 3, minX + 0.01, 5.4, 0.47, Math.PI / 2);
     const slogans = [[t.signs.tyres, '#1b1e22', '#f0ede2'], [t.signs.calm, '#2e7d4f', '#ffffff'], [t.signs.battery, '#e0a21a', '#15181c'], [t.signs.order, '#c9302a', '#ffffff']] as const;
     slogans.forEach(([text, ground, color], i) => sign(labelTexture(text, ground, color, 1024, 256), 2.2, 0.55, minX + 0.01, [2.2, 8.6, 10.4 + 6, 19.4][i]!, 0.47, Math.PI / 2));

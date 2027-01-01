@@ -4,7 +4,7 @@ import type { Path } from './core/path';
 import { Store, type HelpLevel } from './core/storage';
 import { checkForUpdate, downloadPage } from './core/update';
 import { freeCars, pickCar, type FreePlace } from './courses/garage';
-import { TRACKS, type TrackId } from './courses/tracks';
+import { lapKey, TRACKS, type TrackId } from './courses/tracks';
 import { BRAKE_LANE, buildLesson, LESSONS, LOOP_IDS, loopPath, LOOPS, LOT_SPACE, type LoopId } from './courses/parking';
 import { CalibrationWizard } from './input/calibration';
 import { GamepadInput, padName } from './input/gamepad';
@@ -50,8 +50,10 @@ const BRAKE_FOR_PAUSE = 3;
 interface Activity {
   update(dt: number, input: DriverInput): void;
   restart?(): void;
-  /** Der Streckenposten stellt ein verunfalltes Auto zurück. `false`, wenn es noch fahren kann. */
-  marshal?(): boolean;
+  /** Der Helfer stellt das Auto zurück, egal was es gerade macht. */
+  marshal?(): void;
+  /** Kann das Auto nicht mehr selbst fahren? Dann ruft auch der Knopf am Sender den Helfer. */
+  crashed?(): boolean;
   /** Der Autopilot macht es vor. */
   demo?(): void;
   /** Gefahrenes Auto; steht es mit gezogener Bremse, geht die Pause auch ohne Knopf am Sender auf. */
@@ -139,9 +141,10 @@ export class App {
 
   // ---------- Pause ----------
 
-  /** Ein Knopf für beides: Nach einem Unfall kommt der Streckenposten, sonst die Pause. */
+  /** Am Sender ist es ein Knopf für beides: Nach einem Unfall kommt der Helfer, sonst die Pause. */
   private callMarshalOrPause(): void {
-    if (!this.activity.marshal?.()) this.pause();
+    if (this.activity.crashed?.()) this.activity.marshal?.();
+    else this.pause();
   }
 
   /** Ersatz für Sender ohne nutzbaren Knopf */
@@ -187,12 +190,16 @@ export class App {
       if (this.screen?.matches('.sound')) this.soundMenu((document.activeElement as HTMLElement | null)?.dataset.key);
     }
     if (this.screen) {
+      // Die Leertaste ist nur für den Helfer da und drückt keine Knöpfe.
+      if (e.code === 'Space' && !(e.target instanceof HTMLInputElement)) return e.preventDefault();
       if (e.code === 'Enter' && e.target instanceof HTMLInputElement) {
         // Sonst drückt dieselbe Taste gleich noch den Knopf der nächsten Seite.
         e.preventDefault();
         this.screen.querySelector<HTMLElement>('.primary')?.click();
         return;
       }
+      if (this.paused && e.code === 'KeyR') return this.activity.restart?.();
+      if (this.paused && e.code === 'KeyC') return this.toggleCamera();
       if (e.code === 'Escape') this.screen.querySelector<HTMLElement>('[data-back]')?.click();
       const field = document.activeElement as HTMLElement | null;
       if (/^Arrow(Left|Right)$/.test(e.code) && field?.dataset.edit !== undefined) {
@@ -205,7 +212,7 @@ export class App {
     if (e.code === 'Escape') this.pause();
     if (e.code === 'KeyR') this.activity.restart?.();
     // Gedrückt halten soll das Auto nicht festhalten.
-    if (e.code === 'Space' && !e.repeat) this.callMarshalOrPause();
+    if (e.code === 'Space' && !e.repeat) this.activity.marshal?.();
     if (e.code === 'KeyC') this.toggleCamera();
   }
 
@@ -287,7 +294,7 @@ export class App {
     this.demoRace();
     const { store } = this;
     const track = store.data.settings.raceTrack;
-    const best = store.data.bestLaps[`${track}/${this.raceCarId()}`];
+    const best = store.data.bestLaps[lapKey(track, this.raceCarId())];
     const race = best === undefined ? pickers.placeName(track) : `${pickers.placeName(track)}, ${t.pick.best(lapTime(best))}`;
     this.show(
       screens.homeScreen(store.profile, store.starsOf(store.current), race, {
@@ -297,6 +304,7 @@ export class App {
         calibrate: () => this.calibrate(() => this.home('calibrate')),
         expo: () => this.expoMenu(null, () => this.home('expo')),
         sound: () => this.soundMenu(),
+        controls: () => this.show(screens.controlsScreen(() => this.home('controls')), 'back'),
         language: () => this.languageMenu(),
       }),
       focusKey,
@@ -386,16 +394,28 @@ export class App {
     const drive = new FreeDrive(circuit, CARS[this.raceCarId()]);
     const { car } = drive;
     let s = 0;
-    this.stage.show(raceWorld(circuit, 'none'), car, circuit.track.stand, viewOf(circuit) * 1.2);
+    this.stage.show(raceWorld(circuit, 'none'), car, circuit.track.stand, viewOf(circuit) * 0.7);
     this.stage.pilot.mode = 'stand';
     this.activity = {
       update: (dt) => {
         drive.update(dt, raceDriver(car, circuit.line, circuit.profile, s, 0.85));
         s = circuit.line.project(car, s).s;
-        if (drive.marshal()) s = circuit.line.project(car).s;
+        if (drive.crashed) {
+          drive.marshal();
+          s = circuit.line.project(car).s;
+        }
+        this.stage.pilot.cover(this.panelShare());
         this.updateRadioStatus();
       },
     };
+  }
+
+  /** Anteil der Fensterbreite, den die schräge Fläche der Startseite auf halber Höhe verdeckt */
+  private panelShare(): number {
+    const panel = this.screen?.querySelector<HTMLElement>('.panel');
+    if (!panel) return 0;
+    const cut = new DOMMatrix(getComputedStyle(panel, '::before').transform).c;
+    return clamp((panel.offsetWidth + (cut * innerHeight) / 2) / innerWidth, 0, 0.9);
   }
 
   private updateRadioStatus(): void {
@@ -475,7 +495,7 @@ export class App {
       this.store.update((d) => void (d.settings.raceTrack = id));
       this.raceMenu();
     };
-    const best = (id: TrackId) => this.store.data.bestLaps[`${id}/${this.raceCarId(id)}`];
+    const best = (id: TrackId) => this.store.data.bestLaps[lapKey(id, this.raceCarId(id))];
     this.show(pickers.trackPicker(raceTrack, { pick, back }, best), raceTrack);
   }
 
@@ -486,7 +506,7 @@ export class App {
       this.store.update((d) => void Object.assign(d.settings, { raceCar: id, raceCars: { ...d.settings.raceCars, [raceTrack]: id } }));
       this.raceMenu();
     };
-    const best = (id: CarId) => this.store.data.bestLaps[`${raceTrack}/${id}`];
+    const best = (id: CarId) => this.store.data.bestLaps[lapKey(raceTrack, id)];
     this.show(pickers.carPicker(TRACKS[raceTrack].cars, this.raceCarId(), { pick, back }, best), this.raceCarId());
   }
 
@@ -651,6 +671,7 @@ export class App {
         this.soundOf(session.car, session.state !== 'ready');
       },
       restart: again,
+      marshal: () => this.drivePark(id, demo),
       demo: demo ? undefined : () => this.drivePark(id, true),
       car: session.car,
       exit: () => this.parkingMenu(id),
@@ -704,6 +725,7 @@ export class App {
         this.soundOf(car, session.state === 'driving');
       },
       restart,
+      marshal: () => session.marshal(),
       car,
       exit,
     };
@@ -784,6 +806,12 @@ export class App {
         this.soundOf(car, session.state === 'driving');
       },
       restart: again,
+      marshal: () => {
+        session.marshal();
+        if (session.state !== 'ready') return;
+        this.stage.pilot.snap();
+        hud.say(t.parking.pullToStart, 60);
+      },
       demo: demo ? undefined : () => this.driveBrake(true),
       // Beim Anhalten bleibt die Bremse oft gezogen, das ist kein Ruf nach der Pause.
       get car() {
@@ -823,6 +851,7 @@ export class App {
         this.soundOf(car);
       },
       restart,
+      marshal: () => car.reset(car.x, car.y, car.heading),
       car,
       exit,
     };
@@ -851,6 +880,7 @@ export class App {
       },
       restart,
       marshal: () => drive.marshal(),
+      crashed: () => drive.crashed,
       car,
       exit,
     };
@@ -928,7 +958,7 @@ export class App {
           break;
         case 'lap':
           this.audio.lap();
-          if (!demo && e.lap.valid && this.store.recordLap(`${circuit.track.id}/${carId}`, e.lap.seconds)) record = true;
+          if (!demo && e.lap.valid && this.store.recordLap(lapKey(circuit.track.id, carId), e.lap.seconds)) record = true;
           hud.say((e.lap.valid ? t.race.lapDone : t.race.lapInvalid)(lapTime(e.lap.seconds)), 3);
           break;
         case 'finish':
@@ -937,11 +967,6 @@ export class App {
       }
     };
 
-    const marshal = () => {
-      if (!session.crashed) return false;
-      for (const e of session.marshal()) handle(e);
-      return true;
-    };
     const offerHelp = this.marshalHint(hud, () => session.crashed);
     this.activity = {
       update: (dt, own) => {
@@ -959,7 +984,8 @@ export class App {
       restart: () => this.driveRace(corner),
       demo: demo ? undefined : () => this.driveRace(corner, true),
       car: session.car,
-      marshal,
+      marshal: () => session.marshal().forEach(handle),
+      crashed: () => session.crashed,
       exit: demo ? () => this.raceMenu() : finish,
     };
   }

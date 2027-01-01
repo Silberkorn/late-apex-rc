@@ -23,7 +23,8 @@ export class Hud {
   private readonly last = h('p', { class: 'hud-last', 'aria-live': 'polite' });
   private readonly cue = h('div', { class: 'cue', 'aria-live': 'assertive' });
   private readonly note = h('p', { class: 'hud-note', 'aria-live': 'polite' });
-  private readonly pause: HTMLButtonElement;
+  /** Womit man das Menü am Sender öffnet; verschwindet nach kurzer Zeit */
+  private readonly hint = h('p', { class: 'hud-hint' }, t.hud.pauseHint);
   private readonly speed = h('b');
   private readonly pedal = h('div', { class: 'pedal', 'aria-hidden': 'true' }, h('i', { class: 'gas' }), h('i', { class: 'brake' }));
   private noteUntil = 0;
@@ -34,14 +35,19 @@ export class Hud {
   constructor(o: HudOptions) {
     this.dial = new SteerDial(o.guide, o.kind === 'parking');
     this.time.hidden = this.last.hidden = true;
-    this.pause = h('button', { type: 'button', class: 'hud-pause', onClick: o.onPause, title: t.hud.key('Esc') }, t.hud.pauseHint);
+    const menu = h('button', { type: 'button' }, h('i', { class: 'bars', 'aria-hidden': 'true' }), t.hud.menu, h('kbd', { title: t.hud.key('Esc') }, 'Esc'));
+    menu.addEventListener('click', () => {
+      // Ohne Fokus, sonst drückt die Leertaste später diesen Knopf, statt zu pausieren.
+      menu.blur();
+      o.onPause();
+    });
     const speed = h('div', { class: 'speed' }, this.speed, ' km/h');
     const instruments = { parking: [this.dial.root], race: [speed, this.dial.root, this.pedal], brake: [speed, this.pedal] }[o.kind];
     this.root = h(
       'div',
       { class: `hud ${o.kind}` },
       h('div', { class: 'hud-info' }, h('strong', {}, o.title), this.status, this.time, this.last),
-      this.pause,
+      h('div', { class: 'hud-buttons' }, menu, this.hint),
       this.cue,
       this.note,
       h('div', { class: 'hud-controls' }, ...instruments),
@@ -87,9 +93,8 @@ export class Hud {
   }
 
   update(dt: number, steer: number, throttle: number, guide: number, speed: number): void {
-    const hinted = this.clock > HINT;
     this.clock += dt;
-    if (this.clock > HINT && !hinted) this.pause.textContent = t.hud.pause;
+    if (this.clock > HINT) this.hint.hidden = true;
     if (this.clock > this.noteUntil) this.note.classList.remove('on');
     if (this.clock > this.cueUntil) this.cue.classList.remove('on');
     if (this.clock > this.lastUntil) this.last.hidden = true;

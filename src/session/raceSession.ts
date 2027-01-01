@@ -10,7 +10,7 @@ import type { CarSpec, PedalLimits } from '../sim/carSpec';
 import { heightsAlong } from '../sim/relief';
 import { landscape, type Landscape } from './landscape';
 import { Level } from './level';
-import { CrashWatch, HelpSpot } from './marshal';
+import { beforeWall, CrashWatch, HelpSpot } from './marshal';
 
 export interface Circuit {
   track: Track;
@@ -40,7 +40,7 @@ export function buildCircuit(track: Track, spec: CarSpec, pedals?: PedalLimits):
   const room = lineLimits ? roomBetween(lineLimits, center, track.width / 2) : land ? land.room : evenRoom(center, track.width / 2);
   const line = computeRacingLine(center, { left: room.left.map((w) => w - EDGE_MARGIN), right: room.right.map((w) => w - EDGE_MARGIN) });
   const hills = land && heightsAlong(land.relief, line);
-  const profile = computeSpeedProfile(line, { ...spec, grip: spec.grip * track.surface.grip }, pedals, hills?.heights);
+  const profile = computeSpeedProfile(line, { ...spec, grip: spec.grip * track.surface.grip }, pedals, hills?.heights, land?.relief.hasBanks ? line.points.map((p) => land.relief.onBank(p)) : undefined);
   return { track, center, room, barriers, land, bridge: hills?.bridge ?? null, line, profile, corners: buildRaceCorners(center, line, profile, track.cornerIds) };
 }
 
@@ -166,27 +166,26 @@ export class RaceSession {
     return this.state === 'driving' && (this.watch.crashed || (this.circuit.barriers !== null && !this.onTrack));
   }
 
-  /** Ruft den Streckenposten. Wer noch fahren kann, bekommt keine Hilfe. */
+  /** Der Streckenposten stellt das Auto dort auf die Ideallinie, wo es gerade fährt oder abgeflogen ist. */
   marshal(): RaceEvent[] {
-    return this.crashed ? this.rescue() : [];
-  }
-
-  /** Stellt das Auto dort auf die Ideallinie, wo es abgeflogen ist. */
-  private rescue(): RaceEvent[] {
     if (this.state !== 'driving') return [];
-    const to = this.spot.next(this.leftAt);
+    // Nur wer wirklich hängt, kommt beim dritten Mal weiter vorn auf die Strecke. Sonst könnte man sich um die Runde drücken.
+    const { crashed } = this;
+    const spot = crashed ? this.spot.next(this.leftAt) : this.leftAt;
+    const moving = crashed && this.spot.moving;
     // Beim Üben einer Kurve beginnt der Versuch von vorn, außer das Auto schafft es dort gar nicht.
-    if (this.isDrill && !this.spot.moving) {
+    if (this.isDrill && !moving) {
       this.placeAtStart();
       return [{ type: 'reset' }];
     }
-    const { line, profile, corners } = this.circuit;
+    const { line, profile, corners, land } = this.circuit;
+    const to = moving ? spot : beforeWall(line, land?.relief, spot);
     this.travelled += line.delta(this.s, to);
     this.place(to);
     this.leftAt = to;
-    // Wer weit abgekürzt hat, ist für den Bremscoach schon Kurven weiter.
+    // Wer weit abgekürzt hat, ist für den Bremscoach schon Kurven weiter. Eine unterbrochene Kurve zählt nicht.
     const coach = new BrakeCoach(line, profile, corners, this.s);
-    if (!this.isDrill && coach.corner !== this.coach.corner) this.coach = coach;
+    if (!this.isDrill && (!crashed || coach.corner !== this.coach.corner)) this.coach = coach;
     this.valid = false;
     this.stuckFor = 0;
     this.watch.reset();
@@ -254,7 +253,7 @@ export class RaceSession {
     }
 
     this.stuckFor = this.crashed ? this.stuckFor + dt : 0;
-    if (this.stuckFor > 2) events.push(...this.rescue());
+    if (this.stuckFor > 2) events.push(...this.marshal());
     return events;
   }
 
@@ -265,9 +264,10 @@ export class RaceSession {
 
   /** Wie weit das Auto neben der Fahrbahn ist, m; negativ = darauf */
   private beside(): number {
-    const { center, room } = this.circuit;
+    const { center, room, land } = this.circuit;
     const { s, offset } = center.project(this.car);
     const i = center.indexAt(s);
+    if (land?.relief.onBank(this.car)) return 0;
     return offset > 0 ? offset - room.left[i]! : -offset - room.right[i]!;
   }
 

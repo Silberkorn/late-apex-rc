@@ -46,15 +46,18 @@ You can keep both hands on the transmitter:
 | Turn the wheel | Left / right arrow, A / D | select, hold to keep moving | steer |
 | Pull the trigger | Up arrow, W | confirm (keyboard: Enter) | throttle |
 | Push the trigger | Down arrow, S | back (keyboard: Esc) | brake |
-| Button on the transmitter | Space bar or Esc | | pause |
+| Button on the transmitter | Esc | | pause, or the marshal after a crash |
+| | Space bar | | marshal puts the car back |
 
 The dark field with the orange stripe is the one selected. If you come straight from a menu, let go of the trigger once, then the throttle works again.
 
-**Pause:** Here you can go on, restart, watch a demo, change the view or stop. If your transmitter has no button, hold full brake for 3 seconds while standing still.
+**Pause:** You can also open it with the mouse, using “Menu” at the top right. Here you can go on, restart, watch a demo, change the view or stop. If your transmitter has no button, hold full brake for 3 seconds while standing still.
 
 ![The pause menu while driving](images/en/pause.jpg)
 
-**Crashed?** If your car cannot drive on its own, press the **space bar** or a button on your transmitter. Instead of the pause, the marshal comes and puts your car back on the track where it left it. The lap does not count as a best lap. After about 2 seconds the marshal comes without being called. They only help if the car has rolled over, is stuck, or is behind a barrier. If it can still drive, you drive back yourself.
+**Putting the car back:** Press the **space bar** and the marshal puts your car back on the track right away, whatever it is doing. It then stands where it was driving or where it left the track. The lap does not count as a best lap. If you are practicing a single corner, braking, or a cone exercise with a finish, the attempt starts again. The button on your transmitter calls the marshal only after a crash, otherwise it opens the pause. On the race track the marshal also comes without being called about 2 seconds after a crash.
+
+In the app, all of this is on the start screen under “Controls”.
 
 More keys: **C** changes the view, **R** restarts, **M** switches all sound on or off.
 
@@ -150,7 +153,7 @@ A red bar across the track marks the braking point, together with a board with a
 - **Braking points** leaves only the boards, the apexes and one sound for braking.
 - **Free** has no help while driving, only the review afterwards.
 
-You normally stand on the driver's stand, as you would at the track. **C** or “Change view” follows the car instead.
+You normally stand on the driver's stand, as you would at the track. The **C** key, or “Change view” in the menu, follows the car instead.
 
 ![The view behind the car](images/en/race-chase.jpg)
 
@@ -164,7 +167,7 @@ Indoors, with more grip and tight lanes. The barriers are solid: the car bounces
 
 Two tracks for off-road buggies and the monster van:
 
-- **Clay track:** outdoors, 101 m, with four jumps and an arched bridge. The track also runs underneath the bridge. On clay the car slides a little. There are boards along some edges, and the car bumps into them.
+- **Clay track:** outdoors, 104 m, with four jumps, an arched bridge and a green steep wall before the final corner: you drive up on the right, around the beam at the top and down again on the left. The track also runs underneath the bridge. On clay the car slides a little. There are boards along some edges, and the car bumps into them.
 - **Sports hall:** carpet, 146 m, with wooden beams, ramps and a steep wall that you use to turn around. You can drive over the red cushions, and at speed the car takes off.
 
 ![The clay track from the driver's stand](images/en/race-clay.jpg)
@@ -206,6 +209,6 @@ The distances in meters are valid for the simulation. What you take to the real 
 | The start screen says that a new version is out | Click “Download”, install it, done. Stars, best laps and settings are kept. |
 | No sound | Press **M**, or check “Sound” on the start screen. |
 | The voice or the beeps are annoying | Under “Sound” on the start screen you can switch off voice, signal tones and driving sounds one by one. |
-| The picture is not smooth | The app lowers resolution and grass by itself after a moment. Closing other programs helps too. |
+| The picture is not smooth | The app lowers resolution and grass by itself after a moment. Closing other programs helps too. See [minimum requirements](../README.md#minimum-requirements). |
 
 Still stuck? [Open an issue](https://github.com/Silberkorn/late-apex-rc/issues) and name your system and your transmitter.

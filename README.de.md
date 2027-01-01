@@ -21,7 +21,7 @@ Ein Fahrtrainer für RC-Autos im Maßstab 1:10, Onroad-Autos, Buggys und Monster
 - **Freies Fahren:** neun Pylonen-Übungen auf dem Parkplatz: sechs fürs rechtzeitige Zurücklenken, ein Oval und ein kleiner Rundkurs ohne Ende und Bremsen in eine Box. Dazu Fahren ohne Übung: auf dem Parkplatz oder auf einer der vier Strecken, mit einem Auto deiner Wahl.
 - **Rennstrecke:** Bremspunkte und Kurven auf vier Strecken: Asphalt, Teppich, Lehm mit Sprüngen und Brücke und eine Sporthalle mit Holzrampen und Steilwand. Erst geführt, dann nur mit Bremstafeln, dann frei. Ganze Runden oder eine Kurve einzeln.
 - **Autos:** ein Cup-Coupé und ein schneller Prototyp für Asphalt und Teppich, zwei Geländebuggys für Lehmstrecke und Sporthalle und ein Monster-Van, der überall fährt, beim Gasgeben steigt und umkippen kann.
-- **Streckenposten:** Nach einem Unfall drückst du die Leertaste oder einen Knopf am Sender, und das Auto steht wieder dort auf der Strecke, wo es abgeflogen ist. Kann es noch fahren, fährst du selbst zurück.
+- **Streckenposten:** Die Leertaste stellt das Auto jederzeit dort auf die Strecke zurück, wo es gefahren oder abgeflogen ist. Nach einem Unfall geht das auch mit einem Knopf am Sender.
 - **Deine Fernsteuerung:** jede, die sich am USB-Anschluss als Gamecontroller meldet. [Welche gehen?](docs/fernsteuerungen.md) Bitte [melde uns deine](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml). Expo für die Lenkung und EPA für Lenkung, Gas und Bremse stellst du in der App ein.
 - **Fahrer:** Jeder hat eigene Sterne, Bestzeiten und Einstellungen. Expo und EPA lassen sich je Auto speichern.
 - **Sprachen:** Deutsch, Englisch, Französisch und Spanisch, für Texte und Ansagen. Französisch und Spanisch hat noch niemand mit dieser Muttersprache gegengelesen.
@@ -54,6 +54,24 @@ Die Pakete sind nicht mit einem Entwicklerzertifikat signiert. Beim ersten Start
 
 Beim Start fragt die App bei GitHub nach, ob es eine neuere Version gibt, und zeigt dann einen Hinweis auf der Startseite. Über dich oder deine Fahrten schickt sie nichts, und sie läuft auch ohne Internet.
 
+### Mindestanforderungen
+
+Gemeint ist „spielbar“, also etwa 30 Bilder pro Sekunde mit einfacher Grafik.
+
+| | Windows | Mac |
+|---|---|---|
+| System | Windows 10, 64 Bit | macOS 13 Ventura |
+| Prozessor | 2 Kerne, Intel oder AMD* | Apple-Chip oder Intel |
+| Arbeitsspeicher | 8 GB* | 8 GB* |
+| Grafik | eingebaute Grafik ab etwa 2017, zum Beispiel Intel UHD 620, mit WebGL 2* | die eingebaute* |
+| Freier Platz | 500 MB | 300 MB |
+
+\* Geschätzt, nicht auf solchen Rechnern getestet. Gemessen auf einem Mac: Das Spiel braucht rund 1 GB Arbeitsspeicher. Läuft es bei dir auf einem schwachen Rechner gut oder schlecht, [schreib uns das](https://github.com/Silberkorn/late-apex-rc/issues).
+
+Unter Linux brauchst du ein aktuelles 64-Bit-System mit Intel- oder AMD-Prozessor, sonst gilt dasselbe wie für Windows.
+
+Ruckelt es, vereinfacht das Spiel die Grafik nach ein paar Sekunden von selbst. Hilft das nicht, mach das Fenster kleiner und schließ andere Programme. Zum Üben reicht die Tastatur, besser ist ein [Sender mit USB](docs/fernsteuerungen.md).
+
 ## Aus dem Quellcode starten
 
 Du brauchst [Node.js](https://nodejs.org) ab Version 22.12.
@@ -75,7 +93,7 @@ Der Einfachheit halber kann man am Auto selbst bisher nichts einstellen: keine M
 
 Die Fahrzeugwerte sind plausibel gewählt, nicht an einem echten Auto gemessen. Bremspunkte in Metern gelten deshalb nur in der Simulation. Übertragbar sind Ablauf, Blick und Timing.
 
-Die Teppichstrecke ist der Halle des MCC Fellbach nachgebaut, nach einem Ultraweitwinkelfoto. Maßstab und Fahrtrichtung sind geschätzt.
+Die Teppichstrecke ist einer echten Vereinshalle nachgebaut, nach einem Ultraweitwinkelfoto. Maßstab und Fahrtrichtung sind geschätzt.
 
 Die Lehmstrecke hat eine echte Strecke als Vorbild. Der Verlauf ist aus einem Foto abgeleitet, Höhen und Sprünge sind geschätzt. Die Sporthalle ist nach einem Video gebaut, auch ihre Maße sind geschätzt. Die Werte der Buggys und ihr Verhalten in der Luft sind ebenfalls Annahmen.
 
@@ -89,4 +107,4 @@ Copyright (C) 2026 Silberkorn. LateApexRC ist freie Software unter der [GNU Gene
 
 Kurz gesagt: Du darfst LateApexRC nutzen, ändern und weitergeben. Wer es weitergibt, ob geändert oder nicht, muss den Quellcode unter derselben Lizenz mitgeben. Eine Garantie gibt es nicht. Verbindlich ist nur der Lizenztext selbst.
 
-Schriften, Fotos und Bibliotheken anderer stehen in [THIRD-PARTY.md](THIRD-PARTY.md). Die Ansagen sind künstlich erzeugt. Die GPL gibt dir keine Rechte an Name und Bannern des MCC Fellbach. Sie gehören dem Verein.
+Schriften, Fotos und Bibliotheken anderer stehen in [THIRD-PARTY.md](THIRD-PARTY.md). Die Ansagen sind künstlich erzeugt.

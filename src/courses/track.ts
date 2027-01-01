@@ -7,6 +7,8 @@ import type { CarId } from '../sim/carSpec';
 export interface Track {
   /** Der Name steht in `src/i18n`. */
   id: string;
+  /** Erhöhen, wenn sich die Streckenführung ändert: Alte Bestzeiten gelten dann nicht mehr, bleiben aber gespeichert. */
+  layout?: number;
   /** Fahrbahnbreite in m; mit Banden die größte Breite, die für die Ideallinie zählt */
   width: number;
   /** Erster Punkt = Start/Ziel, ohne Radius, auf einer Geraden. */
@@ -36,12 +38,28 @@ export interface Tabletop {
   height: number;
 }
 
+/**
+ * Gerade Steilwand, über die die Strecke führt. Ihr Fuß verläuft in Fahrtrichtung von `from` nach `to`
+ * auf der Höhe `base`, sie steigt nach rechts an. `depth` ist die Breite im Grundriss.
+ */
+export interface Bank {
+  from: Vec2;
+  to: Vec2;
+  base: number;
+  depth: number;
+  height: number;
+  /** Balken quer über die Bahn bis auf die Wand: von wo er kommt und wie weit er hinaufreicht, m */
+  divider: { from: Vec2; up: number };
+}
+
 export interface Terrain {
   /** Fahrbahnbreite und Höhe je Wegpunkt */
   lanes: { width: number; height: number }[];
   jumps: Tabletop[];
   /** Bogenbrücke zwischen zwei Punkten der Fahrbahn; darunter führt die Strecke hindurch. */
   bridge?: { from: Vec2; to: Vec2; width: number; arch: number };
+  /** Befahrbare Steilwände */
+  banks?: Bank[];
   /** Gelände abseits der Bahn */
   ground(p: Vec2): number;
   /** `true`: `ground` beschreibt auch die Fahrbahn vollständig (aufgestellte Rampen); `jumps` und Höhen je Wegpunkt gelten dann nicht. */

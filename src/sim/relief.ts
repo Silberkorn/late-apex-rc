@@ -1,6 +1,6 @@
 import { clamp, dist, lerp, type Vec2 } from '../core/math';
 import type { Path } from '../core/path';
-import type { Terrain } from '../courses/track';
+import type { Bank, Terrain } from '../courses/track';
 
 const CELL = 0.1;
 const MARGIN = 6;
@@ -8,6 +8,8 @@ const MARGIN = 6;
 const SHOULDER = 0.15;
 /** Weiter weg von jeder Fahrbahn gilt die vorgegebene Höhe, dazwischen ein Hang. */
 const SLOPE_REACH = 3;
+/** So weit vor dem Fuß beginnt die Ausrundung zur Steilwand, m */
+const FOOT = 0.25;
 /** Ausrundung an Rampenkanten */
 const ROUNDING = 0.12;
 
@@ -22,10 +24,14 @@ export class Relief {
   readonly ny: number;
   readonly cell = CELL;
   readonly heights: Float32Array;
+  /** Wie `heights`, aber ohne Steilwände: der Boden, auf dem sie stehen */
+  readonly under: Float32Array;
   /** 1 = Fahrbahn, 0 = Gelände, je Rasterpunkt */
   readonly lane: Uint8Array;
   /** Abstand zum Fahrbahnrand in m je Rasterpunkt; negativ = auf der Bahn, unendlich = weit weg */
   readonly edge: Float32Array;
+  /** Rasterpunkte auf Steilwänden; sie gehören zur Strecke. */
+  readonly banked = new Set<number>();
   /** Brücke auf der Mittellinie, in m ab Start */
   readonly bridge: { from: number; to: number } | null = null;
   private readonly deck: { from: Vec2; x: number; y: number; length: number; width: number; arch: number } | null = null;
@@ -50,6 +56,8 @@ export class Relief {
     this.lane = new Uint8Array(this.nx * this.ny);
     this.edge = new Float32Array(this.nx * this.ny).fill(Infinity);
     this.fill();
+    this.under = this.heights.slice();
+    for (const bank of terrain.banks ?? []) this.raise(bank);
   }
 
   /** Höhe der Fahrbahnmitte: Grundverlauf plus Sprünge */
@@ -133,6 +141,41 @@ export class Relief {
     }
   }
 
+  /** Steilwand ins Raster eintragen. Sie steht auf dem Gelände, dessen Höhe in `under` erhalten bleibt. */
+  private raise(bank: Bank): void {
+    const { nx, ny, heights, minX, minY } = this;
+    for (let k = 0; k < nx * ny; k++) {
+      const { along, out, length } = onWall(bank, { x: minX + (k % nx) * CELL, y: minY + Math.floor(k / nx) * CELL });
+      // Eine Rasterweite mehr, damit die Fläche bis zu den Kanten stimmt
+      if (along < -CELL || along > length + CELL || out < -FOOT || out > bank.depth + 2 * CELL) continue;
+      heights[k] = bank.base + wallHeight(bank, Math.min(out, bank.depth));
+      this.banked.add(k);
+    }
+  }
+
+  /** Punkt auf einer Steilwand: `along` ab ihrem Anfang in Fahrtrichtung, `out` ab ihrem Fuß, m */
+  bankPoint(bank: Bank, along: number, out: number): Vec2 {
+    const { from, to } = bank;
+    const length = dist(from, to);
+    const [x, y] = [(to.x - from.x) / length, (to.y - from.y) / length];
+    return { x: from.x + x * along + y * out, y: from.y + y * along - x * out };
+  }
+
+  /** Bretter an den Seiten und oben, dazu der Balken in der Mitte */
+  bankBoards(): Vec2[][] {
+    return (this.terrain.banks ?? []).flatMap((bank) => [this.bankRim(bank), this.bankDivider(bank)]);
+  }
+
+  bankRim(bank: Bank): Vec2[] {
+    const length = dist(bank.from, bank.to);
+    return [[0, 0.6], [0, bank.depth], [length, bank.depth], [length, 0.6]].map(([a, o]) => this.bankPoint(bank, a!, o!));
+  }
+
+  bankDivider(bank: Bank): Vec2[] {
+    const { along } = onWall(bank, bank.divider.from);
+    return [bank.divider.from, this.bankPoint(bank, along, 0), this.bankPoint(bank, along, bank.divider.up)];
+  }
+
   /** Höhe des Geländes; `deck`: Das Auto ist auf der Brücke und nicht darunter. */
   height(x: number, y: number, deck = false): number {
     if (deck) {
@@ -167,10 +210,24 @@ export class Relief {
     return at && at.along >= 0 && at.along <= at.length ? this.deckZ(at.along / at.length) : null;
   }
 
-  /** Abstand zum nächsten Fahrbahnrand, grob gerastert */
+  /** Abstand zum nächsten Fahrbahnrand, grob gerastert; auf Steilwänden 0 */
   edgeAt({ x, y }: Vec2): number {
+    const k = this.cellAt(x, y);
+    return k === null ? Infinity : this.banked.has(k) ? 0 : this.edge[k]!;
+  }
+
+  get hasBanks(): boolean {
+    return this.banked.size > 0;
+  }
+
+  onBank({ x, y }: Vec2): boolean {
+    const k = this.cellAt(x, y);
+    return k !== null && this.banked.has(k);
+  }
+
+  private cellAt(x: number, y: number): number | null {
     const [i, j] = [Math.round((x - this.minX) / CELL), Math.round((y - this.minY) / CELL)];
-    return i < 0 || j < 0 || i >= this.nx || j >= this.ny ? Infinity : this.edge[j * this.nx + i]!;
+    return i < 0 || j < 0 || i >= this.nx || j >= this.ny ? null : j * this.nx + i;
   }
 
   private deckZ(t: number): number {
@@ -191,6 +248,20 @@ export class Relief {
     const { from, to, width } = this.terrain.bridge;
     return [1, -1].map((side) => [from, to].map((p) => ({ x: p.x - y * side * (width / 2 + 0.02), y: p.y + x * side * (width / 2 + 0.02) })));
   }
+}
+
+/** Lage zu einer Steilwand: `along` in Fahrtrichtung, `out` nach rechts ab ihrem Fuß, m */
+function onWall({ from, to }: Bank, p: Vec2): { along: number; out: number; length: number } {
+  const length = dist(from, to);
+  const [x, y] = [(to.x - from.x) / length, (to.y - from.y) / length];
+  const [dx, dy] = [p.x - from.x, p.y - from.y];
+  return { along: dx * x + dy * y, out: dx * y - dy * x, length };
+}
+
+/** Ebene Platte, unten ausgerundet */
+function wallHeight({ depth, height }: Bank, out: number): number {
+  const rise = (v: number) => (v < FOOT ? Math.max(0, v + FOOT) ** 2 / (4 * FOOT) : v);
+  return (height * rise(out)) / rise(depth);
 }
 
 /** Höhenverlauf entlang einer Linie auf der Strecke, je Punkt, und wo sie über die Brücke führt */
