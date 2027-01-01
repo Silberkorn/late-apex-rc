@@ -1,7 +1,7 @@
 {
   "name": "late-apex-rc",
   "private": true,
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Driving trainer for RC cars: cone exercises and braking points, steered with a real transmitter",
   "license": "GPL-3.0-only",
   "repository": {

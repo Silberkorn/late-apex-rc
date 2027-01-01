@@ -297,3 +297,8 @@ static func summarize(all: Array[Dictionary], corners: Array[RaceCorner]) -> Arr
 		})
 	MathUtil.sort_stable(out, func(a: Dictionary, b: Dictionary) -> float: return b.meanLoss - a.meanLoss)
 	return out
+
+
+## Boden unter dem Auto, auf oder unter der Brücke; leer auf ebenen Strecken
+func ground() -> Callable:
+	return _ground

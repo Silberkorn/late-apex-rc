@@ -2,7 +2,7 @@ import { clamp, dist, lerp, type Vec2 } from '../core/math';
 import type { Path } from '../core/path';
 import type { Bank, Terrain } from '../courses/track';
 
-const CELL = 0.1;
+export const CELL = 0.1;
 const MARGIN = 6;
 /** So weit neben der Fahrbahn ist das Gelände noch so hoch wie sie selbst. */
 const SHOULDER = 0.15;

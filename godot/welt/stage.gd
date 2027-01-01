@@ -20,7 +20,7 @@ func _ready() -> void:
 
 
 ## `place`: Strecke oder "lot". Was schon da ist, bleibt stehen, damit ein Neustart nicht ruckelt.
-func show_place(place: String, car: Car, extra: Node3D, stand: Track.Stand, view: float, top_target: Path = null, goal: Vec2 = null) -> void:
+func show_place(place: String, car: Car, extra: Node3D, stand: Track.Stand, view: float, top_target: Path = null, goal: Vec2 = null, ground: Callable = Callable()) -> void:
 	# Mit der Sprache wechseln auch die Schilder.
 	var key := place + "/" + I18n.language
 	if key != _name:
@@ -44,6 +44,7 @@ func show_place(place: String, car: Car, extra: Node3D, stand: Track.Stand, view
 		model = CarModel.new(car.spec)
 		add_child(model)
 	_car = car
+	model.ground = ground
 	quality.reset()
 	quality.apply(get_viewport(), light.environment, world)
 	pilot.configure(stand, view, top_target, goal)

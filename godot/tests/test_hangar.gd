@@ -23,3 +23,27 @@ func test_hangar() -> void:
 	wahr(line.at(apex).y > Hangar.END.y + 0.25, "Um das Schlauchende herum")
 	wahr(line.at(apex - 2).x < Hangar.END.x, "Links hinauf")
 	wahr(line.at(apex + 2).x > Hangar.END.x, "Rechts hinunter")
+
+
+## Das gezeichnete Auto liegt auf schrägem Boden flach auf, egal wohin es fährt.
+func test_auto_liegt_auf_schraegem_boden() -> void:
+	# Boden steigt nach x um 0,6 und nach y um -0,4; im Bild zeigt z gegen y.
+	var normal := Vector3(-0.6, 1.0, -0.4).normalized()
+	for i: int in 12:
+		var heading := i * TAU / 12.0
+		var pitch := atan(0.6 * cos(heading) - 0.4 * sin(heading))
+		var roll := atan((-0.6 * sin(heading) - 0.4 * cos(heading)) * cos(pitch))
+		var up := CarModel.tilted(roll, heading, pitch) * Vector3.UP
+		wahr(up.angle_to(normal) < 0.001, "Neigung bei Richtung %d, Abweichung %.3f" % [i, up.angle_to(normal)])
+
+
+## An der gezeichneten Kante sind die Rampen noch so hoch wie in der Mitte, bis auf ein Kissen am Rand (1,8 cm).
+func test_rampen_sind_bis_zum_rand_voll_hoch() -> void:
+	var track := Hangar.HANGAR
+	var relief := Landscape.landscape(track.terrain, Track.build_track_center(track)).relief
+	for r: Hangar.Strip in Hangar.RAMPS:
+		for step: Vec2 in r.profile.slice(1, -1):
+			var middle := r.point(step.x)
+			for side: float in [-1.0, 1.0]:
+				var edge := r.point(step.x, side * (r.width / 2.0 - 0.005))
+				nahe(relief.height(edge.x, edge.y), relief.height(middle.x, middle.y), 0.025, "%s am Rand" % r.kind)

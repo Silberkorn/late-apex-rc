@@ -151,7 +151,8 @@ static func hangar_ground(p: Vec2) -> float:
 		var dy := p.y - r.start.y
 		var c := cos(r.heading)
 		var s := sin(r.heading)
-		if absf(dy * c - dx * s) > r.width / 2:
+		# Eine Rasterweite mehr wie bei den Steilwänden: Sonst fällt das Raster schon vor der gezeichneten Kante ab.
+		if absf(dy * c - dx * s) > r.width / 2 + Relief.CELL:
 			continue
 		var h := _profile_height(r.profile, dx * c + dy * s)
 		if h > 0:

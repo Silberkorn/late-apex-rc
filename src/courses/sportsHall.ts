@@ -1,6 +1,7 @@
 import type { Vec2 } from '../core/math';
 import { spline } from '../core/spline';
 import { CARPET } from '../sim/car';
+import { CELL } from '../sim/relief';
 import type { Track } from './track';
 
 /**
@@ -118,7 +119,8 @@ export function hallGround(p: Vec2): number {
     const [dx, dy] = [p.x - r.at.x, p.y - r.at.y];
     const along = dx * Math.cos(r.heading) + dy * Math.sin(r.heading);
     const across = dy * Math.cos(r.heading) - dx * Math.sin(r.heading);
-    if (Math.abs(across) > r.width / 2) continue;
+    // Eine Rasterweite mehr: Sonst fällt das Raster schon vor der gezeichneten Kante ab.
+    if (Math.abs(across) > r.width / 2 + CELL) continue;
     const ramp = along < 0 ? 1 - (-along - r.flat / 2) / r.up : 1 - (along - r.flat / 2) / r.down;
     h = Math.max(h, r.height * rounded(ramp));
   }

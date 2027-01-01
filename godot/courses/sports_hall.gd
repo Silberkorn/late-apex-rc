@@ -107,7 +107,8 @@ static func hall_ground(p: Vec2) -> float:
 		var dy := p.y - r.at.y
 		var along := dx * cos(r.heading) + dy * sin(r.heading)
 		var across := dy * cos(r.heading) - dx * sin(r.heading)
-		if absf(across) > r.width / 2:
+		# Eine Rasterweite mehr: Sonst fällt das Raster schon vor der gezeichneten Kante ab.
+		if absf(across) > r.width / 2 + Relief.CELL:
 			continue
 		var ramp := 1 - (-along - r.flat / 2) / r.up if along < 0 else 1 - (along - r.flat / 2) / r.down
 		h = maxf(h, r.height * _rounded(ramp))

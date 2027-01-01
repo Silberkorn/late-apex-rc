@@ -21,7 +21,7 @@ func _ready() -> void:
 	_drive = FreeDrive.new(_circuit, CarSpec.CARS[id])
 	add_child(_stage)
 	_stage.quality.level = int(_args.stufe)
-	_stage.show_place(track.id, _drive.car, Aids.new(_circuit, _args.hilfe), track.stand, 5.2 if track.terrain or track.barriers else 6.8)
+	_stage.show_place(track.id, _drive.car, Aids.new(_circuit, _args.hilfe), track.stand, 5.2 if track.terrain or track.barriers else 6.8, null, null, _drive.ground())
 	_stage.pilot.mode = _args.sicht
 	print("Strecke %d ms, Welt %d ms" % [logic - start, Time.get_ticks_msec() - logic])
 	if _args.bilder:

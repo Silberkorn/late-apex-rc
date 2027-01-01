@@ -3,9 +3,13 @@ class_name CarModel
 extends ModelScene
 
 const STRUT := 0.074
+## So weit federt ein sichtbares Rad über die Rechnung hinaus ein oder aus, m
+const MORE_TRAVEL := 0.012
 ## Über den Fahrhilfen (20 und 21)
 const SHADE_PRIORITY := 30
 
+## Höhe des Bodens an einer Stelle; leer auf ebenen Strecken
+var ground := Callable()
 var _spec: CarSpec
 var _shell: Node3D
 ## Nur im Gelände: das ganze Auto ohne den Schatten am Boden
@@ -92,12 +96,50 @@ func _lean(car: Car, roll: float, most_roll: float, pitch: float, down: float, u
 
 func _pose(car: Car, height: float) -> void:
 	_frame.position.y = height
-	_frame.basis = _tilted(car.roll, car.heading, car.pitch)
+	_frame.basis = tilted(car.roll, car.heading, car.pitch)
 
 
-## Gleiche Drehfolge wie im Original: erst Nicken, dann Gieren, dann Rollen
-static func _tilted(x: float, y: float, z: float) -> Basis:
-	return Basis(Vector3.RIGHT, x) * Basis(Vector3.UP, y) * Basis(Vector3.BACK, z)
+## Gleiche Drehfolge wie im Original (dort „YZX“): Rollen und Nicken um die Achsen des Autos, danach Gieren.
+## Andersherum kippt das Auto auf schrägem Boden je nach Fahrtrichtung zur falschen Seite.
+static func tilted(roll: float, heading: float, pitch: float) -> Basis:
+	return Basis(Vector3.UP, heading) * Basis(Vector3.BACK, pitch) * Basis(Vector3.RIGHT, roll)
+
+
+## Die Simulation kennt nur zwei Achsen und rechnet Steigungen als Winkel. An Steilwänden und Kanten stünden
+## die vier gezeichneten Räder deshalb bis zu 3 cm in oder über dem Boden. Hier wird nur das Bild angepasst:
+## erst das ganze Auto, dann jedes Rad für sich.
+func _settle(car: Car) -> void:
+	if not ground.is_valid():
+		return
+	var roll := car.roll
+	var pitch := car.pitch
+	var side := absf(_hubs[0].position.z)
+	for turn: int in 2:
+		var g := _gaps(car)
+		_frame.position.y += (g[0] + g[1] + g[2] + g[3]) / 4.0
+		pitch += (g[0] + g[1] - g[2] - g[3]) / 2.0 / _spec.wheelbase
+		for i: int in 4:
+			roll -= signf(_hubs[i].position.z) * g[i] / 4.0 / side
+		_frame.basis = tilted(roll, car.heading, pitch)
+	var rest := _gaps(car)
+	var missing := 0.0
+	for i: int in 4:
+		var give := clampf(rest[i], -MORE_TRAVEL, MORE_TRAVEL)
+		_hubs[i].position.y += give
+		missing = maxf(missing, rest[i] - give)
+	_frame.position.y += missing
+
+
+## Wie weit jedes Rad im Boden steckt (positiv) oder darüber schwebt. Ganz ausgefederte Räder dürfen schweben.
+func _gaps(car: Car) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	for i: int in 4:
+		var foot := position + _frame.transform * (_hubs[i].position + Vector3.DOWN * _spec.wheel_radius)
+		var gap: float = ground.call(foot.x, -foot.z) - foot.y
+		if gap < 0.0:
+			gap *= clampf((car.travel[0 if i < 2 else 1] + Car.DROOP) / 0.006, 0.0, 1.0)
+		out.append(gap)
+	return out
 
 
 func _update_buggy(car: Car) -> void:
@@ -108,15 +150,16 @@ func _update_buggy(car: Car) -> void:
 		_lean(car, 0.005, 0.09, 0.004, 0.05, 0.04)
 	for i: int in 4:
 		_hubs[i].position.y = _spec.wheel_radius + car.travel[0 if i < 2 else 1]
+	_settle(car)
 	_shade.position.y = car.ground_z + 0.018
 	if not car.airborne:
-		_shade.basis = _flat(car.roll, car.heading, car.pitch)
+		_shade.basis = _frame.basis
 	_shade_strength(1.0 - (car.z - car.ground_z) * 4.0)
 
 
 ## Der Schattenfleck ist im Modell schon hingelegt.
 static func _flat(x: float, y: float, z: float) -> Basis:
-	return _tilted(x, y, z)
+	return tilted(x, y, z)
 
 
 func _shade_strength(share: float) -> void:

@@ -1,6 +1,7 @@
 import { clamp, type Vec2 } from '../core/math';
 import { spline } from '../core/spline';
 import { GLUE_CARPET } from '../sim/car';
+import { CELL } from '../sim/relief';
 import type { Bank, Track } from './track';
 
 /**
@@ -89,7 +90,8 @@ function ground(p: Vec2): number {
   for (const { start, heading, width, profile } of surfaces) {
     const [dx, dy] = [p.x - start.x, p.y - start.y];
     const [cos, sin] = [Math.cos(heading), Math.sin(heading)];
-    if (Math.abs(dy * cos - dx * sin) > width / 2) continue;
+    // Eine Rasterweite mehr wie bei den Steilwänden: Sonst fällt das Raster schon vor der gezeichneten Kante ab.
+    if (Math.abs(dy * cos - dx * sin) > width / 2 + CELL) continue;
     const h = profileHeight(profile, dx * cos + dy * sin);
     if (h > 0) return h;
   }

@@ -130,3 +130,8 @@ func _reachable() -> bool:
 		if MathUtil.dist(p.x, p.y, car.x, car.y) < LANE_REACH and barriers.open(car, p):
 			return true
 	return false
+
+
+## Boden unter dem Auto, auf oder unter der Brücke; leer auf ebenen Strecken
+func ground() -> Callable:
+	return _ground

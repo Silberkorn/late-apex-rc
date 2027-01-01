@@ -476,7 +476,7 @@ func _demo_race() -> void:
 	var circuit := _circuit()
 	var drive := FreeDrive.new(circuit, CarSpec.CARS[_race_car()])
 	var at := {"s": 0.0}
-	stage.show_place(circuit.track.id, drive.car, Aids.new(circuit, "none"), circuit.track.stand, _view_of(circuit) * 0.7)
+	stage.show_place(circuit.track.id, drive.car, Aids.new(circuit, "none"), circuit.track.stand, _view_of(circuit) * 0.7, null, null, drive.ground())
 	stage.pilot.mode = "stand"
 	activity = Activity.new()
 	activity.update = func(dt: float, _input: DriverInput) -> void:
@@ -928,7 +928,7 @@ func _drive_free_on(track: String) -> void:
 	var circuit := _circuit(track, _car)
 	var drive := FreeDrive.new(circuit, CarSpec.CARS[_car])
 	var hud := Hud.new(I18n.t.race.tracks[track], "race", false)
-	stage.show_place(track, drive.car, Aids.new(circuit, "none"), circuit.track.stand, _view_of(circuit))
+	stage.show_place(track, drive.car, Aids.new(circuit, "none"), circuit.track.stand, _view_of(circuit), null, null, drive.ground())
 	_use_saved_camera()
 	_show_hud(hud)
 	var offer_help := _marshal_hint(hud, drive.crashed)
@@ -1002,7 +1002,7 @@ func drive_race(corner: int = -1, demo: bool = false) -> void:
 		_show(Screens.race_result_screen(store.profile(), session, record[0], {
 			"again": drive_race.bind(corner), "drill": func(c: int) -> void: drive_race(c), "back": race_menu}))
 	var hud := Hud.new(I18n.format_text(t.common.demo, [title]) if demo else title, "race", help == "full")
-	stage.show_place(circuit.track.id, session.car, Aids.new(circuit, help), circuit.track.stand, _view_of(circuit))
+	stage.show_place(circuit.track.id, session.car, Aids.new(circuit, help), circuit.track.stand, _view_of(circuit), null, null, session.ground())
 	_use_saved_camera()
 	_show_hud(hud)
 	var ready_text: String = t.race.readyLap if corner < 0 else t.race.readyDrill
