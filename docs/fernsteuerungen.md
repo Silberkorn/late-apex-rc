@@ -9,7 +9,7 @@ LateApexRC läuft mit jeder Fernsteuerung, die sich am Computer als USB-Gamecont
 ## Tipp: günstig einsteigen
 
 - **Du brauchst eine neue Fernsteuerung:** Die günstigsten mit beschriebenem USB-Simulator sind nach unserer Suche FlySky FS-G7P und FS-G7P+, ab [etwa 90 €](https://www.gl-racing.de/Flysky-FS-G7P-Sender-10-Kanal-mit-1-Empfaenger-Flysky/FS096) mit Empfänger. Mit LateApexRC hat sie noch niemand getestet. Die RadioMaster MT12 ist getestet und kostet [etwa 155 €](https://www.rotorama.com/product/radiomaster-mt12).
-- **Du hast schon eine Fernsteuerung mit Empfänger:** Dann reicht ein Adapter. Wer löten und einen Mikrocontroller programmieren kann, baut ihn aus einem Pro Micro (Platine [etwa 9 €](https://www.berrybase.de/kompatibler-arduino-pro-micro-mit-atmel-mega-32u4-prozessor), [Projekt RCUSB4](https://github.com/yarda/RCUSB4)). Fertig gibt es zum Beispiel den [DLA-USB-RC](https://rsrc.biz/en/electronic/10499-usb-adapter-for-rc-transmitters-and-pc-simulators.html) für etwa 50 €. Beide sind noch nicht mit LateApexRC getestet.
+- **Du hast schon eine Fernsteuerung mit Empfänger:** Dann reicht ein Adapter. Wer löten und einen Mikrocontroller programmieren kann, baut ihn aus einem Pro Micro (Platine [etwa 9 €](https://www.berrybase.de/kompatibler-arduino-pro-micro-mit-atmel-mega-32u4-prozessor), [Projekt RCUSB4](https://github.com/yarda/RCUSB4)). Fertig gibt es zum Beispiel den [DLA-USB-RC](https://rsrc.biz/en/electronic/10499-usb-adapter-for-rc-transmitters-and-pc-simulators.html) für etwa 50 €. Ein Adapter mit Pro Micro ist mit LateApexRC [getestet](#wenn-deine-fernsteuerung-es-nicht-kann), der DLA-USB-RC noch nicht.
 - **Reine USB-Controller in Pistolenform** gab es früher, zum Beispiel von VRC ([2011 eingestellt](https://www.vrcworld.com/news.aspx?y=2011&m=10&id=170)) und HSP. Einen, der heute sicher lieferbar ist, haben wir nicht gefunden.
 
 Preise ohne Versand, Stand 1. Januar 2027.
@@ -38,7 +38,11 @@ Für Sanwa, KO Propo, Pistolensender von Spektrum, andere Futaba-Modelle sowie F
 
 ## Wenn deine Fernsteuerung es nicht kann
 
-Es gibt Adapter, die einen Empfänger zum USB-Gamecontroller machen. Du bindest den Empfänger wie gewohnt an deine Fernsteuerung und steckst Lenkung und Gas in den Adapter. Das sollte mit fast jeder Fernsteuerung gehen, mit LateApexRC hat es aber noch niemand getestet.
+Es gibt Adapter, die einen Empfänger zum USB-Gamecontroller machen. Du bindest den Empfänger wie gewohnt an deine Fernsteuerung und steckst Lenkung und Gas in den Adapter. Das sollte mit fast jeder Fernsteuerung gehen.
+
+| Fernsteuerung | Stand | Hinweise |
+|---|---|---|
+| Carson Reflex Wheel Pro 3 | **Mit LateApexRC getestet**, unter Windows 11 | Hat kein USB, lief über einen Adapter mit Pro Micro (ATmega32U4, 5 V, 16 MHz, USB-C). Welche Software darauf läuft, wissen wir noch nicht. Quelle: Rückmeldung aus der Community, Januar 2027 |
 
 ## So probierst du es aus
 
