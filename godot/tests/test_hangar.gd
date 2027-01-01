@@ -4,7 +4,7 @@ extends "res://tests/strecken_pruefung.gd"
 func test_hangar() -> void:
 	var track := Hangar.HANGAR
 	var center := Track.build_track_center(track)
-	gleich(MathUtil.round_js(center.length), 139, "Länge im Menü")
+	gleich(MathUtil.round_js(center.length), 141, "Länge im Menü")
 	gleich(center.corners().size(), track.corner_ids.size(), "Für jede Kurve ein Name")
 	var line := strecke(track)
 	for r: Hangar.Strip in Hangar.RAMPS:
@@ -20,6 +20,6 @@ func test_hangar() -> void:
 	# Der Scheitel kommt erst mit den Rennkurven in C3.
 	var soll: Dictionary = daten("strecke-hangar")
 	var apex: float = soll.autos.buggy4wd.corners[track.corner_ids.find("steepWall")].sApex
-	wahr(line.at(apex).x > Hangar.END.x + 0.25, "Um das Schlauchende herum")
-	wahr(line.at(apex - 2).y > Hangar.END.y, "Links hinauf")
-	wahr(line.at(apex + 2).y < Hangar.END.y, "Rechts hinunter")
+	wahr(line.at(apex).y > Hangar.END.y + 0.25, "Um das Schlauchende herum")
+	wahr(line.at(apex - 2).x < Hangar.END.x, "Links hinauf")
+	wahr(line.at(apex + 2).x > Hangar.END.x, "Rechts hinunter")

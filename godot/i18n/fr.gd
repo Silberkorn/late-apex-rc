@@ -344,7 +344,7 @@ const DATA := {
 				"hall": "En salle, beaucoup de grip, couloirs étroits",
 				"clay": "Dehors, terre battue, sauts et pont, 104 m",
 				"arena": "Moquette, rampes en bois et mur incurvé, 146 m",
-				"hangar": "Moquette, double bosse et mur incurvé, 139 m"
+				"hangar": "Moquette, double bosse et mur incurvé, 141 m"
 			},
 			"cars": {
 				"trainer": {
