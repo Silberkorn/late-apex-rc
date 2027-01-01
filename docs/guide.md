@@ -169,7 +169,7 @@ You can drive off-road buggies and the monster van on these three tracks.
 
 - **Clay track:** outdoors, 104 m, with four jumps, an arched bridge and a green steep wall before the final corner: you drive up on the right, around the beam at the top and down again on the left. The track also runs underneath the bridge. On clay the car slides a little. There are boards along some edges, and the car bumps into them.
 - **Sports hall:** carpet, 146 m, with wooden beams, ramps and a steep wall that you use to turn around. You can drive over the red cushions, and at speed the car takes off.
-- **Hangar** with grey carpet, 139 m. You can drive over the three white plates. After the red twin jumps, turn around the tyre and drive over the single hump. Ride up the wall on the left. Turn right above the end of the hose. Come down on the right.
+- **Hangar** with grey carpet, 141 m. You can drive over the three white plates. After the red twin jumps, turn around the tyre and drive over the single hump. Ride up the wall on the left. Turn right above the end of the hose. Come down on the right.
 
 ![The clay track from the driver's stand](images/en/race-clay.jpg)
 

@@ -169,7 +169,7 @@ Auf diesen drei Strecken fahren Geländebuggys und der Monster-Van.
 
 - **Lehmstrecke:** draußen, 104 m, mit vier Sprüngen, einer Bogenbrücke und einer grünen Steilwand vor der letzten Kurve: Du fährst rechts hinauf, oben um den Balken herum und links wieder herunter. Die Strecke führt auch unter der Brücke hindurch. Auf Lehm rutscht das Auto etwas. An manchen Rändern stehen Bretter, an denen das Auto anstößt.
 - **Sporthalle:** Teppich, 146 m, mit Holzbalken, Rampen und einer Steilwand, an der man wendet. Über die roten Kissen kannst du fahren, mit Tempo hebt das Auto ab.
-- **Hangar** mit grauem Teppich, 139 m. Über die drei weißen Platten kannst du fahren. Nach der roten Doppelwelle geht es um den Reifen und über den einzelnen Hügel. An der Steilwand fährst du links hinauf. Wende über dem Schlauchende nach rechts. Fahr rechts wieder hinunter.
+- **Hangar** mit grauem Teppich, 141 m. Über die drei weißen Platten kannst du fahren. Nach der roten Doppelwelle geht es um den Reifen und über den einzelnen Hügel. An der Steilwand fährst du links hinauf. Wende über dem Schlauchende nach rechts. Fahr rechts wieder hinunter.
 
 ![Die Lehmstrecke vom Fahrerstand](images/de/race-clay.jpg)
 

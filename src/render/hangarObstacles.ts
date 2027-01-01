@@ -73,20 +73,20 @@ function jumps(parts: Parts, height: Height, felt: THREE.Material): void {
 function quarterPipe(parts: Parts, height: Height, carpet: THREE.Material): void {
   const { from, to, depth } = PIPE;
   const { plain, smooth } = materials();
-  const width = to.y - from.y;
-  const at = (d: number, side: number) => ({ x: from.x + d, y: END.y + side });
+  const width = from.x - to.x;
+  const at = (d: number, side: number) => ({ x: (from.x + to.x) / 2 - side, y: from.y + d });
   sheet(parts, at, height, depth, width, carpet, plain, 0xb2b1ab);
   const back = at(depth, 0);
   const top = height(back);
-  parts.box(plain, 0.06, top, width, { x: back.x + 0.03, y: back.y }, 0, DARK);
-  parts.box(smooth, 0.08, 0.21, width + 0.08, back, top - 0.03, EDGE);
-  for (const y of [from.y, to.y]) {
-    const edge = (d: number) => toScene({ x: from.x + d, y }, height(at(d, 0)) - 0.005);
+  parts.box(plain, width, top, 0.06, { x: back.x, y: back.y + 0.03 }, 0, DARK);
+  parts.box(smooth, width + 0.08, 0.21, 0.08, back, top - 0.03, EDGE);
+  for (const x of [from.x, to.x]) {
+    const edge = (d: number) => toScene({ x, y: from.y + d }, height(at(d, 0)) - 0.005);
     for (let i = 0; i < 48; i++) parts.timber(smooth, edge(depth * i / 48), edge(depth * (i + 1) / 48), 0.055, 0.1, EDGE);
   }
   // Helle Manschette mit rot-weißer Polsterung um das Ende des Trennschlauchs.
   const tip = (d: number, above: number) => {
-    const p = { x: END.x + d, y: END.y };
+    const p = { x: END.x, y: END.y + d };
     return toScene(p, height(p) + above);
   };
   for (let i = 0; i < 6; i++) {
