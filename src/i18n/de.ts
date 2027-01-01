@@ -189,7 +189,7 @@ export const de = {
       none: { name: 'Frei', hint: 'Keine Hilfe, nur die Auswertung danach' },
     },
     tracks: { club: 'Clubstrecke', hall: 'Teppichstrecke', clay: 'Lehmstrecke', arena: 'Sporthalle', hangar: 'Hangar' } as Record<string, string>,
-    trackHints: { club: 'Draußen, Asphalt, 126 m', hall: 'In der Halle, viel Grip, enge Gassen', clay: 'Draußen, Lehm, Sprünge und Brücke, 104 m', arena: 'Teppich, Holzrampen und Steilwand, 146 m', hangar: 'Teppich, Doppelwelle und Steilwand, 139 m' } as Record<string, string>,
+    trackHints: { club: 'Draußen, Asphalt, 126 m', hall: 'In der Halle, viel Grip, enge Gassen', clay: 'Draußen, Lehm, Sprünge und Brücke, 104 m', arena: 'Teppich, Holzrampen und Steilwand, 146 m', hangar: 'Teppich, Doppelwelle und Steilwand, 141 m' } as Record<string, string>,
     cars: {
       trainer: { name: 'Übungsauto', hint: 'Ganz ruhig, bis 13 km/h' },
       stock: { name: 'Cup-Coupé', hint: 'Einsteigerklasse, bis 29 km/h' },

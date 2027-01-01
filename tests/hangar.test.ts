@@ -19,7 +19,7 @@ function step(s: RaceSession) {
 
 describe('Hangar', () => {
   it('hat die Länge aus dem Menü und für jede Kurve einen Namen in allen vier Sprachen', () => {
-    expect(Math.round(center.length)).toBe(139);
+    expect(Math.round(center.length)).toBe(141);
     expect(center.corners()).toHaveLength(HANGAR.cornerIds.length);
     expect(corners.map((c) => c.id)).toEqual(HANGAR.cornerIds);
     for (const language of LANGUAGE_IDS) {
@@ -58,9 +58,9 @@ describe('Hangar', () => {
     const wall = corners.find((c) => c.id === 'steepWall')!;
     expect(wall.dir).toBe(-1);
     const apex = line.at(wall.sApex);
-    expect(apex.x).toBeGreaterThan(END.x + 0.25);
-    expect(line.at(wall.sApex - 2).y).toBeGreaterThan(END.y);
-    expect(line.at(wall.sApex + 2).y).toBeLessThan(END.y);
+    expect(apex.y).toBeGreaterThan(END.y + 0.25);
+    expect(line.at(wall.sApex - 2).x).toBeLessThan(END.x);
+    expect(line.at(wall.sApex + 2).x).toBeGreaterThan(END.x);
     expect(relief.onBank(apex)).toBe(true);
     expect(relief.height(apex.x, apex.y)).toBeGreaterThan(0.4);
   });
@@ -106,9 +106,9 @@ describe('Hangar', () => {
     const s = new RaceSession(circuit, CARS[id]);
     for (let i = 0; i < 40 / FRAME && !(relief.onBank(s.car) && s.car.z > 0.15); i++) step(s);
     expect(relief.onBank(s.car)).toBe(true);
-    expect(s.car.y).toBeGreaterThan(END.y);
+    expect(s.car.x).toBeLessThan(END.x);
     expect(s.marshal()).toEqual([{ type: 'reset' }]);
-    expect(s.car.x).toBeLessThan(PIPE.from.x - 2);
+    expect(s.car.y).toBeLessThan(PIPE.from.y - 0.5);
     expect(s.car.z).toBeCloseTo(0);
     for (let i = 0; i < 12 / FRAME && !s.laps.length; i++) {
       expect(step(s).some((e) => e.type === 'reset')).toBe(false);

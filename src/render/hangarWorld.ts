@@ -101,8 +101,8 @@ function paddock(parts: Parts): void {
     parts.box(plain, 0.56, 0.45, 0.75, { x, y }, 0, 0x272b35);
     if (rnd() > 0.35) person(parts, { x: x + 0.76, y, heading: Math.PI, pose: 'stand', shirt: 0x4e6378, trousers: 0x22262a, hair: 0x41332d });
   }
-  // Alle Helfer stehen hinter einer Bande, auch rechts neben dem Fuß des Viertelrohrs.
-  for (const [x, y, heading] of [[-13.98, 4.2, 0], [-14.04, 14.7, -0.42], [12.93, 12.22, Math.PI], [8, 19.46, -Math.PI / 2]] as const) {
+  // Alle Helfer stehen hinter einer Bande, auch links neben dem Viertelrohr.
+  for (const [x, y, heading] of [[-13.98, 4.2, 0], [-14.04, 14.7, -0.42], [7.35, 18.2, -Math.PI / 2], [3.6, 19.46, -Math.PI / 2]] as const) {
     person(parts, { x, y, heading, pose: 'wait', shirt: 0xe4f527, trousers: 0x283444, hair: 0x362b21 });
     for (const z of [1.02, 1.11]) {
       const p = toScene({ x: x + 0.013 * Math.cos(heading), y: y + 0.013 * Math.sin(heading) }, z);
