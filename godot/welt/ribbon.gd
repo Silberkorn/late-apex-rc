@@ -3,18 +3,20 @@ class_name Ribbon
 extends RefCounted
 
 
-## Leuchtende Hilfslinien: bewusst ohne Licht und Schatten, damit sie immer gleich aussehen.
-static func paint(color: Color, opacity: float = 1.0) -> StandardMaterial3D:
+## Leuchtende Hilfslinien: bewusst ohne Licht, damit sie überall gleich aussehen. Durchscheinende liegen am Boden und nehmen Schatten an.
+static func paint(color: Color, opacity: float = 1.0) -> Material:
+	if opacity < 1.0:
+		var line := SceneMaterials.shader("hilfslinie")
+		line.set_shader_parameter("farbe", Color(color, opacity))
+		line.render_priority = 20
+		return line
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(color, opacity)
+	m.albedo_color = color
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.disable_fog = true
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true
-	if opacity < 1.0:
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.render_priority = 20
 	return m
 
 

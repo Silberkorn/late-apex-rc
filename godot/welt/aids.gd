@@ -90,7 +90,11 @@ func _board(p: Vec2, ground: float) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(_size, _size)
 	board.mesh = quad
-	board.material_override = Ribbon.paint(BRAKE, 0.999)
+	var face: StandardMaterial3D = Ribbon.paint(BRAKE)
+	# Blendet aus, wenn das Auto dahinter fährt.
+	face.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	face.render_priority = 20
+	board.material_override = face
 	board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	board.position = Vector3(p.x, ground + (0.17 if _size > 0.3 else 0.06) + _size / 2.0, -p.y)
 	board.rotation.y = atan2(stand.x - p.x, p.y - stand.y)

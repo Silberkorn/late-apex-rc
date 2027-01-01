@@ -5,8 +5,8 @@ extends Node3D
 const ELEVATION := 47.9
 ## Von links, etwas hinter dem Fahrer: Schatten fallen seitlich und zeigen die Formen.
 const AZIMUTH := 158.0
-## In der Halle leuchten Röhren von oben: fast senkrecht, weiß, schwächer.
-const HALL := Vector3(-0.16, 1.0, 0.12)
+## In der Halle leuchten Röhren von oben. So weit geneigt, dass auch flache Rohre und das Auto einen Schatten zeigen.
+const HALL := Vector3(-0.5, 1.0, 0.3)
 
 var environment := Environment.new()
 var sun := DirectionalLight3D.new()
@@ -61,10 +61,16 @@ func show_light(kind: String) -> void:
 	environment.sky = _sky(kind)
 	environment.fog_enabled = out
 	environment.tonemap_exposure = 1.0
+	# In der Halle kommt viel Licht von überall. Ganz so gleichmäßig wie im Original stünde alles ohne Schatten da:
+	# weniger Rundumlicht, mehr von den Röhren, dazu kräftigere Abschattung, wo Dinge den Boden berühren.
+	environment.background_energy_multiplier = 1.0 if out else 0.62
+	environment.ssao_intensity = 2.0 if out else 3.5
+	environment.ssao_radius = 0.6 if out else 0.45
+	environment.ssao_light_affect = 0.0 if out else 0.35
 	var el := deg_to_rad(ELEVATION)
 	var az := deg_to_rad(AZIMUTH)
 	sun.look_at_from_position(Vector3(cos(el) * cos(az), sin(el), cos(el) * sin(az)) if out else HALL.normalized(), Vector3.ZERO)
 	sun.light_color = Color("fff0d8") if out else Color("f4f7ff")
-	sun.light_energy = (3.6 if out else 1.5) / PI
+	sun.light_energy = (3.6 if out else 3.1) / PI
 	sun.light_angular_distance = 0.3 if out else 2.5
 	sun.directional_shadow_max_distance = 60.0 if out else 40.0

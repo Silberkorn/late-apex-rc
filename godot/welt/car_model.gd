@@ -3,6 +3,8 @@ class_name CarModel
 extends ModelScene
 
 const STRUT := 0.074
+## Über den Fahrhilfen (20 und 21)
+const SHADE_PRIORITY := 30
 
 var _spec: CarSpec
 var _shell: Node3D
@@ -38,10 +40,20 @@ func _init(spec: CarSpec) -> void:
 		for s: Dictionary in info.struts:
 			_springs.append(part("feder%d" % int(s.wheel)))
 	_own_brake_light()
+	_lift_shade()
 	if _shade:
 		var mesh := _shade as MeshInstance3D
 		_shade_look = mesh.mesh.surface_get_material(0).duplicate()
 		mesh.material_override = _shade_look
+
+
+## Der Fleck unter dem Auto muss auch auf der gemalten Ideallinie liegen, sonst schwebt das Auto darüber.
+func _lift_shade() -> void:
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		for k: int in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(k) as ShaderMaterial
+			if m:
+				m.render_priority = SHADE_PRIORITY
 
 
 ## Jedes Auto bremst für sich, deshalb bekommt es sein eigenes Licht.
