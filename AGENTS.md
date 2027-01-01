@@ -1,6 +1,6 @@
 # LateApexRC: rules for coding agents
 
-The app only contacts GitHub, once at startup, to look for a newer version (`src/core/update.ts`). Release tags must look like `v0.1.2`, otherwise nobody gets the notice. Release notes live in `docs/releases` and follow the structure described there.
+The app only contacts GitHub, once at startup and when the update button is pressed, to look for a newer version (`src/core/update.ts`). Release tags must look like `v0.1.2`, otherwise nobody gets the notice. Release notes live in `docs/releases` and follow the structure described there.
 
 The name is written as one word, LateApexRC. Only the repository address and the package name are `late-apex-rc`.
 

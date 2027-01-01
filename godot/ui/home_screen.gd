@@ -4,7 +4,8 @@ extends Control
 
 var _panel: Control
 var _radio := Look.label("", 1.0, Look.TEXT, Color.WHITE, true)
-var _update := Look.row(12.8, [])
+var _update_text := Look.label("", 1.0, Look.SIGN_600)
+var _update: NavItem
 
 
 ## `race`: gewählte Strecke und Bestzeit. `go`: Aufruf je Eintrag
@@ -49,6 +50,15 @@ func _init(driver: Dictionary, stars: int, race: String, go: Dictionary) -> void
 	who.offset_top = 24
 	add_child(who)
 
+	_update = NavItem.new(Look.middle(_update_text), 12.8, 3.2, 33.6).with("update")
+	_update.pressed.connect(go.update)
+	_update.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+	_update.grow_horizontal = GROW_DIRECTION_BEGIN
+	_update.offset_left = -Look.PAGE
+	_update.offset_right = -Look.PAGE
+	_update.offset_top = 80
+	add_child(_update)
+
 	_panel = MenuPage.scroller(Look.grow(Look.column(0, [
 		Look.margin(brand, Look.PAGE, 24, 0, 20.8),
 		_main("parking", t.home.parking, t.home.parkingHint, I18n.format_text(t.profiles.stars, [stars]), go.parking, 64),
@@ -58,9 +68,8 @@ func _init(driver: Dictionary, stars: int, race: String, go: Dictionary) -> void
 	add_child(_panel)
 
 	_radio.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_update.visible = false
 	var style := Look.flat(Look.INK, 0, Look.PAGE, 4.8)
-	var foot := Look.panel(style, Look.row(32, [_radio, _update]))
+	var foot := Look.panel(style, Look.row(32, [_radio]))
 	foot.custom_minimum_size.y = 44.8
 	foot.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	foot.grow_vertical = GROW_DIRECTION_BEGIN
@@ -104,10 +113,18 @@ func show_radio(text: String) -> void:
 		_radio.text = text
 
 
-## Hinweis auf eine neue Version
-func show_update(version: String, current: String, download: Callable) -> void:
-	if _update.visible:
-		return
-	_update.visible = true
-	_update.add_child(Look.middle(Look.label(I18n.format_text(I18n.t.home.update, [version, current]), 1.0, Look.TEXT, Color.WHITE)))
-	_update.add_child(NavItem.button(I18n.t.home.download, download).with("download").on_dark())
+
+## Der Knopf sagt selbst, wie die Suche ausging; bei einer neuen Version führt er zum Download.
+## `update`: `state` und bei `found` auch `version`
+func show_update(update: Dictionary, current: String) -> void:
+	var texts: Dictionary = I18n.t.home.update
+	var found: bool = update.state == "found"
+	match update.state:
+		"found":
+			_update_text.text = I18n.format_text(texts.found, [update.version])
+		"current":
+			_update_text.text = I18n.format_text(texts.current, [current])
+		_:
+			_update_text.text = texts[update.state]
+	_update.chosen = found
+	_update.queue_redraw()

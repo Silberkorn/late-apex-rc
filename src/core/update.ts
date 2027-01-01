@@ -1,4 +1,4 @@
-/** Prüft beim Start, ob es auf GitHub eine neuere Version gibt. Geschickt wird nur die Anfrage selbst. */
+/** Prüft beim Start und auf Knopfdruck, ob es auf GitHub eine neuere Version gibt. Geschickt wird nur die Anfrage selbst. */
 const REPO = 'Silberkorn/late-apex-rc';
 /** Nicht „/latest“: Das übergeht Vorabversionen, und bisher gibt es nur solche. */
 const RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=20`;
@@ -30,12 +30,17 @@ export function newerVersion(releases: unknown, current: string): string | null 
 /** Aus der geprüften Nummer gebaut statt aus der Antwort übernommen, damit nie eine fremde Adresse aufgeht. */
 export const downloadPage = (version: string): string => `https://github.com/${REPO}/releases/tag/v${version}`;
 
-/** Ohne Internet oder bei einer Störung gibt es einfach keinen Hinweis. */
-export async function checkForUpdate(current: string, load: typeof fetch = fetch): Promise<string | null> {
+/** `search`: noch nicht gefragt, `failed`: kein Internet oder eine Störung */
+export type UpdateState = { state: 'search' | 'searching' | 'current' | 'failed' } | { state: 'found'; version: string };
+
+export async function checkForUpdate(current: string, load: typeof fetch = fetch): Promise<UpdateState> {
   try {
     const answer = await load(RELEASES, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    return answer.ok ? newerVersion(await answer.json(), current) : null;
+    const releases: unknown = answer.ok ? await answer.json() : null;
+    if (!Array.isArray(releases)) return { state: 'failed' };
+    const version = newerVersion(releases, current);
+    return version ? { state: 'found', version } : { state: 'current' };
   } catch {
-    return null;
+    return { state: 'failed' };
   }
 }

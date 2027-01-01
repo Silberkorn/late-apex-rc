@@ -25,8 +25,13 @@ export const de = {
     bestLabel: 'Bestzeit',
   },
   home: {
-    update: (version: string, current: string) => `Version ${version} ist da. Du hast ${current}.`,
-    download: 'Herunterladen',
+    update: {
+      search: 'Nach Updates suchen',
+      searching: 'Suche läuft …',
+      current: (v: string) => `Version ${v} ist aktuell`,
+      failed: 'Hat nicht geklappt. Nochmal?',
+      found: (v: string) => `Version ${v} herunterladen`,
+    },
     parking: 'Freies Fahren',
     parkingHint: 'Kurven üben mit Pylonen',
     race: 'Rennstrecke',

@@ -84,6 +84,17 @@ func _teil_eile() -> void:
 	_end()
 
 
+## Update-Knopf in jedem Zustand, auch angewählt
+func _teil_update() -> void:
+	await _wait(2.0)
+	for state: Dictionary in [{"state": "search"}, {"state": "searching"}, {"state": "current"}, {"state": "failed"}, {"state": "found", "version": "0.3.10"}]:
+		_app.show_update(state)
+		if state.state == "current":
+			_app.home("update")
+		await _shot(state.state)
+	_end()
+
+
 func _teil_menue() -> void:
 	await _shot("start", 2.5)
 	_app.parking_menu()

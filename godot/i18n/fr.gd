@@ -43,13 +43,22 @@ const DATA := {
 		},
 		"home": {
 			"update": {
-				"parts": [
-					"La version ",
-					" est disponible. Tu as la ",
-					"."
-				]
+				"search": "Chercher une mise à jour",
+				"searching": "Recherche …",
+				"current": {
+					"parts": [
+						"La version ",
+						" est à jour"
+					]
+				},
+				"failed": "Ça n’a pas marché. Encore ?",
+				"found": {
+					"parts": [
+						"Télécharger la version ",
+						""
+					]
+				}
 			},
-			"download": "Télécharger",
 			"parking": "Conduite libre",
 			"parkingHint": "S’exercer aux virages avec des cônes",
 			"race": "Circuit",

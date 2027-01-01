@@ -16,11 +16,14 @@ describe('Prüfung auf neue Versionen', () => {
     for (const answer of [null, {}, 'x', { message: 'rate limit' }]) expect(newerVersion(answer, '0.1.2')).toBeNull();
   });
 
-  it('bleibt ohne Internet und bei Fehlern still', async () => {
-    expect(await checkForUpdate('0.1.2', () => Promise.reject(new TypeError('offline')))).toBeNull();
-    expect(await checkForUpdate('0.1.2', async () => new Response('{}', { status: 403 }))).toBeNull();
-    expect(await checkForUpdate('0.1.2', async () => new Response('kein JSON'))).toBeNull();
-    expect(await checkForUpdate('0.1.2', async () => Response.json(tags('v0.2.0')))).toBe('0.2.0');
+  it('unterscheidet aktuell, neu und fehlgeschlagen', async () => {
+    const failed = { state: 'failed' };
+    expect(await checkForUpdate('0.1.2', () => Promise.reject(new TypeError('offline')))).toEqual(failed);
+    expect(await checkForUpdate('0.1.2', async () => new Response('{}', { status: 403 }))).toEqual(failed);
+    expect(await checkForUpdate('0.1.2', async () => new Response('kein JSON'))).toEqual(failed);
+    expect(await checkForUpdate('0.1.2', async () => Response.json({ message: 'rate limit' }))).toEqual(failed);
+    expect(await checkForUpdate('0.1.2', async () => Response.json(tags('v0.1.2')))).toEqual({ state: 'current' });
+    expect(await checkForUpdate('0.1.2', async () => Response.json(tags('v0.2.0')))).toEqual({ state: 'found', version: '0.2.0' });
   });
 
   it('führt nur zur eigenen Download-Seite', () => {

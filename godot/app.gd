@@ -2,6 +2,9 @@
 class_name App
 extends Node
 
+## Jemand möchte wissen, ob es eine neue Version gibt.
+signal update_wanted
+
 ## Platz am Rand des Parkplatzes, leicht erhöht wie auf einer Bordsteinkante oder Kiste.
 static var PARKING_STAND := Track.Stand.new(0, -3.2, 2.3)
 const PARKING_VIEW := 6.4
@@ -29,7 +32,8 @@ var _nav := RadioNav.new()
 var _overlay := Control.new()
 var _lesson_paths: Dictionary[String, Path] = {}
 var _circuits: Dictionary[String, Circuit] = {}
-var _new_version := ""
+## Stand der Suche nach einer neuen Version, Werte wie in `UpdateCheck.result`, davor `search` und `searching`
+var update := {"state": "search"}
 ## Nach einem Menü: Das Gas wirkt erst, wenn der Hebel einmal los war.
 var _hold_throttle := false
 var _old_hud: Hud
@@ -390,23 +394,29 @@ func home(focus_key: String = "parking") -> void:
 		"sound": func() -> void: sound_menu(),
 		"controls": func() -> void: _show(Screens.controls_screen(home.bind("controls"))),
 		"language": func() -> void: _show(Screens.language_screen(_choose_language, home.bind("language")), "language/" + I18n.language),
+		"update": _press_update,
 	}), focus_key)
-	_show_update()
+	show_update(update)
 
 
 func _best(track: String, car: String) -> float:
 	return store.data.bestLaps.get(Tracks.lap_key(track, car), NAN)
 
 
-## Meldet eine neue Version; sie steht nur auf der Startseite, sonst stört sie.
-func announce_version(version: String) -> void:
-	_new_version = version
-	_show_update()
+## Nur eine gefundene Version öffnet den Browser, sonst beginnt die Suche.
+func _press_update() -> void:
+	if update.state == "found":
+		OS.shell_open(UpdateCheck.download_page(update.version))
+	elif update.state != "searching":
+		show_update({"state": "searching"})
+		update_wanted.emit()
 
 
-func _show_update() -> void:
-	if _new_version and screen is HomeScreen:
-		(screen as HomeScreen).show_update(_new_version, version_name(), func() -> void: OS.shell_open(UpdateCheck.download_page(_new_version)))
+## Der Knopf steht nur auf der Startseite.
+func show_update(state: Dictionary) -> void:
+	update = state
+	if screen is HomeScreen:
+		(screen as HomeScreen).show_update(update, version_name())
 
 
 static func version_name() -> String:

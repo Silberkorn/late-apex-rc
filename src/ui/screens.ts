@@ -6,6 +6,7 @@ import { EXTRA_LESSONS, LESSONS, LOOP_IDS } from '../courses/parking';
 import type { CarId } from '../sim/carSpec';
 import { LANGUAGE_IDS, LANGUAGES, language, t, type Language } from '../i18n';
 import type { CalibrationStep, CalibrationWizard } from '../input/calibration';
+import type { UpdateState } from '../core/update';
 import { applySteering, stepEpa, type Epa } from '../input/epa';
 import { applyExpo, stepExpo } from '../input/expo';
 import type { ParkingResult } from '../session/parkingSession';
@@ -72,22 +73,29 @@ export interface HomeActions {
   sound(): void;
   controls(): void;
   language(): void;
+  update(): void;
 }
 
-/** Hinweis auf eine neue Version; steht auf der Startseite im Platzhalter `data-update`. */
-export const updateNotice = (version: string, current: string, download: () => void): HTMLElement =>
-  h('div', { class: 'update', role: 'status', 'data-update': true }, h('p', {}, t.home.update(version, current)), button(t.home.download, download, { 'data-key': 'download' }));
+/** Der Knopf sagt selbst, wie die Suche ausging; bei einer neuen Version führt er zum Download. */
+export function labelUpdate(el: HTMLElement, update: UpdateState, current: string): void {
+  const texts = t.home.update;
+  el.textContent = update.state === 'found' ? texts.found(update.version) : update.state === 'current' ? texts.current(current) : texts[update.state];
+  el.classList.toggle('found', update.state === 'found');
+}
 
 export const profileName = (p: Profile): string => p.name || t.profiles.unnamed(p.id);
 
 /** Liste links, rechts bleibt die Strecke frei. `race`: gewählte Strecke und Bestzeit */
-export function homeScreen(driver: Profile, stars: number, race: string, a: HomeActions): HTMLElement {
+export function homeScreen(driver: Profile, stars: number, race: string, a: HomeActions, update: UpdateState): HTMLElement {
+  const updateButton = button('', a.update, { class: 'update', 'data-key': 'update', 'aria-live': 'polite' });
+  labelUpdate(updateButton, update, __APP_VERSION__);
   const main = (key: string, name: string, hint: string, state: string, open: () => void) =>
     h('button', { type: 'button', class: 'main-item', 'data-nav': true, 'data-key': key, onClick: open }, h('strong', {}, name), h('span', { class: 'hint' }, hint), h('span', { class: 'state' }, state));
   return h(
     'main',
     { class: 'home' },
     h('button', { type: 'button', class: 'driver', 'data-nav': true, 'data-key': 'driver', 'aria-label': `${t.profiles.title} ${profileName(driver)}`, onClick: a.driver }, startNumber(driver), profileName(driver), arrow()),
+    updateButton,
     h(
       'div',
       { class: 'panel' },
@@ -105,7 +113,7 @@ export function homeScreen(driver: Profile, stars: number, race: string, a: Home
         button(t.controls.title, a.controls, { 'data-key': 'controls' }),
       ),
     ),
-    h('footer', {}, h('p', { class: 'radio-status', 'data-radio-status': true, 'aria-live': 'polite' }), h('div', { 'data-update': true, hidden: true })),
+    h('footer', {}, h('p', { class: 'radio-status', 'data-radio-status': true, 'aria-live': 'polite' })),
   );
 }
 

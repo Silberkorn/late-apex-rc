@@ -39,6 +39,14 @@ static func newer_version(releases: Variant, current: String) -> String:
 	return "%d.%d.%d" % [best[0], best[1], best[2]] if found else ""
 
 
+## Ergebnis einer Anfrage: `current`, `failed` oder `found` mit `version`. `releases` ist null, wenn nichts Brauchbares kam.
+static func result(releases: Variant, current: String) -> Dictionary:
+	if not releases is Array:
+		return {"state": "failed"}
+	var version := newer_version(releases, current)
+	return {"state": "found", "version": version} if version else {"state": "current"}
+
+
 ## Aus der geprüften Nummer gebaut statt aus der Antwort übernommen, damit nie eine fremde Adresse aufgeht.
 static func download_page(version: String) -> String:
 	return "https://github.com/%s/releases/tag/v%s" % [REPO, version]

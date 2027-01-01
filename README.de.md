@@ -52,7 +52,7 @@ Die Pakete sind nicht mit einem Entwicklerzertifikat signiert. Beim ersten Start
 - **macOS:** Einmal versuchen, die App zu öffnen, dann unter Systemeinstellungen, Datenschutz & Sicherheit erlauben.
 - **Windows:** „Weitere Informationen“, dann „Trotzdem ausführen“.
 
-Beim Start fragt die App bei GitHub nach, ob es eine neuere Version gibt, und zeigt dann einen Hinweis auf der Startseite. Über dich oder deine Fahrten schickt sie nichts, und sie läuft auch ohne Internet.
+Beim Start fragt die App bei GitHub nach, ob es eine neuere Version gibt, und zeigt das auf der Startseite. Dort kannst du oben rechts auch selbst suchen. Über dich oder deine Fahrten schickt sie nichts, und sie läuft auch ohne Internet.
 
 ### Mindestanforderungen
 

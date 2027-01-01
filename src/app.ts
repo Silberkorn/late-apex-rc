@@ -2,7 +2,7 @@ import { CoachAudio } from './coach/audio';
 import { clamp } from './core/math';
 import type { Path } from './core/path';
 import { Store, type HelpLevel } from './core/storage';
-import { checkForUpdate, downloadPage } from './core/update';
+import { checkForUpdate, downloadPage, type UpdateState } from './core/update';
 import { freeCars, pickCar, type FreePlace } from './courses/garage';
 import { lapKey, TRACKS, type TrackId } from './courses/tracks';
 import { BRAKE_LANE, buildLesson, LESSONS, LOOP_IDS, loopPath, LOOPS, LOT_SPACE, type LoopId } from './courses/parking';
@@ -76,7 +76,7 @@ export class App {
   private screen: HTMLElement | null = null;
   private readonly lessonPaths = new Map<string, Path>([...LESSONS.map((l): [string, Path] => [l.id, buildLesson(l).path]), ...LOOP_IDS.map((id): [string, Path] => [id, loopPath(LOOPS[id])])]);
   private readonly circuits = new Map<string, Circuit>();
-  private newVersion: string | null = null;
+  private update: UpdateState = { state: 'search' };
   private paused = false;
   /** Nach einem Menü: Das Gas wirkt erst, wenn der Hebel einmal los war. */
   private holdThrottle = false;
@@ -97,10 +97,7 @@ export class App {
     this.home();
     // Sonst landen Sterne und Bestzeiten beim falschen Fahrer.
     if (this.store.profiles.length > 1) this.profileMenu();
-    void checkForUpdate(__APP_VERSION__).then((version) => {
-      this.newVersion = version;
-      this.showUpdate();
-    });
+    void this.searchUpdate(false);
     let last = performance.now();
     const frame = (now: number) => {
       const dt = clamp((now - last) / 1000, 0, MAX_FRAME);
@@ -307,20 +304,29 @@ export class App {
         sound: () => this.soundMenu(),
         controls: () => this.show(screens.controlsScreen(() => this.home('controls')), 'back'),
         language: () => this.languageMenu(),
-      }),
+        update: () => (this.update.state === 'found' ? void window.open(downloadPage(this.update.version)) : void this.searchUpdate(true)),
+      }, this.update),
       focusKey,
     );
-    this.showUpdate();
   }
 
   private languageMenu(): void {
     this.show(screens.languageScreen((id) => this.chooseLanguage(id), () => this.home('language')), `language/${language}`);
   }
 
-  /** Füllt den Platzhalter der Startseite; in allen anderen Ansichten stört der Hinweis nur. */
-  private showUpdate(): void {
-    const version = this.newVersion;
-    if (version) this.screen?.querySelector('[data-update]')?.replaceWith(screens.updateNotice(version, __APP_VERSION__, () => window.open(downloadPage(version))));
+  /** Beim Start (`asked` false) meldet sich nur eine neue Version, alles andere bleibt still. */
+  private async searchUpdate(asked: boolean): Promise<void> {
+    if (this.update.state === 'searching') return;
+    if (asked) this.showUpdate({ state: 'searching' });
+    const result = await checkForUpdate(__APP_VERSION__);
+    if (asked || result.state === 'found') this.showUpdate(result);
+  }
+
+  /** Der Knopf steht nur auf der Startseite und behält beim Umbeschriften den Fokus. */
+  private showUpdate(update: UpdateState): void {
+    this.update = update;
+    const button = this.screen?.querySelector<HTMLElement>('[data-key="update"]');
+    if (button) screens.labelUpdate(button, update, __APP_VERSION__);
   }
 
   private profileMenu(focusKey = `profile/${this.store.current}`): void {

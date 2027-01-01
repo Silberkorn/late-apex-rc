@@ -23,8 +23,13 @@ export const fr: Messages = {
     bestLabel: 'Meilleur tour',
   },
   home: {
-    update: (version: string, current: string) => `La version ${version} est disponible. Tu as la ${current}.`,
-    download: 'Télécharger',
+    update: {
+      search: 'Chercher une mise à jour',
+      searching: 'Recherche …',
+      current: (v: string) => `La version ${v} est à jour`,
+      failed: 'Ça n’a pas marché. Encore\u00a0?',
+      found: (v: string) => `Télécharger la version ${v}`,
+    },
     parking: 'Conduite libre',
     parkingHint: 'S’exercer aux virages avec des cônes',
     race: 'Circuit',

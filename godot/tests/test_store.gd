@@ -192,3 +192,10 @@ func test_uebernahme_nur_einmal_auch_ohne_ersten_fahrer() -> void:
 	FileAccess.open(ordner.path_join("uebernahme-laeuft"), FileAccess.WRITE).close()
 	wahr(folder.adopt(alt), "abgebrochene Übernahme beginnt neu")
 	wahr(not folder.adopt(alt), "danach ist sie fertig")
+
+
+func test_ergebnis_der_update_suche() -> void:
+	gleich(UpdateCheck.result([{"tag_name": "v0.3.0"}], "0.2.3"), {"state": "found", "version": "0.3.0"}, "neu")
+	gleich(UpdateCheck.result([{"tag_name": "v0.2.3"}], "0.2.3"), {"state": "current"}, "aktuell")
+	gleich(UpdateCheck.result(null, "0.2.3"), {"state": "failed"}, "keine Antwort")
+	gleich(UpdateCheck.result({"message": "rate limit"}, "0.2.3"), {"state": "failed"}, "abgewiesen")

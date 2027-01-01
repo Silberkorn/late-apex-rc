@@ -52,7 +52,7 @@ The builds are not signed with a developer certificate, so your system will warn
 - **macOS:** try to open the app once, then allow it under System Settings, Privacy & Security.
 - **Windows:** choose “More info”, then “Run anyway”.
 
-When it starts, the app asks GitHub whether there is a newer version and shows a notice on the start screen. It sends nothing about you or your driving, and it also works offline.
+When it starts, the app asks GitHub whether there is a newer version and shows it on the start screen. You can also check yourself at the top right. It sends nothing about you or your driving, and it also works offline.
 
 ### Minimum requirements
 

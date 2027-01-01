@@ -23,8 +23,13 @@ export const en: Messages = {
     bestLabel: 'Best lap',
   },
   home: {
-    update: (version: string, current: string) => `Version ${version} is out. You have ${current}.`,
-    download: 'Download',
+    update: {
+      search: 'Check for updates',
+      searching: 'Checking …',
+      current: (v: string) => `Version ${v} is up to date`,
+      failed: 'That did not work. Again?',
+      found: (v: string) => `Download version ${v}`,
+    },
     parking: 'Free driving',
     parkingHint: 'Practice turns with cones',
     race: 'Race track',

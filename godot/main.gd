@@ -1,22 +1,37 @@
-## Startpunkt: öffnet die App und fragt einmal nach einer neueren Version.
+## Startpunkt: öffnet die App und fragt beim Start und auf Knopfdruck nach einer neueren Version.
 extends Node
 
 var _app := App.new()
+var _request := HTTPRequest.new()
 
 
 func _ready() -> void:
 	add_child(_app)
 	_size_window()
-	var request := HTTPRequest.new()
-	request.timeout = UpdateCheck.TIMEOUT
-	add_child(request)
-	request.request_completed.connect(func(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
-		# Ohne Netz bleibt alles still, die App geht auch so.
-		if result == HTTPRequest.RESULT_SUCCESS and code == 200:
-			var version := UpdateCheck.newer_version(JSON.parse_string(body.get_string_from_utf8()), App.version_name())
-			if version:
-				_app.announce_version(version))
-	request.request(UpdateCheck.RELEASES)
+	_request.timeout = UpdateCheck.TIMEOUT
+	add_child(_request)
+	_request.request_completed.connect(_on_answer)
+	_app.update_wanted.connect(_search)
+	_search()
+
+
+func _search() -> void:
+	# Die stille Suche vom Start kann noch laufen.
+	_request.cancel_request()
+	if _request.request(UpdateCheck.RELEASES) != OK:
+		_show({"state": "failed"})
+
+
+func _on_answer(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var json := JSON.new()
+	var ok := result == HTTPRequest.RESULT_SUCCESS and code == 200 and json.parse(body.get_string_from_utf8()) == OK
+	_show(UpdateCheck.result(json.data if ok else null, App.version_name()))
+
+
+## Ungefragt meldet sich nur eine neue Version, alles andere bleibt still.
+func _show(found: Dictionary) -> void:
+	if found.state == "found" or _app.update.state == "searching":
+		_app.show_update(found)
 
 
 ## So groß wie das Fenster der bisherigen App. Godot zählt Bildpunkte, deshalb mal Skalierung.

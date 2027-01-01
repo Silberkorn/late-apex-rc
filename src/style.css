@@ -80,9 +80,8 @@ button[data-nav]:not(.line):focus { padding-right: 2.1rem; }
 .driver { position: absolute; right: var(--page); top: 1.5rem; z-index: 1; padding: 0.4rem 1rem 0.4rem 0.5rem; }
 .driver:focus .chevron { visibility: hidden; }
 .home footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 2rem; min-height: 2.8rem; padding: 0.3rem var(--page); background: var(--ink); color: #fff; z-index: 1; }
-.update { display: flex; align-items: center; gap: 0.8rem; margin-left: auto; }
-.update button { min-height: 2.1rem; background: none; border-color: #7d9099; }
-.update button:focus { background: var(--ground); border-color: var(--ground); color: var(--ink); }
+.update { position: absolute; right: var(--page); top: 5rem; z-index: 1; min-height: 2.1rem; padding: 0.2rem 0.8rem; font-size: 1rem; }
+.update.found { border-color: var(--goal); box-shadow: inset 0 -5px 0 var(--goal); }
 
 /* Alle anderen Seiten */
 .page { display: flex; flex-direction: column; gap: 1.3rem; overflow: auto; padding: 1.5rem var(--page); background: var(--ground); }
