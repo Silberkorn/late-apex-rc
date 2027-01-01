@@ -22,6 +22,8 @@ var outside: Surface
 var cars: Array[String] = []
 ## Je Bande ein Linienzug aus Vec2.
 var barriers: Array[Array] = []
+## Teilmenge der Banden, die auch ein springendes Auto aufhalten (Hallenwände).
+var high_barriers: Array[Array] = []
 var terrain: Terrain
 
 

@@ -336,13 +336,15 @@ const DATA := {
 				"club": "Club track",
 				"hall": "Carpet track",
 				"clay": "Clay track",
-				"arena": "Sports hall"
+				"arena": "Sports hall",
+				"hangar": "Hangar"
 			},
 			"trackHints": {
 				"club": "Outdoors, asphalt, 126 m",
 				"hall": "Indoors, lots of grip, tight lanes",
 				"clay": "Outdoors, clay, jumps and a bridge, 104 m",
-				"arena": "Carpet, wooden ramps and a wall ride, 146 m"
+				"arena": "Carpet, wooden ramps and a wall ride, 146 m",
+				"hangar": "Carpet, twin jumps and a wall ride, 139 m"
 			},
 			"cars": {
 				"trainer": {

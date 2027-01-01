@@ -336,13 +336,15 @@ const DATA := {
 				"club": "Clubstrecke",
 				"hall": "Teppichstrecke",
 				"clay": "Lehmstrecke",
-				"arena": "Sporthalle"
+				"arena": "Sporthalle",
+				"hangar": "Hangar"
 			},
 			"trackHints": {
 				"club": "Draußen, Asphalt, 126 m",
 				"hall": "In der Halle, viel Grip, enge Gassen",
 				"clay": "Draußen, Lehm, Sprünge und Brücke, 104 m",
-				"arena": "Teppich, Holzrampen und Steilwand, 146 m"
+				"arena": "Teppich, Holzrampen und Steilwand, 146 m",
+				"hangar": "Teppich, Doppelwelle und Steilwand, 139 m"
 			},
 			"cars": {
 				"trainer": {

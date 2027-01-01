@@ -336,13 +336,15 @@ const DATA := {
 				"club": "Circuit du club",
 				"hall": "Piste sur moquette",
 				"clay": "Piste en terre",
-				"arena": "Gymnase"
+				"arena": "Gymnase",
+				"hangar": "Hangar"
 			},
 			"trackHints": {
 				"club": "En extérieur, asphalte, 126 m",
 				"hall": "En salle, beaucoup de grip, couloirs étroits",
 				"clay": "Dehors, terre battue, sauts et pont, 104 m",
-				"arena": "Moquette, rampes en bois et mur incurvé, 146 m"
+				"arena": "Moquette, rampes en bois et mur incurvé, 146 m",
+				"hangar": "Moquette, double bosse et mur incurvé, 139 m"
 			},
 			"cars": {
 				"trainer": {

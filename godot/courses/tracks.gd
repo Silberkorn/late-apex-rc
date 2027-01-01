@@ -6,6 +6,7 @@ static var TRACKS: Dictionary[String, Track] = {
 	"hall": CarpetHall.CARPET_HALL,
 	"clay": ClayTrack.CLAY_TRACK,
 	"arena": SportsHall.SPORTS_HALL,
+	"hangar": Hangar.HANGAR,
 }
 static var TRACK_IDS: Array[String] = TRACKS.keys()
 
