@@ -137,6 +137,35 @@ func _teil_ergebnis() -> void:
 	_end()
 
 
+## Jede Strecke aus Fahrersicht, mit Ladezeit und Bildrate; zuletzt noch einmal in einer anderen Sprache
+func _teil_strecken() -> void:
+	for id: String in ["lot", "club", "hall", "clay", "arena", "hangar"]:
+		await _strecke(id)
+	I18n.set_language("en" if _args.sprache != "en" else "de")
+	await _strecke("club")
+	_end()
+
+
+func _strecke(id: String) -> void:
+	_app.store.update(func(d: Dictionary) -> void:
+		d.settings.freePlace = id
+		d.settings.raceTrack = id)
+	var from := Time.get_ticks_msec()
+	if id == "lot":
+		_app.drive_loop("rundkurs")
+	else:
+		_app.drive_race(-1, true)
+	var built := Time.get_ticks_msec()
+	await RenderingServer.frame_post_draw
+	var shown := Time.get_ticks_msec()
+	await _wait(1.5)
+	var frames := Engine.get_frames_drawn()
+	var began := Time.get_ticks_usec()
+	await _wait(2.0)
+	print("%s: gebaut %d ms, erstes Bild nach %d ms, %.0f Bilder/s" % [id, built - from, shown - from, (Engine.get_frames_drawn() - frames) * 1e6 / (Time.get_ticks_usec() - began)])
+	await _shot(id, 0.1)
+
+
 func _drive_until_menu(driver: Callable) -> void:
 	var at := {"s": 0.0}
 	for i: int in 60 * 200:

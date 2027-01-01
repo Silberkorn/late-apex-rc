@@ -152,3 +152,16 @@ export function prepare(root: THREE.Object3D, tag: string, brakeLight?: THREE.Ma
   });
   return { materials, instances: groups, silent };
 }
+
+/** Gezeichnete Bilder je Material. Daran erkennt der Export, welche Schilder Text in der eingestellten Sprache tragen. */
+export function pictures(root: THREE.Object3D): Map<string, string> {
+  const found = new Map<string, string>();
+  root.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    for (const m of [node.material].flat()) {
+      const image = (m as THREE.MeshStandardMaterial).map?.image as unknown;
+      if (!found.has(m.name) && image instanceof HTMLCanvasElement) found.set(m.name, image.toDataURL('image/png').split(',')[1]!);
+    }
+  });
+  return found;
+}

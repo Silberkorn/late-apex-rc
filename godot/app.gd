@@ -62,6 +62,8 @@ func _ready() -> void:
 	get_window().size_changed.connect(_scale_menus)
 	get_window().min_size = Vector2i(Vector2(900, 590) * DisplayServer.screen_get_scale())
 	_scale_menus()
+	for id: String in Tracks.TRACKS:
+		Landscape.prepare(Tracks.TRACKS[id])
 	home()
 	# Sonst landen Sterne und Bestzeiten beim falschen Fahrer.
 	if store.profiles.size() > 1:

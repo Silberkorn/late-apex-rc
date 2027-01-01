@@ -24,9 +24,21 @@ app.whenReady().then(async () => {
   for (const name of names) {
     if (!/^[a-zA-Z0-9_-]+$/.test(name)) throw new Error('Ungültiger Dateiname');
     const before = performance.now();
-    const { gltf, info } = await web.executeJavaScript('window.scene(' + JSON.stringify(name) + ')');
+    const { gltf, info, signs } = await web.executeJavaScript('window.scene(' + JSON.stringify(name) + ')');
     writeFileSync(join(out, name + '.glb'), glb(gltf));
-    writeFileSync(join(out, name + '.json'), info + '\n');
+    // Halme und Steine sind Millionen Zahlen: als Text lädt Godot daran über eine Sekunde.
+    const data = JSON.parse(info);
+    const floats = [];
+    let from = 0;
+    for (const group of data.instances) {
+      floats.push(Float32Array.from(group.data));
+      Object.assign(group, { from, count: group.data.length });
+      from += group.data.length;
+      delete group.data;
+    }
+    if (from) writeFileSync(join(out, name + '.bin'), Buffer.concat(floats.map((f) => Buffer.from(f.buffer))));
+    writeFileSync(join(out, name + '.json'), JSON.stringify(data) + '\n');
+    if (signs !== '{}') writeFileSync(join(out, name + '-schilder.json'), signs + '\n');
     console.log(name, Math.round(performance.now() - before), 'ms');
   }
   clearTimeout(zeit);

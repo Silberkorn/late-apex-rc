@@ -8,11 +8,13 @@ const SHADERS := "res://welt/schattierer/"
 const GRASS_HEIGHT := 0.06
 
 var _info: Dictionary
+var _signs: Dictionary
 var _done: Dictionary[String, Material] = {}
 
 
-func _init(info: Dictionary) -> void:
+func _init(info: Dictionary, signs: Dictionary = {}) -> void:
 	_info = info
+	_signs = signs
 
 
 static func shader(name: String) -> ShaderMaterial:
@@ -40,6 +42,13 @@ func _make(old: Material, i: Dictionary) -> Material:
 	var b := old as BaseMaterial3D
 	if b == null:
 		return old
+	if _signs.has(old.resource_name):
+		var picture := Image.new()
+		picture.load_png_from_buffer(Marshalls.base64_to_raw(_signs[old.resource_name]))
+		# glTF legt Bilder andersherum ab als die Zeichenfläche im Original.
+		picture.flip_y()
+		picture.generate_mipmaps()
+		b.albedo_texture = ImageTexture.create_from_image(picture)
 	if i.has("surface"):
 		return _ground(b, i)
 	if i.has("sway"):

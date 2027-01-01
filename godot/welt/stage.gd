@@ -21,7 +21,9 @@ func _ready() -> void:
 
 ## `place`: Strecke oder "lot". Was schon da ist, bleibt stehen, damit ein Neustart nicht ruckelt.
 func show_place(place: String, car: Car, extra: Node3D, stand: Track.Stand, view: float, top_target: Path = null, goal: Vec2 = null) -> void:
-	if place != _name:
+	# Mit der Sprache wechseln auch die Schilder.
+	var key := place + "/" + I18n.language
+	if key != _name:
 		if world:
 			world.queue_free()
 		world = ModelScene.new("welt-" + place)
@@ -30,7 +32,7 @@ func show_place(place: String, car: Car, extra: Node3D, stand: Track.Stand, view
 		if built_in:
 			built_in.visible = false
 		light.show_light(world.info.light)
-		_name = place
+		_name = key
 	if aids:
 		aids.queue_free()
 	aids = extra

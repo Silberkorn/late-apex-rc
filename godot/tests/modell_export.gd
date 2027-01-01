@@ -47,9 +47,14 @@ func _pruefen(name: String, spec: Dictionary = {}, autos: Array = []) -> void:
 		p.wahr(materialien.has(key), name + " Material fehlt " + key)
 	for key: String in info.silent:
 		p.wahr(netze.has(key), name + " ohne Schatten " + key)
+	var zahlen := FileAccess.get_file_as_bytes(basis + ".bin").size() / 4.0 if info.instances else 0.0
+	var summe := 0.0
 	for gruppe: Dictionary in info.instances:
+		p.gleich(gruppe.from, summe, name + " Lage der Zahlen")
+		summe += gruppe.count
 		p.wahr(netze.has(gruppe.name), name + " MultiMesh " + gruppe.name)
-		p.gleich(gruppe.data.size() % (16 if gruppe.color else 12), 0, name + " Matrix und Farbe")
+		p.gleich(int(gruppe.count) % (16 if gruppe.color else 12), 0, name + " Matrix und Farbe")
+	p.gleich(summe, zahlen, name + " Zahlen in der Binärdatei")
 	if spec:
 		p.gleich(info.body, spec.body, name + " Karosserie")
 		p.nahe(info.wheelRadius, spec.wheelRadius, 0.000001, name + " Radius")
