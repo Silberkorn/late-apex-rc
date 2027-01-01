@@ -33,7 +33,7 @@ const EDGE_MARGIN = 0.35;
 /** Mit `pedals` rücken Bremspunkte und Solltempo dorthin, wo sie bei begrenztem Gas und begrenzter Bremse liegen. */
 export function buildCircuit(track: Track, spec: CarSpec, pedals?: PedalLimits): Circuit {
   const center = buildTrackCenter(track);
-  const barriers = track.barriers ? new Barriers(track.barriers) : null;
+  const barriers = track.barriers ? new Barriers(track.barriers, track.highBarriers) : null;
   const land = track.terrain ? landscape(track.terrain, center) : null;
   // Kissen halten niemanden auf, die Ideallinie soll sie trotzdem meiden.
   const lineLimits = barriers && new Barriers([...track.barriers!, ...(track.terrain?.bumps ?? []).map((b) => ring(b.at, b.radius * 0.9))]);

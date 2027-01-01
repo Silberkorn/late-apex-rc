@@ -26,7 +26,10 @@ export class Barriers {
   private readonly segments: Segment[];
   private readonly cells = new Map<string, Segment[]>();
 
-  constructor(lines: Vec2[][]) {
+  private readonly high?: Barriers;
+
+  constructor(lines: Vec2[][], high?: Vec2[][]) {
+    if (high) this.high = new Barriers(high);
     this.segments = lines.flatMap((l) => l.slice(1).map((b, i) => ({ a: l[i]!, b })));
     for (const s of this.segments) {
       const [x0, x1] = [Math.min(s.a.x, s.b.x) - REACH, Math.max(s.a.x, s.b.x) + REACH].map((v) => Math.floor(v / CELL)) as [number, number];
@@ -70,7 +73,8 @@ export class Barriers {
     for (let i = 0; i < steps; i++) {
       car.update(dt / steps, input, surface, ground);
       // Wer hoch genug springt, fliegt über Bretter hinweg.
-      if (car.z - car.groundZ < HOP) impact = Math.max(impact, this.collide(car));
+      const solid = car.z - car.groundZ < HOP ? this : this.high;
+      if (solid) impact = Math.max(impact, solid.collide(car));
     }
     return impact;
   }

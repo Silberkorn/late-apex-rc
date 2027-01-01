@@ -18,9 +18,9 @@ Ein Fahrtrainer für RC-Autos im Maßstab 1:10, Onroad-Autos, Buggys und Monster
 | ![Die Lehmstrecke mit Sprüngen und Brücke](docs/images/de/race-clay.jpg) | ![Die Sporthalle mit Holzrampen](docs/images/de/race-arena.jpg) |
 | ![Auto wählen](docs/images/de/choose-car.jpg) | ![Strecke wählen](docs/images/de/choose-track.jpg) |
 
-- **Freies Fahren:** neun Pylonen-Übungen auf dem Parkplatz: sechs fürs rechtzeitige Zurücklenken, ein Oval und ein kleiner Rundkurs ohne Ende und Bremsen in eine Box. Dazu Fahren ohne Übung: auf dem Parkplatz oder auf einer der vier Strecken, mit einem Auto deiner Wahl.
-- **Rennstrecke:** Bremspunkte und Kurven auf vier Strecken: Asphalt, Teppich, Lehm mit Sprüngen und Brücke und eine Sporthalle mit Holzrampen und Steilwand. Erst geführt, dann nur mit Bremstafeln, dann frei. Ganze Runden oder eine Kurve einzeln.
-- **Autos:** ein Cup-Coupé und ein schneller Prototyp für Asphalt und Teppich, zwei Geländebuggys für Lehmstrecke und Sporthalle und ein Monster-Van, der überall fährt, beim Gasgeben steigt und umkippen kann.
+- **Freies Fahren:** neun Pylonen-Übungen auf dem Parkplatz: sechs fürs rechtzeitige Zurücklenken, ein Oval und ein kleiner Rundkurs ohne Ende und Bremsen in eine Box. Dazu Fahren ohne Übung: auf dem Parkplatz oder auf einer der fünf Strecken, mit einem Auto deiner Wahl.
+- **Rennstrecke:** Bremspunkte und Kurven auf fünf Strecken. Fahr auf Asphalt, Teppich oder Lehm mit Sprüngen und Brücke. In der Sporthalle warten Holzrampen, im Hangar eine rote Doppelwelle. Beide Hallen haben eine Steilwand. Erst geführt, dann nur mit Bremstafeln, dann frei. Ganze Runden oder eine Kurve einzeln.
+- **Autos:** ein Cup-Coupé und ein schneller Prototyp für Asphalt und Teppich, zwei Geländebuggys für Lehmstrecke, Sporthalle und Hangar und ein Monster-Van, der überall fährt, beim Gasgeben steigt und umkippen kann.
 - **Streckenposten:** Die Leertaste stellt das Auto jederzeit dort auf die Strecke zurück, wo es gefahren oder abgeflogen ist. Nach einem Unfall geht das auch mit einem Knopf am Sender.
 - **Deine Fernsteuerung:** jede, die sich am USB-Anschluss als Gamecontroller meldet. [Welche gehen?](docs/fernsteuerungen.md) Bitte [melde uns deine](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml). Expo für die Lenkung und EPA für Lenkung, Gas und Bremse stellst du in der App ein.
 - **Fahrer:** Jeder hat eigene Sterne, Bestzeiten und Einstellungen. Expo und EPA lassen sich je Auto speichern.
@@ -95,7 +95,7 @@ Die Fahrzeugwerte sind plausibel gewählt, nicht an einem echten Auto gemessen. 
 
 Die Teppichstrecke ist einer echten Vereinshalle nachgebaut, nach einem Ultraweitwinkelfoto. Maßstab und Fahrtrichtung sind geschätzt.
 
-Die Lehmstrecke hat eine echte Strecke als Vorbild. Der Verlauf ist aus einem Foto abgeleitet, Höhen und Sprünge sind geschätzt. Die Sporthalle ist nach einem Video gebaut, auch ihre Maße sind geschätzt. Die Werte der Buggys und ihr Verhalten in der Luft sind ebenfalls Annahmen.
+Die Lehmstrecke hat eine echte Strecke als Vorbild. Der Verlauf ist aus einem Foto abgeleitet, Höhen und Sprünge sind geschätzt. Die Sporthalle ist nach einem Video gebaut, auch ihre Maße sind geschätzt. Der Hangar ist aus Standbildern rekonstruiert. Die Maße sind geschätzt und Teile des Innenfelds ergänzt. Die Werte der Buggys und ihr Verhalten in der Luft sind ebenfalls Annahmen.
 
 ## Mitmachen
 

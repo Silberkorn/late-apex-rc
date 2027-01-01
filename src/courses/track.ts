@@ -24,6 +24,8 @@ export interface Track {
   cars: readonly [CarId, ...CarId[]];
   /** Feste Banden als Linienzüge; ohne Angabe ist die Strecke offen. */
   barriers?: Vec2[][];
+  /** Teilmenge der Banden, die auch ein springendes Auto aufhalten (Hallenwände). */
+  highBarriers?: Vec2[][];
   /** Nur im Gelände: Höhen, Sprünge, Brücke */
   terrain?: Terrain;
 }
@@ -39,8 +41,8 @@ export interface Tabletop {
 }
 
 /**
- * Gerade Steilwand, über die die Strecke führt. Ihr Fuß verläuft in Fahrtrichtung von `from` nach `to`
- * auf der Höhe `base`, sie steigt nach rechts an. `depth` ist die Breite im Grundriss.
+ * Gerade Steilwand, über die die Strecke führt. Ihr Fuß verläuft von `from` nach `to`
+ * auf der Höhe `base`, sie steigt rechts davon an. `depth` ist die Breite im Grundriss.
  */
 export interface Bank {
   from: Vec2;
@@ -48,6 +50,8 @@ export interface Bank {
   base: number;
   depth: number;
   height: number;
+  /** Viertelrohr statt der unten ausgerundeten Platte */
+  quarterPipe?: boolean;
   /** Balken quer über die Bahn bis auf die Wand: von wo er kommt und wie weit er hinaufreicht, m */
   divider: { from: Vec2; up: number };
 }
