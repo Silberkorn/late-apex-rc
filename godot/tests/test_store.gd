@@ -1,0 +1,146 @@
+## Fahrer und Spielstände aus tests/storage.test.ts und tests/profiles.test.ts. Alles im Arbeitsspeicher oder in einem eigenen Ordner.
+extends Pruefung
+
+const PAD := "Beispielsender (Vendor: 0000 Product: 0000)"
+const BEFORE := {"version": 1, "calibrations": {"A": {"any": 1}}, "expo": {"A": 0.3}, "epa": {"A": {"gas": 0.6}}, "stars": {"a/full": 3, "b/full": 2},
+	"bestLaps": {"club/stock": 15}, "settings": {"language": "fr", "muted": true}}
+
+
+func _memory(items: Dictionary = {}) -> Store.Backend:
+	var b := Store.Backend.new()
+	for k: String in items:
+		b.items[k] = items[k] if items[k] is String else JSON.stringify(items[k])
+	return b
+
+
+func _json(b: Store.Backend, key: String) -> Variant:
+	return JSON.parse_string(b.get_item(key))
+
+
+func _teil(ist: Dictionary, soll: Dictionary, text: String) -> void:
+	for k: String in soll:
+		if soll[k] is Dictionary and not soll[k].is_empty():
+			_teil(ist[k], soll[k], text + "." + k)
+		else:
+			aehnlich(ist[k], soll[k], 0.0, text + "." + k)
+
+
+func test_spielstand_aus_0_2_2_wird_vollstaendig_gelesen() -> void:
+	var soll: Dictionary = daten("spielstand")
+	var store := Store.new(_memory(soll.speicher))
+	gleich(store.profile().name, "Ben", "gewählter Fahrer")
+	gleich([store.stars_of("1"), store.stars_of("2")], [int(soll.starsOf["1"]), int(soll.starsOf["2"])], "Sterne")
+	store.select_profile("1")
+	aehnlich(store.data, soll.speicher["rc-fahrtrainer"], 0.0, "alle Daten des ersten Fahrers")
+	var own := store.setup(PAD, "club")
+	reihe([own.expo, own.epa.left, own.epa.right, own.epa.gas], [0.35, 0.8, 0.8, 1], 0.0, "eigene Werte eines Autos")
+	reihe([store.setup(PAD, "stock").expo, store.setup(PAD, "stock").epa.brake], [0.2, 0.5], 0.0, "gemeinsame Werte")
+	wahr(not store.record_lap("club/stock", 15.5), "langsamer ist keine Bestzeit")
+	wahr(store.record_lap("club/stock", 15.3), "schneller schon")
+
+
+func test_aeltere_staende_und_ton() -> void:
+	var s: Dictionary = Store.new(_memory({"rc-fahrtrainer": {"version": 1, "settings": {"muted": true}}})).data.settings
+	gleich([s.muted, s.language, s.sounds], [true, "de", {"voice": true, "signals": true, "car": true}], "Stand aus 0.1.1")
+	gleich(Store.new(_memory()).data.settings.language, null, "neu: Sprache des Systems")
+	var old := Store.new(_memory({"rc-fahrtrainer": {"version": 1, "bestLaps": {"hall/club": 11.2}, "settings": {"raceCar": "club", "raceTrack": "hall"}}})).data
+	gleich(Garage.pick_car(Tracks.TRACKS[old.settings.raceTrack].cars, old.settings.raceCars.get("hall"), old.settings.raceCar), "club", "Auto aus 0.1.2")
+
+
+func test_fahrer_sind_getrennt_sender_gemeinsam() -> void:
+	var b := _memory({"rc-fahrtrainer": BEFORE})
+	var store := Store.new(b)
+	_teil(store.data, BEFORE, "erster Fahrer")
+	gleich(b.items.size(), 1, "nichts verändert")
+	store.add_profile("es")
+	store.rename_profile("  Zweiter  ")
+	gleich([store.data.stars, store.data.expo, store.data.settings.language, store.data.settings.muted], [{}, {}, "es", false], "fängt von vorn an")
+	store.record_stars("a", "full", 1)
+	store.update(func(d: Dictionary) -> void: d.calibrations.B = {"any": 1})
+	var again := Store.new(b)
+	gleich(again.profile(), {"id": "2", "name": "Zweiter"}, "gemerkt")
+	gleich([again.stars_of("1"), again.stars_of("2")], [5, 1], "Sterne getrennt")
+	again.select_profile("1")
+	_teil(again.data, {"stars": BEFORE.stars, "calibrations": {"A": {"any": 1}, "B": {"any": 1}}}, "erster Fahrer")
+	_teil(_json(b, "rc-fahrtrainer"), {"version": 1, "stars": BEFORE.stars}, "auf der Platte")
+
+
+func test_loeschen_und_grenzen() -> void:
+	var b := _memory({"rc-fahrtrainer": BEFORE})
+	var store := Store.new(b)
+	store.remove_profile()
+	gleich(store.profiles.size(), 1, "erster bleibt")
+	store.add_profile("de")
+	store.record_stars("a", "full", 3)
+	store.remove_profile()
+	gleich([store.current, b.items.has("rc-fahrtrainer/2")], ["1", false], "ganz gelöscht")
+	store.add_profile("de")
+	gleich(Store.new(b).data.stars, {}, "neuer Fahrer ohne alte Sterne")
+	for i: int in 20:
+		store.add_profile("de")
+	gleich(store.profiles.size(), Store.MAX_PROFILES, "höchstens acht")
+	store.rename_profile("x".repeat(99))
+	gleich(store.profile().name.length(), Store.MAX_NAME, "Länge des Namens")
+
+
+func test_beschaedigt_und_unbekannt() -> void:
+	for list: String in ["{kaputt", "null", '{"list":[null,{"id":5}],"current":"9"}', "[]"]:
+		var s := Store.new(_memory({"rc-fahrtrainer": BEFORE, "rc-fahrtrainer/profiles": list}))
+		gleich([s.current, s.stars_of("1")], ["1", 5], "Liste " + list)
+	gleich(Store.new(_memory({"rc-fahrtrainer": "{kaputt"})).data.stars, {}, "unlesbar")
+	var newer := {"version": 2, "neu": true}
+	var b := _memory({"rc-fahrtrainer": newer})
+	var store := Store.new(b)
+	store.record_stars("a", "full", 3)
+	store.add_profile("de")
+	store.update(func(d: Dictionary) -> void: d.calibrations.A = {"any": 1})
+	aehnlich(_json(b, "rc-fahrtrainer"), newer, 0.0, "neueres Format bleibt")
+	b = _memory({"rc-fahrtrainer": BEFORE, "rc-fahrtrainer/profiles": "{kaputt", "rc-fahrtrainer/2": BEFORE})
+	store = Store.new(b)
+	store.add_profile("de")
+	gleich(store.profile().id, "3", "Nummer nicht doppelt")
+	aehnlich(_json(b, "rc-fahrtrainer/2"), BEFORE, 0.0, "fremder Stand bleibt")
+
+
+func test_expo_und_epa_je_auto() -> void:
+	var b := _memory({"rc-fahrtrainer": BEFORE})
+	var store := Store.new(b)
+	var own := Setup.new(0.0)
+	own.epa.left = 0.8
+	store.save_setup("A", "stock", own)
+	var again := Store.new(b)
+	gleich([again.has_own_setup("A", "stock"), again.has_own_setup("A", "club"), again.has_own_setup("B", "stock")], [true, false, false], "nur dieses Auto")
+	gleich([again.setup("A", "stock").expo, again.setup("A", "stock").epa.left], [0.0, 0.8], "eigene Werte")
+	gleich([again.setup("A", "club").expo, again.setup("A").epa.gas], [0.3, 0.6], "gemeinsame Werte")
+	again.clear_setup("A", "stock")
+	gleich(again.setup("A", "stock").expo, 0.3, "wieder gemeinsam")
+	again.add_profile("de")
+	gleich(again.setup("A", "stock").expo, 0.0, "gehört zum Fahrer")
+
+
+func test_ordner_auf_der_platte() -> void:
+	var folder := OS.get_cache_dir().path_join("late-apex-test-%d" % OS.get_process_id())
+	var store := Store.new(SaveFolder.new(folder))
+	store.record_stars("a", "full", 2)
+	store.add_profile("fr")
+	store.record_lap("club/stock", 12.5)
+	var again := Store.new(SaveFolder.new(folder))
+	gleich([again.current, again.data.bestLaps["club/stock"], again.stars_of("1")], ["2", 12.5, 2], "nach dem Neustart")
+	again.remove_profile()
+	gleich(again.stars_of("1"), 2, "erster bleibt")
+	gleich(DirAccess.get_files_at(folder).size(), 2, "keine Reste")
+	for f: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(f))
+	DirAccess.remove_absolute(folder)
+
+
+func test_update_hinweis() -> void:
+	var tags := func(...names: Array) -> Array: return names.map(func(n: String) -> Dictionary: return {"tag_name": n})
+	gleich(UpdateCheck.newer_version(tags.call("v0.1.2", "v0.1.10", "v0.1.9"), "0.1.2"), "0.1.10", "zweistellig")
+	gleich(UpdateCheck.newer_version(tags.call("v1.0.0"), "0.9.9"), "1.0.0", "neue Hauptversion")
+	gleich(UpdateCheck.newer_version(tags.call("v0.1.2", "v0.1.1"), "0.1.2"), "", "gleich oder älter")
+	gleich(UpdateCheck.newer_version([{"tag_name": "v9.0.0", "draft": true}], "0.1.2"), "", "Entwurf")
+	gleich(UpdateCheck.newer_version([null, {}, {"tag_name": "v9.0.0/../x"}, {"tag_name": 7}], "0.1.2"), "", "Unsinn")
+	for answer: Variant in [null, {}, "x", {"message": "rate limit"}]:
+		gleich(UpdateCheck.newer_version(answer, "0.1.2"), "", "Antwort %s" % answer)
+	gleich(UpdateCheck.download_page("0.2.0"), "https://github.com/Silberkorn/late-apex-rc/releases/tag/v0.2.0", "eigene Seite")
