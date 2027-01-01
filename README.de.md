@@ -49,7 +49,7 @@ Auspacken und im Ordner LateApexRC öffnen. Installieren musst du nichts.
 
 Das ist eine Public Beta. Seit 0.2.4 läuft die App mit der Spiel-Engine Godot. Diese Fassung lief bisher nur auf einem Mac mit Apple-Chip. **Windows, Linux und Intel-Mac sind ungetestet**, Rückmeldungen sind sehr willkommen. Startet sie bei dir nicht, gibt es weiterhin [0.2.2](https://github.com/Silberkorn/late-apex-rc/releases/tag/v0.2.2).
 
-**Du hattest 0.2.2 oder älter?** Beim ersten Start übernimmt die App Sterne, Bestzeiten, Fahrer und Einstellungen vom selben Computer. Nur die Fernsteuerung musst du einmal neu einrichten. Die alten Daten bleiben liegen. Auf dem Mac ersetzt du die alte App durch die neue.
+**Du hattest 0.2.2 oder älter?** Schließ zuerst die alte App. Beim ersten Start übernimmt die App Sterne, Bestzeiten, Fahrer und Einstellungen vom selben Computer. Nur die Fernsteuerung musst du einmal neu einrichten. Die alten Daten bleiben liegen. Auf dem Mac ersetzt du die alte App durch die neue.
 
 Die Pakete sind nicht mit einem Entwicklerzertifikat signiert. Beim ersten Start warnt deshalb das System:
 

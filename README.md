@@ -49,7 +49,7 @@ Unpack it and open LateApexRC in the folder. There is nothing to install.
 
 This is a public beta. Since 0.2.4 the app runs on the Godot engine. So far this version has been run only on a Mac with Apple chip. **Windows, Linux and Intel Macs are untested**, so reports are very welcome. If it does not start, [0.2.2](https://github.com/Silberkorn/late-apex-rc/releases/tag/v0.2.2) is still available.
 
-**Coming from 0.2.2 or older?** On its first start the app takes over your stars, best laps, drivers and settings from the same computer. Only the transmitter has to be set up once more. The old data stays where it is. On a Mac, replace the old app with the new one.
+**Coming from 0.2.2 or older?** Close the old app first. On its first start the app takes over your stars, best laps, drivers and settings from the same computer. Only the transmitter has to be set up once more. The old data stays where it is. On a Mac, replace the old app with the new one.
 
 The builds are not signed with a developer certificate, so your system will warn you on first start:
 

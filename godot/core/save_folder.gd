@@ -60,6 +60,9 @@ func adopt(old_folder: String = old_app_folder()) -> bool:
 			json.data.calibrations = {}
 			text = JSON.stringify(json.data, "", false, true)
 		set_item(key, text)
+		# Platte voll oder keine Rechte: Die Merkdatei bleibt, der nächste Start beginnt von vorn.
+		if get_item(key) != text:
+			return false
 	DirAccess.remove_absolute(started)
 	return true
 

@@ -185,6 +185,22 @@ func test_beschaedigter_speicher_bringt_nichts_zum_absturz() -> void:
 	wahr(true, "durchgelaufen")
 
 
+func test_gesperrte_datei_ergibt_keinen_halben_stand() -> void:
+	# Rechte zum Sperren gibt es nur auf Mac und Linux.
+	if OS.get_name() == "Windows":
+		return
+	var ordner := _leerer_ordner("gesperrt")
+	DirAccess.make_dir_recursive_absolute(ordner)
+	for name: String in DirAccess.get_files_at(ALT):
+		DirAccess.copy_absolute(ALT.path_join(name), ordner.path_join(name))
+	var gesperrt := ordner.path_join(Array(DirAccess.get_files_at(ordner)).filter(func(f: String) -> bool: return f.ends_with(".log"))[0])
+	FileAccess.set_unix_permissions(gesperrt, 0)
+	var folder := SaveFolder.new(_leerer_ordner("nach-sperre"))
+	wahr(not folder.adopt(ordner), "nichts übernommen")
+	FileAccess.set_unix_permissions(gesperrt, FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER)
+	wahr(folder.adopt(ordner), "nächster Start klappt")
+
+
 func test_snappy() -> void:
 	# Beispiele: Text, Kopie mit Überlappung, zu weiter Rückgriff
 	gleich(LevelDb.unsnap(PackedByteArray([3, 8, 97, 98, 99])).get_string_from_ascii(), "abc", "nur Text")

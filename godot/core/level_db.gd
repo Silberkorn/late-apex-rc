@@ -50,8 +50,14 @@ class Cursor extends RefCounted:
 static func local_storage(folder: String, origin: String = "file://") -> Dictionary[String, String]:
 	var db := LevelDb.new()
 	for name: String in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
-		var bytes := FileAccess.get_file_as_bytes(folder.path_join(name)) if name.get_extension() in ["log", "ldb", "sst"] else PackedByteArray()
-		if bytes.is_empty() or bytes.size() > MAX_SIZE:
+		if name.get_extension() not in ["log", "ldb", "sst"]:
+			continue
+		var bytes := FileAccess.get_file_as_bytes(folder.path_join(name))
+		# Lieber gar nichts als ein alter oder halber Stand: Der nächste Start versucht es noch einmal.
+		if bytes.is_empty() and FileAccess.get_open_error() != OK:
+			push_warning("Der alte Spielstand lässt sich gerade nicht lesen.")
+			return {}
+		if bytes.size() > MAX_SIZE:
 			continue
 		if name.get_extension() == "log":
 			db._read_log(bytes)
@@ -145,7 +151,7 @@ func _read_table(bytes: PackedByteArray) -> void:
 func _block(bytes: PackedByteArray, handle: Cursor) -> PackedByteArray:
 	var from := handle.varint()
 	var length := handle.varint()
-	if not handle.ok or from < 0 or length < 0 or from + length >= bytes.size():
+	if not handle.ok or from < 0 or length < 0 or from >= bytes.size() or length >= bytes.size() - from:
 		return PackedByteArray()
 	var raw := bytes.slice(from, from + length)
 	match bytes[from + length]:
