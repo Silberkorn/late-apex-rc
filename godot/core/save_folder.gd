@@ -37,25 +37,25 @@ func remove_item(key: String) -> void:
 
 ## Übernimmt beim ersten Start den Stand der bisherigen App. Deren Dateien bleiben, wie sie sind.
 ## Die Fernsteuerung muss man einmal neu einrichten: Godot zählt Achsen anders, alte Werte würden falsch lenken.
-func adopt(old_file: String = old_app_file()) -> bool:
+func adopt(old_folder: String = old_app_folder()) -> bool:
 	var started := _folder.path_join("uebernahme-laeuft")
 	# Jeder eigene Stand zählt, auch wenn der erste Fahrer noch nichts gespeichert hat. Nur eine abgebrochene Übernahme beginnt neu.
 	var has_own := Array(DirAccess.get_files_at(_folder)).any(func(f: String) -> bool: return f.ends_with(".json"))
-	if (has_own and not FileAccess.file_exists(started)) or not FileAccess.file_exists(old_file):
+	if (has_own and not FileAccess.file_exists(started)) or not DirAccess.dir_exists_absolute(old_folder):
 		return false
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(old_file)) != OK or not json.data is Dictionary:
-		push_warning("Der Stand der bisherigen App ist nicht lesbar.")
+	var found := LevelDb.local_storage(old_folder)
+	for key: String in found.keys():
+		if key != Store.KEY and not key.begins_with(Store.KEY + "/"):
+			found.erase(key)
+	if found.is_empty():
 		return false
-	var found: Dictionary = json.data
 	var mark := FileAccess.open(started, FileAccess.WRITE)
 	if not mark:
 		return false
 	mark.close()
+	var json := JSON.new()
 	for key: String in found:
-		var text: Variant = found[key]
-		if not text is String or not (key == Store.KEY or key.begins_with(Store.KEY + "/")):
-			continue
+		var text := found[key]
 		if json.parse(text) == OK and json.data is Dictionary and json.data.has("calibrations"):
 			json.data.calibrations = {}
 			text = JSON.stringify(json.data, "", false, true)
@@ -64,5 +64,5 @@ func adopt(old_file: String = old_app_file()) -> bool:
 	return true
 
 
-static func old_app_file() -> String:
-	return OS.get_config_dir().path_join("rc-fahrtrainer/spielstand.json")
+static func old_app_folder() -> String:
+	return OS.get_config_dir().path_join("rc-fahrtrainer/Local Storage/leveldb")

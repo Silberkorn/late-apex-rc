@@ -19,6 +19,7 @@ for d in "$HOME/Library/Application Support/Godot" "$HOME/godot"; do
   ln -s "$VORLAGEN" "$d/export_templates/$VERSION"
 done
 
+APP="$(sed -n 's/^config\/version="\(.*\)"/\1/p' godot/project.godot)"
 OUT="$PWD/release/godot"
 mkdir -p "$OUT"
 "$GODOT" --headless --path godot --import > "$TMP/import.log" 2>&1 || { cat "$TMP/import.log"; exit 1; }
@@ -32,8 +33,7 @@ for ziel in "$@"; do
   "$GODOT" --headless --path godot --export-release "$ziel" "$ordner/$datei" > "$TMP/$ziel.log" 2>&1 || { cat "$TMP/$ziel.log"; exit 1; }
   if [ ! -s "$ordner/$datei" ] || grep -q "^ERROR\|SCRIPT ERROR" "$TMP/$ziel.log"; then cat "$TMP/$ziel.log"; exit 1; fi
   cp LICENSE THIRD-PARTY.md "$ordner/"
-  # Ohne Versionsnummer, sonst verwechselt man sie mit der bisherigen App.
-  paket="$OUT/LateApexRC-Godot-Test-$ziel"
+  paket="$OUT/LateApexRC-$APP-$ziel"
   rm -f "$paket.zip" "$paket.tar.gz"
   if [ "$ziel" = mac ]; then
     # ditto erhält Signatur und Rechte der App.

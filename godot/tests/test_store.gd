@@ -146,52 +146,79 @@ func test_update_hinweis() -> void:
 	gleich(UpdateCheck.download_page("0.2.0"), "https://github.com/Silberkorn/late-apex-rc/releases/tag/v0.2.0", "eigene Seite")
 
 
-func test_uebernahme_aus_der_bisherigen_app() -> void:
-	var ordner := "user://pruefung-uebernahme"
-	var alt := "user://pruefung-alt.json"
+## Echter Speicher einer Electron-App, in drei Läufen 300-mal überschrieben, mit gelöschten Schlüsseln, Umlauten und Sonderzeichen
+const ALT := "res://tests/daten/alter-speicher"
+
+
+func _leerer_ordner(name: String) -> String:
+	var ordner := "user://pruefung-" + name
 	for f: String in DirAccess.get_files_at(ordner) if DirAccess.dir_exists_absolute(ordner) else PackedStringArray():
 		DirAccess.remove_absolute(ordner.path_join(f))
-	var browser := "Beispielsender Extra (Vendor: 1209 Product: 4F54)"
-	var eins := {"version": 1, "calibrations": {browser: {"any": 1}}, "expo": {browser: 0.3}, "carSetups": {"club/" + browser: {"expo": 0.5, "epa": {"gas": 0.7}}}, "stars": {"a/full": 3}, "bestLaps": {"club/stock": 15}, "settings": {"language": "fr"}}
-	var inhalt := JSON.stringify({"rc-fahrtrainer": JSON.stringify(eins), "rc-fahrtrainer/2": JSON.stringify({"version": 1, "stars": {"a/full": 2}}),
-		"rc-fahrtrainer/profiles": JSON.stringify({"current": "2", "list": [{"id": "1", "name": "A"}, {"id": "2", "name": "B"}]}), "fremd": "x"})
-	var datei := FileAccess.open(alt, FileAccess.WRITE)
-	datei.store_string(inhalt)
-	datei.close()
-	var folder := SaveFolder.new(ordner)
-	wahr(folder.adopt(alt), "übernommen")
+	return ordner
+
+
+func test_alter_speicher_wird_gelesen() -> void:
+	var items := LevelDb.local_storage(ALT)
+	var keys := items.keys()
+	keys.sort()
+	gleich(keys, ["rc-fahrtrainer", "rc-fahrtrainer/2", "rc-fahrtrainer/profiles", "weg"], "Schlüssel, der gelöschte Fahrer 3 fehlt")
+	var main: Dictionary = JSON.parse_string(items["rc-fahrtrainer"])
+	gleich([main.bestLaps["club/stock"], main.stars.size()], [15.0, 12], "neuester Stand")
+	gleich(JSON.parse_string(items["rc-fahrtrainer/profiles"]).list[1].name, "Zoë ★", "Sonderzeichen")
+	gleich(LevelDb.local_storage("user://gibt-es-nicht"), {}, "kein Ordner")
+
+
+func test_beschaedigter_speicher_bringt_nichts_zum_absturz() -> void:
+	var ordner := _leerer_ordner("kaputt")
+	DirAccess.make_dir_recursive_absolute(ordner)
+	for name: String in DirAccess.get_files_at(ALT):
+		var bytes := FileAccess.get_file_as_bytes(ALT.path_join(name))
+		for schritt: int in range(3, bytes.size(), 41):
+			for art: int in 2:
+				var kaputt := bytes.slice(0, schritt) if art == 0 else bytes.duplicate()
+				if art == 1:
+					kaputt[schritt] = 255 - kaputt[schritt]
+				var datei := FileAccess.open(ordner.path_join(name), FileAccess.WRITE)
+				datei.store_buffer(kaputt)
+				datei.close()
+				LevelDb.local_storage(ordner)
+	wahr(true, "durchgelaufen")
+
+
+func test_snappy() -> void:
+	# Beispiele: Text, Kopie mit Überlappung, zu weiter Rückgriff
+	gleich(LevelDb.unsnap(PackedByteArray([3, 8, 97, 98, 99])).get_string_from_ascii(), "abc", "nur Text")
+	gleich(LevelDb.unsnap(PackedByteArray([9, 4, 97, 98, 9, 2])), PackedByteArray(), "Länge stimmt nicht")
+	gleich(LevelDb.unsnap(PackedByteArray([8, 4, 97, 98, 22, 2, 0])).get_string_from_ascii(), "abababab", "Kopie überlappt")
+	gleich(LevelDb.unsnap(PackedByteArray([8, 4, 97, 98, 22, 9, 0])), PackedByteArray(), "Rückgriff vor den Anfang")
+
+
+func test_uebernahme_aus_der_bisherigen_app() -> void:
+	var folder := SaveFolder.new(_leerer_ordner("uebernahme"))
+	wahr(folder.adopt(ALT), "übernommen")
 	var store := Store.new(folder)
-	gleich([store.profile().name, store.stars_of("1"), store.stars_of("2")], ["B", 3, 2], "Fahrer und Sterne")
+	gleich(store.profile().name, "Zoë ★", "gewählter Fahrer")
 	store.select_profile("1")
-	gleich([store.data.bestLaps["club/stock"], store.data.calibrations], [15.0, {}], "Bestzeit bleibt, Sender neu einrichten")
+	gleich([store.profile().name, store.data.bestLaps["club/stock"], store.data.calibrations], ["Jürgen", 15.0, {}], "Bestzeit bleibt, Sender neu einrichten")
+	wahr(not folder.get_item("weg"), "fremde Schlüssel bleiben weg")
+	store.record_stars("neu", "full", 3)
+	folder = SaveFolder.new("user://pruefung-uebernahme")
+	wahr(not folder.adopt(ALT), "nur beim ersten Mal")
+	gleich(Store.new(folder).data.stars["neu/full"], 3.0, "neue Sterne bleiben")
+	# Abbruch mitten in der Übernahme: Der nächste Start fängt sie von vorn an.
+	FileAccess.open("user://pruefung-uebernahme/uebernahme-laeuft", FileAccess.WRITE).close()
+	wahr(folder.adopt(ALT), "abgebrochene Übernahme beginnt neu")
+	wahr(not folder.adopt(ALT), "danach ist sie fertig")
+
+
+func test_expo_gehoert_zum_geraet_auch_bei_anderem_namen() -> void:
+	var browser := "Beispielsender Extra (Vendor: 1209 Product: 4F54)"
+	var store := Store.new(_memory({"rc-fahrtrainer": {"version": 1, "expo": {browser: 0.3}, "carSetups": {"club/" + browser: {"expo": 0.5, "epa": {"gas": 0.7}}}}}))
 	var godot := "Beispielsender (Vendor: 1209 Product: 4f54)"
 	reihe([store.setup(godot).expo, store.setup(godot, "club").expo, store.setup(godot, "club").epa.gas], [0.3, 0.5, 0.7], 0.0, "Expo und EPA desselben Geräts")
 	gleich(store.setup("Anderer (Vendor: 1209 Product: 0001)").expo, 0.0, "anderes Gerät")
 	store.clear_setup(godot, "club")
 	wahr(not store.has_own_setup(godot, "club"), "eigene Werte gelöscht")
-	gleich(FileAccess.get_file_as_string(alt), inhalt, "alte Datei unverändert")
-	wahr(not folder.adopt(alt), "nur beim ersten Mal")
-
-
-func test_uebernahme_nur_einmal_auch_ohne_ersten_fahrer() -> void:
-	var ordner := "user://pruefung-uebernahme-2"
-	var alt := "user://pruefung-alt-2.json"
-	for f: String in DirAccess.get_files_at(ordner) if DirAccess.dir_exists_absolute(ordner) else PackedStringArray():
-		DirAccess.remove_absolute(ordner.path_join(f))
-	var datei := FileAccess.open(alt, FileAccess.WRITE)
-	datei.store_string(JSON.stringify({"rc-fahrtrainer/2": JSON.stringify({"version": 1, "stars": {"a/full": 1}}),
-		"rc-fahrtrainer/profiles": JSON.stringify({"current": "2", "list": [{"id": "1", "name": ""}, {"id": "2", "name": "Mia"}]})}))
-	datei.close()
-	var folder := SaveFolder.new(ordner)
-	wahr(folder.adopt(alt), "übernommen")
-	Store.new(folder).record_stars("a", "full", 3)
-	folder = SaveFolder.new(ordner)
-	wahr(not folder.adopt(alt), "kein zweites Mal")
-	gleich(Store.new(folder).stars_of("2"), 3, "neue Sterne bleiben")
-	# Abbruch mitten in der Übernahme: Der nächste Start fängt sie von vorn an.
-	FileAccess.open(ordner.path_join("uebernahme-laeuft"), FileAccess.WRITE).close()
-	wahr(folder.adopt(alt), "abgebrochene Übernahme beginnt neu")
-	wahr(not folder.adopt(alt), "danach ist sie fertig")
 
 
 func test_ergebnis_der_update_suche() -> void:
