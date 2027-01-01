@@ -24,6 +24,10 @@ Then open `godot/` in the editor or run `godot --path godot`. That uses the real
 godot --path godot res://proben/rundgang.tscn -- bilder=/some/folder sprache=en teil=menue
 ```
 
+## Packages
+
+`VORLAGEN=/path/to/templates GODOT=/path/to/godot tools/godot/pakete.sh [mac] [windows] [linux]` builds into `release/godot`. `VORLAGEN` is the unpacked `templates` folder of the official export templates for exactly the same Godot version. Settings are in `export_presets.cfg`.
+
 ## Where things go
 
 `src/<folder>/<fileName>.ts` becomes `godot/<folder>/<file_name>.gd`, `tests/<name>.test.ts` becomes `godot/tests/test_<name>.gd`. `render` becomes `welt`. So the original of every file is easy to find.

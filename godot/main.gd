@@ -6,6 +6,7 @@ var _app := App.new()
 
 func _ready() -> void:
 	add_child(_app)
+	_size_window()
 	var request := HTTPRequest.new()
 	request.timeout = UpdateCheck.TIMEOUT
 	add_child(request)
@@ -16,3 +17,14 @@ func _ready() -> void:
 			if version:
 				_app.announce_version(version))
 	request.request(UpdateCheck.RELEASES)
+
+
+## So groß wie das Fenster der bisherigen App. Godot zählt Bildpunkte, deshalb mal Skalierung.
+func _size_window() -> void:
+	var w := get_window()
+	# Eine Größe aus der Befehlszeile gilt.
+	if OS.get_cmdline_args().has("--resolution") or w.mode != Window.MODE_WINDOWED:
+		return
+	var free := DisplayServer.screen_get_usable_rect(w.current_screen)
+	w.size = Vector2i(Vector2(1440, 900) * Look.screen_scale()).min(free.size).max(w.min_size)
+	w.position = free.position + Vector2i(Vector2(free.size - w.size) * 0.5)
