@@ -1,7 +1,7 @@
 ## Einspurmodell mit gesättigten Reifen und Reibungskreis. Koordinaten: x nach
 ## rechts, y vom Fahrerstand weg, Winkel gegen den Uhrzeigersinn.
 class_name Car
-extends RefCounted
+extends Vec2
 
 const GRAVITY := CarSpec.GRAVITY
 const STEP := 0.001
@@ -40,8 +40,6 @@ const BAR_DENT := 0.02
 const SHOULDER := 0.66
 
 var spec: CarSpec
-var x := 0.0
-var y := 0.0
 ## Fortlaufend gezählt, damit Drehungen über 180 Grad messbar bleiben.
 var heading := 0.0
 ## Geschwindigkeit längs/quer zum Auto
@@ -109,6 +107,7 @@ var _sideways := 0.0
 
 
 func _init(car_spec: CarSpec) -> void:
+	super(0.0, 0.0)
 	spec = car_spec
 
 
