@@ -171,3 +171,24 @@ func test_uebernahme_aus_der_bisherigen_app() -> void:
 	wahr(not store.has_own_setup(godot, "club"), "eigene Werte gelöscht")
 	gleich(FileAccess.get_file_as_string(alt), inhalt, "alte Datei unverändert")
 	wahr(not folder.adopt(alt), "nur beim ersten Mal")
+
+
+func test_uebernahme_nur_einmal_auch_ohne_ersten_fahrer() -> void:
+	var ordner := "user://pruefung-uebernahme-2"
+	var alt := "user://pruefung-alt-2.json"
+	for f: String in DirAccess.get_files_at(ordner) if DirAccess.dir_exists_absolute(ordner) else PackedStringArray():
+		DirAccess.remove_absolute(ordner.path_join(f))
+	var datei := FileAccess.open(alt, FileAccess.WRITE)
+	datei.store_string(JSON.stringify({"rc-fahrtrainer/2": JSON.stringify({"version": 1, "stars": {"a/full": 1}}),
+		"rc-fahrtrainer/profiles": JSON.stringify({"current": "2", "list": [{"id": "1", "name": ""}, {"id": "2", "name": "Mia"}]})}))
+	datei.close()
+	var folder := SaveFolder.new(ordner)
+	wahr(folder.adopt(alt), "übernommen")
+	Store.new(folder).record_stars("a", "full", 3)
+	folder = SaveFolder.new(ordner)
+	wahr(not folder.adopt(alt), "kein zweites Mal")
+	gleich(Store.new(folder).stars_of("2"), 3, "neue Sterne bleiben")
+	# Abbruch mitten in der Übernahme: Der nächste Start fängt sie von vorn an.
+	FileAccess.open(ordner.path_join("uebernahme-laeuft"), FileAccess.WRITE).close()
+	wahr(folder.adopt(alt), "abgebrochene Übernahme beginnt neu")
+	wahr(not folder.adopt(alt), "danach ist sie fertig")

@@ -25,15 +25,15 @@ func _ready() -> void:
 		while _busy:
 			await tree.process_frame
 		if not _taken.has(_id):
-			_busy = true
-			# Hängt am Fenster statt an diesem Bild, damit ein Seitenwechsel die Aufnahme nicht abbricht.
 			await _shoot(_id, tree)
-			_busy = false
 	if is_instance_valid(self):
 		texture = _taken[_id]
 
 
+## Hängt am Fenster statt an diesem Bild und meldet sich selbst frei: Nach einem Seitenwechsel gibt es
+## das Bild nicht mehr, die Aufnahme soll trotzdem fertig werden und die nächsten durchlassen.
 static func _shoot(id: String, tree: SceneTree) -> void:
+	_busy = true
 	var room := SubViewport.new()
 	room.size = PIXELS
 	room.own_world_3d = true
@@ -82,3 +82,4 @@ static func _shoot(id: String, tree: SceneTree) -> void:
 	image.generate_mipmaps()
 	_taken[id] = ImageTexture.create_from_image(image)
 	room.queue_free()
+	_busy = false

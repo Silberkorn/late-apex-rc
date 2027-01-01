@@ -32,6 +32,7 @@ var _circuits: Dictionary[String, Circuit] = {}
 var _new_version := ""
 ## Nach einem Menü: Das Gas wirkt erst, wenn der Hebel einmal los war.
 var _hold_throttle := false
+var _old_hud: Hud
 var _braked_for := 0.0
 ## Auto, das gerade gefahren wird; von ihm hängen Expo und EPA ab.
 var _car := ParkingSession.PARKING_CAR
@@ -64,7 +65,7 @@ func _ready() -> void:
 	audio.set_muted(store.data.settings.muted)
 	audio.set_sounds(store.data.settings.sounds)
 	get_window().size_changed.connect(_scale_menus)
-	get_window().min_size = Vector2i(Vector2(900, 590) * DisplayServer.screen_get_scale())
+	get_window().min_size = Vector2i(Vector2(900, 590) * Look.screen_scale())
 	_scale_menus()
 	for id: String in Tracks.TRACKS:
 		Landscape.prepare(Tracks.TRACKS[id])
@@ -88,7 +89,7 @@ func _scale_menus() -> void:
 	w.content_scale_size = Vector2i.ZERO
 	w.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
-	w.content_scale_factor = Look.scale_for(Vector2(w.size), DisplayServer.screen_get_scale())
+	w.content_scale_factor = Look.scale_for(Vector2(w.size), Look.screen_scale())
 
 
 func _process(real_dt: float) -> void:
@@ -148,7 +149,8 @@ func _braked_to_stop(dt: float, input: DriverInput) -> bool:
 
 
 func pause() -> void:
-	if not activity.exit.is_valid():
+	# Der Knopf im Fahrbild liegt auch in der Pause noch da.
+	if paused or not activity.exit.is_valid():
 		return
 	paused = true
 	_braked_for = 0.0
@@ -272,11 +274,23 @@ func _save_setting(name: String, value: Variant) -> void:
 
 func _clear() -> void:
 	for c: Node in _overlay.get_children():
-		# Ohne seine Anzeige läuft ein Training nicht weiter, auch nicht hinter dem Ergebnis.
-		if c is Hud:
-			activity.update = Callable()
 		_overlay.remove_child(c)
-		c.queue_free()
+		if c is Hud:
+			# Hinter dem Ergebnis rollt das Auto noch aus. So lange braucht das Training seine Anzeige.
+			_drop_hud()
+			_old_hud = c
+		else:
+			c.queue_free()
+
+
+func _drop_hud() -> void:
+	if is_instance_valid(_old_hud):
+		_old_hud.queue_free()
+	_old_hud = null
+
+
+func _exit_tree() -> void:
+	_drop_hud()
 
 
 ## Zeigt ein Menü. `focus_key` hält die Auswahl beim Neuzeichnen fest.

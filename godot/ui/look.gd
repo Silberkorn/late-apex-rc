@@ -43,6 +43,12 @@ static func _tabular(font: Font) -> FontVariation:
 	return v
 
 
+## Skalierung, die im System eingestellt ist. Unter Windows verrät sie nur die Punktdichte, 96 entspricht 100 %.
+static func screen_scale() -> float:
+	var scale := DisplayServer.screen_get_scale()
+	return maxf(scale, DisplayServer.screen_get_dpi() / 96.0) if OS.get_name() == "Windows" else scale
+
+
 ## Wächst mit dem Fenster, weil man mit dem Sender in der Hand weiter weg sitzt.
 static func scale_for(size: Vector2, screen_scale: float) -> float:
 	return clampf(minf(size.x * 0.015625, size.y * 0.0263), 16.0 * screen_scale, 30.0 * screen_scale) / REM

@@ -158,7 +158,8 @@ export class App {
 
   private pause(): void {
     const { activity } = this;
-    if (!activity.exit) return;
+    // Der Knopf im Fahrbild liegt auch in der Pause noch da.
+    if (this.paused || !activity.exit) return;
     this.paused = true;
     this.brakedFor = 0;
     const leave = (go?: () => void) => (go ? () => go() : null);

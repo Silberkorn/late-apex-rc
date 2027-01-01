@@ -38,25 +38,29 @@ func remove_item(key: String) -> void:
 ## Übernimmt beim ersten Start den Stand der bisherigen App. Deren Dateien bleiben, wie sie sind.
 ## Die Fernsteuerung muss man einmal neu einrichten: Godot zählt Achsen anders, alte Werte würden falsch lenken.
 func adopt(old_file: String = old_app_file()) -> bool:
-	if FileAccess.file_exists(_path(Store.KEY)) or not FileAccess.file_exists(old_file):
+	var started := _folder.path_join("uebernahme-laeuft")
+	# Jeder eigene Stand zählt, auch wenn der erste Fahrer noch nichts gespeichert hat. Nur eine abgebrochene Übernahme beginnt neu.
+	var has_own := Array(DirAccess.get_files_at(_folder)).any(func(f: String) -> bool: return f.ends_with(".json"))
+	if (has_own and not FileAccess.file_exists(started)) or not FileAccess.file_exists(old_file):
 		return false
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(old_file)) != OK or not json.data is Dictionary:
 		push_warning("Der Stand der bisherigen App ist nicht lesbar.")
 		return false
 	var found: Dictionary = json.data
-	var keys := found.keys()
-	# Der erste Fahrer zuletzt: Erst mit seiner Datei gilt die Übernahme als fertig.
-	keys.erase(Store.KEY)
-	keys.append(Store.KEY)
-	for key: String in keys:
-		var text: Variant = found.get(key)
+	var mark := FileAccess.open(started, FileAccess.WRITE)
+	if not mark:
+		return false
+	mark.close()
+	for key: String in found:
+		var text: Variant = found[key]
 		if not text is String or not (key == Store.KEY or key.begins_with(Store.KEY + "/")):
 			continue
 		if json.parse(text) == OK and json.data is Dictionary and json.data.has("calibrations"):
 			json.data.calibrations = {}
 			text = JSON.stringify(json.data, "", false, true)
 		set_item(key, text)
+	DirAccess.remove_absolute(started)
 	return true
 
 

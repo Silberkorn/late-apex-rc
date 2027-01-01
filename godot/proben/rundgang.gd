@@ -63,6 +63,27 @@ func _end() -> void:
 	get_tree().quit()
 
 
+## Schnelles Blättern: Danach müssen trotzdem alle Autobilder da sein. Zweimal Pause darf nur eine Seite ergeben.
+func _teil_eile() -> void:
+	for i: int in 6:
+		_app.race_menu()
+		await get_tree().process_frame
+		_app.sound_menu()
+		await get_tree().process_frame
+	_app._pick_free_car()
+	await _wait(3.0)
+	var pictures := _app.screen.find_children("*", "TextureRect", true, false).filter(func(n: Node) -> bool: return n is CarPicture)
+	print("Autobilder: %d von %d" % [pictures.filter(func(c: CarPicture) -> bool: return c.texture != null).size(), pictures.size()])
+	_app.drive_free()
+	await _wait(0.3)
+	_app.pause()
+	_app.pause()
+	_app.resume()
+	await _wait(0.2)
+	print("nach der Pause liegen %d Seiten über dem Bild (1 = nur die Anzeige)" % _app._overlay.get_child_count())
+	_end()
+
+
 func _teil_menue() -> void:
 	await _shot("start", 2.5)
 	_app.parking_menu()
@@ -124,6 +145,9 @@ func _teil_ergebnis() -> void:
 		at.s = course.project(car, at.s).s
 		return DriverInput.new(Autopilot.ideal_steer(car, course, at.s), 1.0 if car.speed() < 0.1 else Autopilot.hold_speed(car, 1.7)))
 	await _shot("uebung")
+	print("Tempo hinter dem Ergebnis: %.2f" % (_app.activity.car.call() as Car).speed())
+	await _wait(2.0)
+	print("2 s später: %.2f" % (_app.activity.car.call() as Car).speed())
 	_app.set_process(false)
 	_app.drive_race()
 	var c := _app._circuit()
