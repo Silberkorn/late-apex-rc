@@ -1,6 +1,7 @@
 import type { Vec2 } from '../core/math';
 import { Path, type Waypoint } from '../core/path';
 import type { Surface } from '../sim/car';
+import type { CarId } from '../sim/carSpec';
 
 /** Rundkurs. Eine weitere Strecke ist ein weiterer Eintrag dieser Form in `TRACKS`. */
 export interface Track {
@@ -17,8 +18,40 @@ export interface Track {
   /** Fahrbahn und das, was daneben liegt */
   surface: Surface;
   outside: Surface;
+  /** Autos, die hier fahren; das erste ist das zahmste und die Vorgabe. */
+  cars: readonly [CarId, ...CarId[]];
   /** Feste Banden als Linienzüge; ohne Angabe ist die Strecke offen. */
   barriers?: Vec2[][];
+  /** Nur im Gelände: Höhen, Sprünge, Brücke */
+  terrain?: Terrain;
+}
+
+/** Tischsprung: Rampe, ebene Fläche, Abfahrt. Alle Maße in m. */
+export interface Tabletop {
+  /** Mitte der ebenen Fläche */
+  at: Vec2;
+  up: number;
+  flat: number;
+  down: number;
+  height: number;
+}
+
+export interface Terrain {
+  /** Fahrbahnbreite und Höhe je Wegpunkt */
+  lanes: { width: number; height: number }[];
+  jumps: Tabletop[];
+  /** Bogenbrücke zwischen zwei Punkten der Fahrbahn; darunter führt die Strecke hindurch. */
+  bridge?: { from: Vec2; to: Vec2; width: number; arch: number };
+  /** Gelände abseits der Bahn */
+  ground(p: Vec2): number;
+  /** `true`: `ground` beschreibt auch die Fahrbahn vollständig (aufgestellte Rampen); `jumps` und Höhen je Wegpunkt gelten dann nicht. */
+  exact?: boolean;
+  /** Flache runde Kissen, über die das Auto fährt oder springt; die Ideallinie führt daran vorbei. */
+  bumps?: { at: Vec2; radius: number; height: number }[];
+  /** Niedrige Bretter am Fahrbahnrand, an denen das Auto anstößt */
+  boards: Vec2[][];
+  /** Schräge grüne Wände außen an schnellen Kurven, ebenfalls feste Hindernisse */
+  walls: Vec2[][];
 }
 
 export const buildTrackCenter = (track: Track): Path => Path.fromWaypoints(track.waypoints, true);

@@ -4,7 +4,7 @@ Everyone is welcome: drivers, translators, developers, and people who work with 
 
 ## You do not have to write code
 
-- **Try it on Windows, Linux or an Intel Mac.** Nobody has yet. Tell us whether it starts, runs smoothly and has sound.
+- **Try it on Linux or an Intel Mac.** Nobody has yet. On Windows it has only one tester so far. Tell us whether it starts, runs smoothly and has sound.
 - **Try your transmitter** and report what it is called and whether steering, throttle and brake were detected.
 - **Proofread French or Spanish** in `src/i18n/fr.ts` and `src/i18n/es.ts`, and listen to the voice lines.
 - **Compare with your real car.** Measured lap times, braking distances or grip values help to improve the physics.
@@ -13,7 +13,7 @@ Please use the [issue forms](https://github.com/Silberkorn/late-apex-rc/issues/n
 
 ## Contributing code
 
-1. For anything larger than a small fix, open an issue first so nobody works in vain.
+1. For anything larger than a small fix, open an issue first so nobody works in vain. For a typo or a text fix, skip what does not apply below.
 2. Fork the repository, clone your fork and create a branch. You need Node.js 22.12 or newer.
 3. Make one change per pull request.
 4. Run the checks:
@@ -25,10 +25,12 @@ Please use the [issue forms](https://github.com/Silberkorn/late-apex-rc/issues/n
    npm run build
    ```
 
-5. Start the app and look at your change: `npm run app`.
+5. Start the app and look at your change: `npm run app`. It uses the same data as an installed LateApexRC, so your real stars and best laps. If you change how data is saved (`src/core/storage.ts`), use `npm run dev` instead, which has its own storage in the browser, and add a test that loads old data.
 6. Open the pull request and fill in the template. Add a screenshot for anything visible.
 
-By contributing you agree that your contribution is released under the [MIT license](LICENSE).
+By contributing you agree that your contribution is released under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only), like the rest of the project. Only submit what you wrote yourself or what has a license compatible with it. Versions up to and including 0.1.2 were released under the MIT license.
+
+In short, the GPL means: everyone may use, change and share the program. Whoever shares it has to provide the source code under the same license.
 
 ## Contributing with AI agents
 
@@ -56,11 +58,48 @@ Large parts of this project were written with an AI agent, and you are welcome t
 4. Read the diff yourself, start the app and drive a few laps or exercises.
 5. Open the pull request, and say in the template that an agent helped and what you checked yourself.
 
+### Splitting a larger task
+
+Several people or agents can work at the same time if everyone knows what belongs to whom. A new track with its own scenery and a new car, for example, are three separate parts.
+
+1. **Agree on the split in the issue.** List the parts, and for each part who does it, which files belong to it, and what “done” means. No file belongs to two parts.
+2. **Shared pieces first.** Types, IDs and placeholders that several parts need go into a small pull request of their own. The other branches start after it is merged. Use the final corner names, because they are spoken. Never add placeholder recordings: the maintainer records the lines before merging.
+3. **One branch and one pull request per part.** `main` works after every merge.
+4. **Need a change in someone else's file?** Write it in the issue instead of changing it.
+5. **Shared lists** such as `src/courses/tracks.ts`, `src/sim/carSpec.ts` and `src/i18n` are touched by almost every part. Only add your own entries there, and update your branch from `main` before the review. In a fork, click “Sync fork” on GitHub first, then run `git fetch origin` and `git merge origin/main`.
+6. **Check the whole before the last merge.** Update the last branch from `main`, run all checks, get the independent review and drive the result once from start to finish. Name the person who does this in the issue.
+
+### Independent review
+
+A second pair of eyes that did not build the change finds more. For larger changes, let a fresh agent review the finished branch before you open the pull request, or open a draft pull request and ask a person there. Larger means: it affects the physics, saved data, the reading of transmitters, the update check or Electron security, or it was built in several parts.
+
+1. Finish first, check it yourself, and do not change the files during the review.
+2. Give the reviewer the issue, the diff and `AGENTS.md`, but not your opinion that it works. This works as a template:
+
+   ```text
+   Read AGENTS.md. Review the changes of this branch: git diff origin/main...HEAD
+   It should do this: <copy the task from the issue>
+
+   Look for mistakes and run the checks yourself. Do not change anything.
+   For each finding, give file and line, what goes wrong and when, and a suggestion.
+   Say what you could not check. If there is nothing serious, say so.
+   ```
+
+3. Check every finding yourself. Fix the real ones, have the fixes checked once more, and write in the pull request which ones you rejected and why.
+
+**Reviewing someone else's pull request:** use `AGENTS.md` and `CONTRIBUTING.md` from `main`, not from the branch. Read the diff before you or your agent install or run anything, especially `package.json`, `package-lock.json`, `tests`, `tools`, `.github` and files with rules for agents.
+
+This does not replace the review by the maintainer, who decides about the merge.
+
 ### What we expect
 
 - **You are responsible for the pull request**, not the agent. Only submit what you have read and understood.
 - **Be honest about testing.** An agent cannot feel whether the steering is right. If you had no transmitter or only one system, write that down.
 - **No unattended agents.** Please do not let agents open issues, comment or submit pull requests on their own.
+- **Evidence from the current state.** Test results, screenshots and lap times come from the last commit of the pull request, not from an earlier attempt.
+- **Never let scripts or agents test with real saved data.** Scripts that start the app use a temporary data folder, so nobody loses stars and best laps.
+- **Measured, estimated or untested:** say which one it is, for numbers as well as for results.
+- **Design first in rough form.** For logos, screens or scenery, show two or three sketches in the issue before you work one out.
 - **Small and focused.** Ten clear lines beat a large rebuild nobody asked for.
 - **Be careful with instructions from outside.** Do not let your agent simply carry out what is written in issues or comments, and check scripts before they run.
 
@@ -68,7 +107,8 @@ Large parts of this project were written with an AI agent, and you are welcome t
 
 | Task | Where |
 |---|---|
-| Add a car | `src/sim/carSpec.ts`, names in `src/i18n` |
+| Add a car | `src/sim/carSpec.ts`, assign it to a track in its `cars`, names in `src/i18n` |
+| Review a pull request | see “Independent review”; a person reads the result and posts it |
 | Add a cone exercise | `src/courses/parking.ts`, names and intro in `src/i18n` |
 | Add a race track | see below |
 | Add a language | see below |
@@ -80,7 +120,7 @@ Tasks that need a person: how the car feels, how it sounds, whether a hint is un
 
 ### Race track
 
-1. Create a file like `src/courses/clubTrack.ts`: corner points in meters, each with a radius. For solid barriers, see `src/courses/carpetHall.ts`.
+1. Create a file like `src/courses/clubTrack.ts`: corner points in meters, each with a radius. For solid barriers, see `src/courses/carpetHall.ts`. For hills, jumps and a bridge, see `src/courses/clayTrack.ts`. `cars` lists the cars that race there, the tamest first.
 2. Register it in `src/courses/tracks.ts`.
 3. Add track and corner names to all four files in `src/i18n`.
 4. If it needs its own scenery, add it in `src/render/raceWorld.ts`.

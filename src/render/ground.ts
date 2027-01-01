@@ -2,13 +2,17 @@ import * as THREE from 'three';
 import type { Vec2 } from '../core/math';
 import type { Path } from '../core/path';
 import { photo } from './photos';
-import { wornPaint } from './textures';
+import { clayTexture, wornPaint } from './textures';
 
 /** Umrechnung Simulation (x, y) nach Szene (x, Höhe, -y). */
 export const toScene = (p: Vec2, height = 0): THREE.Vector3 => new THREE.Vector3(p.x, height, -p.y);
 
+/** Fest oder abhängig vom Punkt und der Wegposition, für Strecken im Gelände */
+export type Height = number | ((p: Vec2, s: number) => number);
+const heightAt = (h: Height, p: Vec2, s: number): number => (typeof h === 'number' ? h : h(p, s));
+
 export interface RibbonOptions {
-  height: number;
+  height: Height;
   /** Farbe je Wegposition; ohne Angabe gilt die Materialfarbe */
   color?: (s: number) => THREE.Color;
   from?: number;
@@ -31,7 +35,7 @@ export function ribbon(path: Path, left: number, right: number, material: THREE.
     for (const s of [from + (length * i) / n, from + (length * (i + 1)) / n]) {
       for (const offset of [left, right]) {
         const p = path.offsetPoint(s, offset);
-        position.push(p.x, o.height, -p.y);
+        position.push(p.x, heightAt(o.height, p, path.wrapS(s)), -p.y);
         uv.push(p.x, p.y);
         if (c) color.push(c.r, c.g, c.b);
       }
@@ -75,6 +79,10 @@ interface SurfaceOptions {
   patches: number;
   /** Farbstich des Fotos: 1 behält ihn, 0 macht grau */
   chroma?: number;
+  /** Eckenfarben mischen Ton (rgb) und Deckkraft (a) ein, für weiche Ränder */
+  blend?: boolean;
+  /** Selbst gezeichnete Kachel statt eines Fotos; helle Stellen gelten dann als erhaben. */
+  drawn?: () => THREE.Texture;
 }
 
 /** Fotografierter Boden. Texturkoordinaten sind überall Meter in der Ebene, siehe `ribbon` und `slab`. */
@@ -82,14 +90,14 @@ function surface(name: string, o: SurfaceOptions): () => THREE.MeshStandardMater
   let material: THREE.MeshStandardMaterial | undefined;
   return () => {
     if (material) return material;
-    const [map, normalMap, roughnessMap] = ['color', 'normal', 'rough'].map((k) => {
-      const t = photo(`${name}-${k}`);
+    const [map, normalMap, roughnessMap] = (o.drawn ? [o.drawn()] : ['color', 'normal', 'rough'].map((k) => photo(`${name}-${k}`))).map((t) => {
       t.repeat.setScalar(1 / o.size);
       return t;
     });
     material = new THREE.MeshStandardMaterial({
-      map: map!, normalMap: normalMap!, roughnessMap: roughnessMap!, normalScale: new THREE.Vector2(o.bump, o.bump),
+      map: map!, normalMap: normalMap ?? null, roughnessMap: roughnessMap ?? null, ...(o.drawn && { bumpMap: map!, bumpScale: o.bump }), normalScale: new THREE.Vector2(o.bump, o.bump),
       color: new THREE.Color().setRGB(...o.tint), side: THREE.DoubleSide, envMapIntensity: 0.8,
+      ...(o.blend && { vertexColors: true, transparent: true, depthWrite: false }),
     });
     material.userData.shared = true;
     material.onBeforeCompile = (s) => {
@@ -99,16 +107,20 @@ function surface(name: string, o: SurfaceOptions): () => THREE.MeshStandardMater
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${VARIED}`);
       use('map_fragment', 'map', `diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3333 ) ) ), diffuseColor.rgb, ${(o.chroma ?? 1).toFixed(3)} );
 diffuseColor.rgb *= 1.0 + ${o.patches.toFixed(3)} * ( patchNoise( vMapUv * 0.21 ) + patchNoise( vMapUv * 0.67 ) - 1.0 );`);
+      s.fragmentShader = s.fragmentShader.replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replaceAll('texture2D( bumpMap', 'varied( bumpMap'));
       use('normal_fragment_maps', 'normalMap');
       use('roughnessmap_fragment', 'roughnessMap');
     };
-    material.customProgramCacheKey = () => `boden-${name}`;
+    material.customProgramCacheKey = () => `boden-${name}-${JSON.stringify(o)}`;
     return material;
   };
 }
 
 export const trackAsphalt = surface('track', { size: 2, tint: [3.7, 3.75, 3.8], bump: 1.1, patches: 0.22, chroma: 0.15 });
 export const lotAsphalt = surface('lot', { size: 3, tint: [0.92, 0.92, 0.95], bump: 1.2, patches: 0.3 });
+/** Festgefahrener, trockener Lehm */
+export const clay = surface('lehm', { size: 3, tint: [0.94, 1, 1.12], bump: 2.2, patches: 0.34, blend: true, drawn: clayTexture });
+export const gravel = surface('lot', { size: 2.6, tint: [1.7, 1.65, 1.6], bump: 1.6, patches: 0.3 });
 export const grass = surface('grass', { size: 2.51, tint: [0.62, 1.02, 0.45], bump: 1.4, patches: 0.35 });
 
 /** Waagerechte Fläche mit Texturkoordinaten in Metern */
@@ -135,8 +147,8 @@ export const paintByVertex = (opacity = 1): THREE.MeshBasicMaterial =>
   new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: opacity < 1, opacity, side: THREE.DoubleSide, depthWrite: opacity === 1 });
 
 /** Dunkler Streifen mit weichem Rand: Reifengummi auf der Ideallinie, Bremsspuren. */
-export function softStripe(path: Path, halfWidth: number, strength: (s: number) => number, height: number, center = 0, tone: [number, number, number] = [0.03, 0.03, 0.033]): THREE.Mesh {
-  const n = Math.ceil(path.length / 0.25);
+export function softStripe(path: Path, halfWidth: number, strength: (s: number) => number, height: Height, center = 0, tone: [number, number, number] = [0.03, 0.03, 0.033]): THREE.Mesh {
+  const n = Math.ceil(path.length / (typeof height === 'number' ? 0.25 : 0.1));
   const position: number[] = [];
   const color: number[] = [];
   const index: number[] = [];
@@ -146,7 +158,7 @@ export function softStripe(path: Path, halfWidth: number, strength: (s: number) 
     const alpha = strength(path.wrapS(s));
     for (const a of across) {
       const p = path.offsetPoint(s, center + a * halfWidth);
-      position.push(p.x, height, -p.y);
+      position.push(p.x, heightAt(height, p, path.wrapS(s)), -p.y);
       color.push(...tone, Math.abs(a) === 1 ? 0 : alpha);
     }
     if (i < n) for (let k = 0; k < 3; k++) {

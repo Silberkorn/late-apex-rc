@@ -3,7 +3,8 @@ import { clamp } from './core/math';
 import type { Path } from './core/path';
 import { Store, type HelpLevel } from './core/storage';
 import { checkForUpdate, downloadPage } from './core/update';
-import { TRACKS } from './courses/tracks';
+import { freeCars, pickCar, type FreePlace } from './courses/garage';
+import { TRACKS, type TrackId } from './courses/tracks';
 import { buildLesson, LESSONS } from './courses/parking';
 import { CalibrationWizard } from './input/calibration';
 import { GamepadInput, padName } from './input/gamepad';
@@ -15,12 +16,15 @@ import { Stage } from './render/stage';
 import { raceWorld } from './render/raceWorld';
 import { makeCone, updateCones } from './session/cones';
 import { ParkingSession, type ParkingEvent } from './session/parkingSession';
+import { FreeDrive } from './session/freeDrive';
+import { Upright } from './session/marshal';
 import { buildCircuit, LAPS_PER_STINT, RaceSession, TRIES_PER_DRILL, type Circuit, type RaceEvent } from './session/raceSession';
 import { holdSpeed, idealSteer, raceDriver } from './sim/autopilot';
 import { Car, lever, type DriverInput } from './sim/car';
 import { CARS, type CarId } from './sim/carSpec';
 import { Hud } from './ui/hud';
 import { RadioNav } from './ui/radioNav';
+import * as pickers from './ui/pickers';
 import * as screens from './ui/screens';
 import { cornerName, lapTime, tipText } from './ui/texts';
 
@@ -30,7 +34,7 @@ const PARKING_VIEW = 6.4;
 const TRACK_VIEW = 6.8;
 /** Sichtbare Höhe in m; zwischen Banden ist alles enger, deshalb näher heran */
 const HALL_VIEW = 5.2;
-const viewOf = (circuit: Circuit): number => (circuit.barriers ? HALL_VIEW : TRACK_VIEW);
+const viewOf = (circuit: Circuit): number => (circuit.barriers || circuit.land ? HALL_VIEW : TRACK_VIEW);
 const MAX_FRAME = 0.05;
 const DEMO_SPEED = 1.7;
 
@@ -38,6 +42,8 @@ const DEMO_SPEED = 1.7;
 interface Activity {
   update(dt: number, input: DriverInput): void;
   restart?(): void;
+  /** Der Streckenposten stellt das Auto zurück auf die Strecke. */
+  marshal?(): void;
   exit?(): void;
 }
 
@@ -85,6 +91,8 @@ export class App {
 
   private tick(dt: number): void {
     const input = this.readInput(dt);
+    const button = this.gamepad.pressed();
+    if (!this.screen && button) this.activity.marshal?.();
     if (this.screen) this.nav.update(this.screen, { steer: input.wheel, throttle: lever(input) });
     this.activity.update(dt, input);
     this.stage.render(dt);
@@ -122,6 +130,8 @@ export class App {
     if (/^Arrow|Space/.test(e.code)) e.preventDefault();
     if (e.code === 'Escape') this.activity.exit?.();
     if (e.code === 'KeyR') this.activity.restart?.();
+    // Gedrückt halten soll das Auto nicht festhalten.
+    if (e.code === 'Space' && !e.repeat) this.activity.marshal?.();
     if (e.code === 'KeyC') this.toggleCamera();
   }
 
@@ -154,11 +164,14 @@ export class App {
     this.overlay.replaceChildren(screen);
     this.nav.reset();
     this.audio.stopEngine();
+    const chosen = focusKey ? screen.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"]`) : null;
     const target =
-      (focusKey && screen.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"]`)) ||
+      chosen ||
       screen.querySelector<HTMLElement>('.primary') ||
       screen.querySelector<HTMLElement>('[data-nav]:not([data-back])');
     target?.focus({ preventScroll: true });
+    // In langen Listen kann die Auswahl sonst außerhalb des Fensters liegen.
+    chosen?.scrollIntoView({ block: 'nearest' });
   }
 
   private showHud(hud: Hud): void {
@@ -167,7 +180,18 @@ export class App {
     this.overlay.replaceChildren(hud.root);
   }
 
-  private circuit(track = this.store.data.settings.raceTrack, car: CarId = this.store.data.settings.raceCar): Circuit {
+  /** Das für diese Strecke gewählte Auto, sonst das zuletzt gefahrene, wenn es hier fährt, sonst das zahmste */
+  private raceCarId(track = this.store.data.settings.raceTrack): CarId {
+    const { raceCar, raceCars } = this.store.data.settings;
+    return pickCar(TRACKS[track].cars, raceCars[track], raceCar);
+  }
+
+  private freeCarId(): CarId {
+    const { freePlace, freeCars: chosen } = this.store.data.settings;
+    return pickCar(freeCars(freePlace), chosen[freePlace]);
+  }
+
+  private circuit(track = this.store.data.settings.raceTrack, car: CarId = this.raceCarId(track)): Circuit {
     const { gas, brake } = this.gamepad.epa;
     const key = [track, car, gas, brake].join('/');
     let c = this.circuits.get(key);
@@ -205,17 +229,16 @@ export class App {
   /** Vorführfahrt im Hintergrund der Startseite, aus der Pilotensicht. */
   private demoRace(): void {
     const circuit = this.circuit();
-    const spec = CARS[this.store.data.settings.raceCar];
-    const car = new Car(spec);
-    const start = circuit.line.at(0);
-    car.reset(start.x, start.y, start.heading, 3);
+    const drive = new FreeDrive(circuit, CARS[this.raceCarId()]);
+    const { car } = drive;
     let s = 0;
     this.stage.show(raceWorld(circuit, 'none'), car, circuit.track.stand, viewOf(circuit) * 1.2);
     this.stage.pilot.mode = 'stand';
     this.activity = {
       update: (dt) => {
-        car.update(dt, raceDriver(car, circuit.line, circuit.profile, s, 0.85));
+        drive.update(dt, raceDriver(car, circuit.line, circuit.profile, s, 0.85));
         s = circuit.line.project(car, s).s;
+        if (drive.marshal()) s = circuit.line.project(car).s;
         this.updateRadioStatus();
       },
     };
@@ -237,9 +260,11 @@ export class App {
     const first = LESSONS.find((l) => (this.store.data.stars[`${l.id}/${this.store.data.settings.parkingHelp}`] ?? 0) < 3) ?? LESSONS[0]!;
     this.activity = { update: () => {} };
     this.show(
-      screens.parkingScreen(this.store.data, this.lessonPaths, {
+      screens.parkingScreen(this.store.data, this.lessonPaths, { place: this.store.data.settings.freePlace, car: this.freeCarId() }, {
         start: (id) => this.withRadio(() => this.drivePark(id)),
-        free: (place) => this.withRadio(() => (place === 'hall' ? this.driveFreeInHall() : this.driveFree())),
+        free: () => this.withRadio(() => this.driveFree()),
+        places: () => this.pickPlace(),
+        cars: () => this.pickFreeCar(),
         help: (level) => {
           this.store.update((d) => void (d.settings.parkingHelp = level));
           this.parkingMenu(`help/${level}`);
@@ -253,24 +278,59 @@ export class App {
   private raceMenu(focusKey?: string): void {
     this.activity = { update: () => {} };
     this.show(
-      screens.raceScreen(this.store.data, this.circuit(), {
+      screens.raceScreen(this.store.data, this.circuit(), this.raceCarId(), {
         start: (corner) => this.withRadio(() => this.driveRace(corner)),
         help: (level) => {
           this.store.update((d) => void (d.settings.raceHelp = level));
           this.raceMenu(`help/${level}`);
         },
-        car: (id) => {
-          this.store.update((d) => void (d.settings.raceCar = id));
-          this.raceMenu(`car/${id}`);
-        },
-        track: (id) => {
-          this.store.update((d) => void (d.settings.raceTrack = id));
-          this.raceMenu(`track/${id}`);
-        },
+        tracks: () => this.pickTrack(),
+        cars: () => this.pickRaceCar(),
         back: () => this.home(),
       }),
       focusKey,
     );
+  }
+
+  private pickPlace(): void {
+    const { freePlace } = this.store.data.settings;
+    const back = () => this.parkingMenu('place');
+    const pick = (place: FreePlace) => {
+      this.store.update((d) => void (d.settings.freePlace = place));
+      back();
+    };
+    this.show(pickers.placePicker(freePlace, { pick, back }), freePlace);
+  }
+
+  private pickFreeCar(): void {
+    const { freePlace } = this.store.data.settings;
+    const back = () => this.parkingMenu('car');
+    const pick = (id: CarId) => {
+      this.store.update((d) => void (d.settings.freeCars = { ...d.settings.freeCars, [freePlace]: id }));
+      back();
+    };
+    this.show(pickers.carPicker(freeCars(freePlace), this.freeCarId(), { pick, back }), this.freeCarId());
+  }
+
+  private pickTrack(): void {
+    const { raceTrack } = this.store.data.settings;
+    const back = () => this.raceMenu('track');
+    const pick = (id: TrackId) => {
+      this.store.update((d) => void (d.settings.raceTrack = id));
+      back();
+    };
+    this.show(pickers.trackPicker(raceTrack, { pick, back }), raceTrack);
+  }
+
+  private pickRaceCar(): void {
+    const { raceTrack } = this.store.data.settings;
+    const back = () => this.raceMenu('car');
+    const pick = (id: CarId) => {
+      this.store.update((d) => void Object.assign(d.settings, { raceCar: id, raceCars: { ...d.settings.raceCars, [raceTrack]: id } }));
+      back();
+    };
+    const best = (id: CarId) => this.store.data.bestLaps[`${raceTrack}/${id}`];
+    this.show(pickers.carPicker(TRACKS[raceTrack].cars, this.raceCarId(), { pick, back }, best), this.raceCarId());
   }
 
   /** Eine neue Fernsteuerung wird vor der ersten Fahrt eingerichtet. */
@@ -430,10 +490,17 @@ export class App {
   }
 
   private driveFree(): void {
-    const car = new Car(CARS.trainer);
+    const { freePlace } = this.store.data.settings;
+    if (freePlace === 'lot') this.driveFreeOnLot();
+    else this.driveFreeOn(freePlace);
+  }
+
+  private driveFreeOnLot(): void {
+    const car = new Car(CARS[this.freeCarId()]);
     car.reset(0, 1.5, Math.PI / 2);
+    const upright = new Upright(car);
     const cones = [[-4, 4], [-4, 9], [4, 4], [4, 9], [0, 6.5], [-7.5, 6.5], [7.5, 6.5]].map(([x, y]) => makeCone({ x: x!, y: y! }));
-    const exit = () => this.parkingMenu('free/lot');
+    const exit = () => this.parkingMenu('free');
     const restart = () => this.driveFree();
     const hud = new Hud({ title: t.parking.free, kind: 'parking', guide: false, onExit: exit, onRestart: restart, onCamera: () => this.toggleCamera() });
     this.stage.show(new ParkingWorld(cones, null, 'none'), car, PARKING_STAND, PARKING_VIEW);
@@ -441,6 +508,7 @@ export class App {
     this.showHud(hud);
     this.activity = {
       update: (dt, input) => {
+        upright.update(dt);
         car.update(dt, input);
         if (updateCones(cones, car, dt)) this.audio.cone();
         const x = clamp(car.x, -11.8, 11.8);
@@ -454,26 +522,30 @@ export class App {
     };
   }
 
-  /** Halle ohne Runden, Hilfen und Bewertung; nur die Banden sind da. */
-  private driveFreeInHall(): void {
-    const circuit = this.circuit('hall', 'trainer');
-    const { line, barriers, track } = circuit;
-    const car = new Car(CARS.trainer);
-    const start = line.at(0);
-    car.reset(start.x, start.y, start.heading);
-    const exit = () => this.parkingMenu('free/hall');
-    const restart = () => this.driveFreeInHall();
-    const hud = new Hud({ title: t.parking.freeHall, kind: 'parking', guide: false, onExit: exit, onRestart: restart, onCamera: () => this.toggleCamera() });
-    this.stage.show(raceWorld(circuit, 'none'), car, track.stand, viewOf(circuit));
+  /** Rennstrecke ohne Runden, Hilfen und Bewertung; nur Banden und Gelände sind da. */
+  private driveFreeOn(track: TrackId): void {
+    const id = this.freeCarId();
+    const circuit = this.circuit(track, id);
+    const drive = new FreeDrive(circuit, CARS[id]);
+    const { car } = drive;
+    const exit = () => this.parkingMenu('free');
+    const restart = () => this.driveFreeOn(track);
+    const marshal = () => void (drive.marshal() || hud.say(t.race.stillDriving, 2));
+    const hud = new Hud({ title: t.race.tracks[track]!, kind: 'parking', guide: false, onExit: exit, onRestart: restart, onMarshal: marshal, onCamera: () => this.toggleCamera() });
+    this.stage.show(raceWorld(circuit, 'none'), car, circuit.track.stand, viewOf(circuit));
     this.useSavedCamera();
     this.showHud(hud);
+    const offerHelp = this.marshalHint(hud, () => drive.crashed);
+    const indoor = circuit.barriers !== null;
     this.activity = {
       update: (dt, input) => {
-        barriers!.drive(car, dt, input, track.surface);
+        drive.update(dt, input);
+        offerHelp();
         this.showWheel(hud, dt, input, 0);
-        this.soundOf(car, true, false, true);
+        this.soundOf(car, true, !drive.onTrack, indoor);
       },
       restart,
+      marshal,
       exit,
     };
   }
@@ -481,16 +553,29 @@ export class App {
   /** Im Üben-Modus steht das Auto vor dem Start mit Tempo bereit und muss still sein. */
   private soundOf(car: Car, running = true, onGrass = false, indoor = false): void {
     if (!running) return this.audio.stopEngine();
-    const { x, y, vx, motorLoad, slide } = car;
-    this.audio.drive({ x, y, vx, motorLoad, slide, onGrass, indoor, gearRatio: car.spec.gearRatio }, this.stage.pilot.ear);
+    const { x, y, motorLoad, slide, airborne } = car;
+    const landing = car.takeLanding();
+    if (landing > 0.9) this.audio.land(landing);
+    this.audio.drive({ x, y, vx: car.wheelSpeed, motorLoad, slide, airborne, onGrass, indoor, gearRatio: car.spec.gearRatio, wheelRadius: car.spec.wheelRadius }, this.stage.pilot.ear);
+  }
+
+  /** Sagt einmal je Unfall, wie man den Streckenposten ruft. */
+  private marshalHint(hud: Hud, crashed: () => boolean): () => void {
+    let told = false;
+    return () => {
+      const now = crashed();
+      if (now && !told) hud.say(t.race.callMarshal, 4);
+      told = now;
+    };
   }
 
   // ---------- Rennstrecke ----------
 
   private driveRace(corner?: number, demo = false): void {
-    const { raceCar, raceHelp: help } = this.store.data.settings;
+    const { raceHelp: help } = this.store.data.settings;
+    const carId = this.raceCarId();
     const circuit = this.circuit();
-    const session = new RaceSession(circuit, CARS[raceCar], { corner });
+    const session = new RaceSession(circuit, CARS[carId], { corner });
     const title = corner === undefined ? t.race.tracks[circuit.track.id]! : t.race.drill(cornerName(circuit.corners[corner]!.id));
     let record = false;
     const finish = () => {
@@ -506,7 +591,7 @@ export class App {
     };
     const hud = new Hud({
       title: demo ? t.common.demo(title) : title, kind: 'race', guide: help === 'full',
-      onExit: finish, onRestart: () => session.rescue(), onDemo: demo ? undefined : () => this.driveRace(corner, true), onCamera: () => this.toggleCamera(),
+      onExit: finish, onMarshal: () => marshal(), onRestart: corner === undefined ? undefined : () => retry(), onDemo: demo ? undefined : () => this.driveRace(corner, true), onCamera: () => this.toggleCamera(),
     });
     this.stage.show(raceWorld(circuit, help), session.car, circuit.track.stand, viewOf(circuit));
     this.useSavedCamera();
@@ -537,7 +622,7 @@ export class App {
           break;
         case 'lap':
           this.audio.lap();
-          if (!demo && e.lap.valid && this.store.recordLap(`${circuit.track.id}/${raceCar}`, e.lap.seconds)) record = true;
+          if (!demo && e.lap.valid && this.store.recordLap(`${circuit.track.id}/${carId}`, e.lap.seconds)) record = true;
           hud.say((e.lap.valid ? t.race.lapDone : t.race.lapInvalid)(lapTime(e.lap.seconds)), 3);
           break;
         case 'finish':
@@ -546,20 +631,28 @@ export class App {
       }
     };
 
+    const marshal = () => {
+      if (!session.crashed) return hud.say(t.race.stillDriving, 2);
+      for (const e of session.marshal()) handle(e);
+    };
+    const retry = () => {
+      for (const e of session.retry()) handle(e);
+    };
+    const offerHelp = this.marshalHint(hud, () => session.crashed);
     this.activity = {
       update: (dt, own) => {
         const input = demo ? { ...raceDriver(session.car, circuit.line, circuit.profile, session.s), ...(session.state === 'ready' && { throttle: 1 }) } : own;
         for (const e of session.update(dt, input)) handle(e);
         if (this.screen) return;
+        offerHelp();
         const total = session.isDrill ? TRIES_PER_DRILL : LAPS_PER_STINT;
         const count = (session.isDrill ? t.race.tryOf : t.race.lapOf)(Math.min(session.completed + 1, total), total);
         hud.setStatus(`${count}, ${Math.round(session.car.speed * 3.6)} km/h${session.isDrill ? '' : `, ${lapTime(session.lapTime)}`}`);
         this.showWheel(hud, dt, input, session.guide);
         this.soundOf(session.car, session.state === 'driving', !session.onTrack && !circuit.barriers, circuit.barriers !== null);
       },
-      restart: () => {
-        for (const e of session.rescue()) handle(e);
-      },
+      restart: corner === undefined ? marshal : retry,
+      marshal,
       exit: finish,
     };
   }

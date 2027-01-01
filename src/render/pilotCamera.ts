@@ -24,6 +24,7 @@ export class PilotCamera {
   mode: CameraMode = 'stand';
   private readonly gaze = new THREE.Vector3();
   private chaseHeading = 0;
+  private chaseZ = 0;
   private fov = 45;
   private fresh = true;
 
@@ -56,16 +57,18 @@ export class PilotCamera {
     const direction = car.heading + (car.speed > 0.5 ? Math.atan2(car.vy, Math.abs(car.vx)) : 0);
     // Man schaut etwas voraus, dorthin, wo das Auto gleich ist.
     const ahead = Math.min(2.2, car.speed * 0.28);
-    const target = toScene({ x: car.x + Math.cos(direction) * ahead, y: car.y + Math.sin(direction) * ahead }, 0.05);
+    const target = toScene({ x: car.x + Math.cos(direction) * ahead, y: car.y + Math.sin(direction) * ahead }, car.z + 0.05);
     const blend = this.fresh ? 1 : 1 - Math.exp(-7 * dt);
     this.gaze.lerp(target, blend);
 
     if (this.mode === 'chase') {
       const turn = Math.atan2(Math.sin(car.heading - this.chaseHeading), Math.cos(car.heading - this.chaseHeading));
       this.chaseHeading = this.fresh ? car.heading : this.chaseHeading + turn * (1 - Math.exp(-5 * dt));
+      // Sprünge federt die Kamera weich ab, sonst springt das ganze Bild mit.
+      this.chaseZ += (car.z - this.chaseZ) * (this.fresh ? 1 : 1 - Math.exp(-6 * dt));
       const back = 1.5;
-      c.position.set(car.x - Math.cos(this.chaseHeading) * back, 0.75, -(car.y - Math.sin(this.chaseHeading) * back));
-      c.lookAt(car.x + Math.cos(this.chaseHeading) * 1.4, 0.05, -(car.y + Math.sin(this.chaseHeading) * 1.4));
+      c.position.set(car.x - Math.cos(this.chaseHeading) * back, this.chaseZ + 0.75, -(car.y - Math.sin(this.chaseHeading) * back));
+      c.lookAt(car.x + Math.cos(this.chaseHeading) * 1.4, this.chaseZ + 0.05, -(car.y + Math.sin(this.chaseHeading) * 1.4));
       this.fov = 58;
     } else {
       c.position.copy(toScene(this.stand, this.stand.height));

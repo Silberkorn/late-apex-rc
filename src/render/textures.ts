@@ -235,6 +235,56 @@ export const carpetTexture = once(() => {
 });
 
 /** Gestrichene Betondecke; `lamps` in Anteilen der Fläche, `size` in m */
+/** Festgefahrener Lehm: warmes Ockerbraun mit Klümpchen und losem Staub. Eine Kachel ist 3 m groß. */
+export const clayTexture = once(() => {
+  const size = 1024;
+  const [c, g] = canvas(size);
+  g.fillStyle = '#a8794a';
+  g.fillRect(0, 0, size, size);
+  const rnd = random(23);
+  const wrapped = (draw: (dx: number, dy: number) => void) => {
+    for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) draw(dx, dy);
+  };
+  for (let i = 0; i < 130; i++) {
+    const [x, y, r] = [rnd() * size, rnd() * size, 30 + rnd() * 170];
+    const [tone, alpha] = [rnd() < 0.5 ? '112,72,38' : '206,164,112', 0.08 + rnd() * 0.14];
+    wrapped((dx, dy) => blob(g, x + dx, y + dy, r, tone, alpha));
+  }
+  // Kratzer von Reifen und Unterboden
+  for (let i = 0; i < 150; i++) {
+    const [x, y, a, l] = [rnd() * size, rnd() * size, rnd() * 6.3, 20 + rnd() * 110];
+    g.strokeStyle = `rgba(${rnd() < 0.5 ? '92,58,30' : '214,176,126'},${0.06 + rnd() * 0.12})`;
+    g.lineWidth = 1 + rnd() * 2.5;
+    wrapped((dx, dy) => {
+      g.beginPath();
+      g.moveTo(x + dx, y + dy);
+      g.lineTo(x + dx + Math.cos(a) * l, y + dy + Math.sin(a) * l);
+      g.stroke();
+    });
+  }
+  // Erdklümpchen: oben hell, darunter ein kleiner Schatten
+  for (let i = 0; i < 5200; i++) {
+    const [x, y, r] = [rnd() * size, rnd() * size, 0.7 + rnd() ** 3 * 4.2];
+    g.fillStyle = `rgba(62,36,16,${0.25 + rnd() * 0.35})`;
+    g.beginPath();
+    g.ellipse(x + r * 0.5, y + r * 0.6, r, r * 0.8, rnd() * 3, 0, 7);
+    g.fill();
+    g.fillStyle = `hsla(${26 + rnd() * 8},${36 + rnd() * 16}%,${42 + rnd() * 20}%,.85)`;
+    g.beginPath();
+    g.ellipse(x, y, r, r * 0.75, rnd() * 3, 0, 7);
+    g.fill();
+  }
+  const image = g.getImageData(0, 0, size, size);
+  for (let i = 0; i < image.data.length; i += 4) {
+    const grain = (rnd() - 0.5) * 30;
+    for (let k = 0; k < 3; k++) image.data[i + k] = image.data[i + k]! + grain;
+  }
+  g.putImageData(image, 0, 0);
+  const t = colorTexture(c, true);
+  t.userData.shared = true;
+  return t;
+});
+
 export function ceilingTexture(lamps: { x: number; y: number }[], size: { x: number; y: number }): THREE.CanvasTexture {
   const [w, h] = [1024, Math.round((1024 * size.y) / size.x)];
   const [c, g] = canvas(w, h);

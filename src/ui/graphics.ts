@@ -1,5 +1,7 @@
 import type { Path } from '../core/path';
+import { buildTrackCenter, type Track } from '../courses/track';
 import type { Circuit } from '../session/raceSession';
+import { CLAY } from '../sim/car';
 import { applySteering, type Epa } from '../input/epa';
 import { t } from '../i18n';
 import { h, svg } from './dom';
@@ -35,13 +37,29 @@ export function lessonArrow(path: Path): SVGSVGElement {
   );
 }
 
+const barrierPaths = (track: Track) =>
+  (track.barriers ?? []).map((line) => svg('path', { d: `M${line.map((p) => `${p.x.toFixed(2)} ${(-p.y).toFixed(2)}`).join('L')}`, class: 'map-barrier' }));
+
+/** Kleiner Plan ohne Kurvennummern für die Auswahl */
+export function trackSketch(track: Track): SVGSVGElement {
+  const center = buildTrackCenter(track);
+  const start = center.at(0);
+  return svg(
+    'svg',
+    { viewBox: viewBox(center, 2.5), class: track.surface === CLAY ? 'track-sketch clay' : 'track-sketch', 'aria-hidden': 'true' },
+    svg('path', { d: d(center), class: 'map-road', 'stroke-width': track.barriers ? 1.9 : track.width }),
+    ...barrierPaths(track),
+    svg('path', { d: 'M0 -1V1', class: 'map-start', transform: `translate(${start.x} ${-start.y}) rotate(${(-start.heading * 180) / Math.PI})` }),
+  );
+}
+
 export function trackMap(circuit: Circuit, colorOf?: (index: number) => string | undefined): SVGSVGElement {
   const { center, corners, line, track } = circuit;
   return svg(
     'svg',
     { viewBox: viewBox(center, 3), class: 'track-map', role: 'img', 'aria-label': t.race.map },
     svg('path', { d: d(center), class: 'map-road', 'stroke-width': track.barriers ? 1.9 : track.width }),
-    ...(track.barriers ?? []).map((line) => svg('path', { d: `M${line.map((p) => `${p.x.toFixed(2)} ${(-p.y).toFixed(2)}`).join('L')}`, class: 'map-barrier' })),
+    ...barrierPaths(track),
     svg('path', { d: d(line), class: 'map-line' }),
     ...corners.map((c, i) => {
       const span = line.wrapS(c.sExit - c.sEntry);

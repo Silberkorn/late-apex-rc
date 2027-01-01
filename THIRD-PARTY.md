@@ -1,12 +1,14 @@
 # Third-party material
 
+LateApexRC itself is under the GNU General Public License, version 3, see [LICENSE](LICENSE). The material listed here is by others and keeps its own license.
+
 | What | Where | License |
 |---|---|---|
 | [three.js](https://threejs.org) | 3D rendering, bundled into the app | MIT, text below |
 | [Barlow](https://github.com/jpt/barlow) | fonts, bundled into the app | SIL Open Font License 1.1, text below |
 | [Poly Haven](https://polyhaven.com) | asphalt, grass, bark and sky photos in `src/assets/photo`: `asphalt_track`, `asphalt_02`, `grass_ground`, `bark_brown_02`, `kloofendal_48d_partly_cloudy_puresky`, scaled down | CC0 1.0 |
 | [Qwen3-TTS](https://huggingface.co/Qwen) | generated the voice lines in `src/assets/voice` and the synthetic reference voice `tools/stimme/sprecherin.wav`; the model itself is not included | Apache 2.0 (model) |
-| [Electron](https://www.electronjs.org) | desktop shell of the packaged app; its license files are included in the packages | MIT and others |
+| [Electron](https://www.electronjs.org) | desktop shell of the packaged app; its license files are included in the packages | MIT; the included Chromium parts have many licenses of their own, among them LGPL 2.1 or later for FFmpeg |
 
 The name and banners of MCC Fellbach belong to the club and are not covered by the license of this project. If you fork LateApexRC for something unrelated, please replace them.
 

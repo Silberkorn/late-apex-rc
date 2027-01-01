@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import type { Vec2 } from '../core/math';
 import type { Path } from '../core/path';
 import type { Car } from '../sim/car';
-import { CarModel } from './carModel';
 import { dispose } from './ground';
+import { modelOf, type Model } from './models';
 import { wind } from './nature';
 import { PilotCamera, type Stand } from './pilotCamera';
 import { photo, skyLightTexture } from './photos';
@@ -32,7 +32,7 @@ export class Stage {
   private readonly air: Record<Light, { background: THREE.Texture | THREE.Color; environment: THREE.Texture; environmentIntensity: number; fog: THREE.Fog | null }>;
   private world: World | null = null;
   private car: Car | null = null;
-  private model: CarModel | null = null;
+  private model: Model | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -73,7 +73,7 @@ export class Stage {
     }
     this.world = world;
     this.car = car;
-    this.model = new CarModel(car.spec.bodyColor);
+    this.model = modelOf(car.spec);
     this.scene.add(world.root, this.model.root);
     world.root.traverse((o) => o.layers.enable(STILL));
     for (const part of [world.moving, this.model.root]) {

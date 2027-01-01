@@ -19,6 +19,7 @@ export const CLUB_TRACK: Track = {
   ],
   cornerIds: ['hairpin', 'kink', 'infield', 'top', 'fastLeft', 'chicaneLeft', 'chicaneRight', 'final'],
   stand: { x: 20, y: -4.5, height: 3.4 },
+  cars: ['stock', 'club', 'monsterVan'],
   surface: ASPHALT,
   outside: GRASS,
 };

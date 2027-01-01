@@ -1,5 +1,5 @@
 import { clamp, type Vec2 } from '../core/math';
-import type { Car, DriverInput, Surface } from './car';
+import type { Car, DriverInput, Ground, Surface } from './car';
 
 interface Segment {
   a: Vec2;
@@ -15,6 +15,8 @@ const REACH = HALF_WIDTH + THICKNESS;
 /** Schaumstoff und Schlauch schlucken fast alles, das Auto prallt kaum ab. */
 const BOUNCE = 0.15;
 const RUB = 0.25;
+/** Ab dieser Höhe über dem Boden stößt das Auto nicht mehr an, m */
+const HOP = 0.1;
 const CELL = 1;
 /** So oft wird beim Fahren auf Banden geprüft (s), damit kein Auto hindurchspringt. */
 const CHECK_EVERY = 0.004;
@@ -62,12 +64,13 @@ export class Barriers {
   }
 
   /** Fährt ein Stück zwischen den Banden. Rückgabe: stärkster Aufprall in m/s */
-  drive(car: Car, dt: number, input: DriverInput, surface: Surface): number {
+  drive(car: Car, dt: number, input: DriverInput, surface: Surface, ground?: Ground): number {
     let impact = 0;
     const steps = Math.ceil(dt / CHECK_EVERY);
     for (let i = 0; i < steps; i++) {
-      car.update(dt / steps, input, surface);
-      impact = Math.max(impact, this.collide(car));
+      car.update(dt / steps, input, surface, ground);
+      // Wer hoch genug springt, fliegt über Bretter hinweg.
+      if (car.z - car.groundZ < HOP) impact = Math.max(impact, this.collide(car));
     }
     return impact;
   }

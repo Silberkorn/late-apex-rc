@@ -1,5 +1,5 @@
 import type { CarSpec, PedalLimits } from '../sim/carSpec';
-import { dragForce, GRAVITY, motorForce } from '../sim/carSpec';
+import { dragForce, GRAVITY, liftForce, motorForce, tipLimit } from '../sim/carSpec';
 import { clamp, type Vec2 } from './math';
 import { Path } from './path';
 
@@ -74,14 +74,73 @@ export interface SpeedProfile {
 /** Wie viel vom physikalischen Grenzbereich ein guter Fahrer dauerhaft nutzt. */
 const GRIP_USE = 0.86;
 const BRAKE_USE = 0.72;
+/** Hohe Autos kippen, statt zu rutschen; dazu braucht es mehr Abstand. */
+const TIP_USE = 0.7;
+/** Im Gelände schaukeln sie sich auf und landen selten auf allen vier Rädern zugleich: gemütlicher fahren. */
+const ROUGH_TIP_USE = 0.55;
+const ROUGH_SPEED = 0.78;
+/** Steile Rampen werfen sie um, wenn sie schräg oder schnell darauf treffen: Tempo in m/s ab dieser Steigung, samt Anlauf. */
+const RAMP = { slope: 0.25, speed: 2.4, margin: 3 };
 
-export function computeSpeedProfile(line: Path, spec: CarSpec, pedals: PedalLimits = { gas: 1, brake: 1 }): SpeedProfile {
+/** Mit `heights` (je Punkt der Linie) zählen Steigung, Kuppen und Sprünge mit: In der Luft kann niemand bremsen. */
+export function computeSpeedProfile(line: Path, spec: CarSpec, pedals: PedalLimits = { gas: 1, brake: 1 }, heights?: Float64Array): SpeedProfile {
+  if (!heights) return profileWith(line, spec, pedals);
+  const n = line.points.length;
+  const slope = heights.map((h, i) => (heights[(i + 1) % n]! - h) / line.step);
+  let load = new Float64Array(n).fill(1);
+  let profile = profileWith(line, spec, pedals, { load, slope });
+  // Wo das Auto abhebt, hängt vom Tempo ab und umgekehrt; das pendelt sich rasch ein.
+  for (let round = 0; round < 6; round++) {
+    const next = wheelLoad(line, heights, profile.target);
+    load = load.map((v, i) => (v + next[i]!) / 2);
+    profile = profileWith(line, spec, pedals, { load, slope });
+  }
+  return profile;
+}
+
+/** Radlast je Punkt im Verhältnis zum Gewicht: 0 im Flug, unter 1 auf Kuppen */
+export function wheelLoad(line: Path, heights: Float64Array, speed: Float64Array): Float64Array {
+  const n = heights.length;
+  const ds = line.step;
+  const out = new Float64Array(n).fill(1);
+  let [z, vz, flying] = [heights[0]!, 0, false];
+  for (let k = 0; k < 2 * n; k++) {
+    const [i, j] = [k % n, (k + 1) % n];
+    const dt = ds / speed[i]!;
+    const rise = (heights[j]! - heights[i]!) / dt;
+    const fall = vz - GRAVITY * dt;
+    // Kleine Absätze gleicht die Federung aus.
+    if (!flying && rise < fall - 0.02) [flying, z] = [true, heights[i]!];
+    if (flying) {
+      vz = fall;
+      z += vz * dt;
+      if (z <= heights[j]!) flying = false;
+      out[i] = z - heights[j]! > 0.012 ? 0 : 0.5;
+    } else {
+      out[i] = clamp(1 + (rise - vz) / dt / GRAVITY, 0.4, 1);
+      vz = rise;
+    }
+  }
+  return out;
+}
+
+function profileWith(line: Path, spec: CarSpec, pedals: PedalLimits, hills?: { load: Float64Array; slope: Float64Array }): SpeedProfile {
   const n = line.points.length;
   const ds = line.step;
-  const aLat = spec.grip * GRAVITY * GRIP_USE;
+  const aLat = Math.min(spec.grip * GRAVITY * GRIP_USE, tipLimit(spec) * (hills ? ROUGH_TIP_USE : TIP_USE));
+  const top = spec.sway && hills ? spec.topSpeed * ROUGH_SPEED : spec.topSpeed;
   const aBrake = Math.min((spec.brakeForce * pedals.brake) / spec.mass, spec.grip * GRAVITY) * BRAKE_USE;
   const smooth = smoothCurvature(line, 4);
-  const corner = Float64Array.from(smooth, (k) => Math.min(spec.topSpeed, Math.sqrt(aLat / Math.max(1e-4, Math.abs(k)))));
+  const corner = Float64Array.from(smooth, (k) => Math.min(top, Math.sqrt(aLat / Math.max(1e-4, Math.abs(k)))));
+  if (spec.sway && hills) {
+    for (let i = 0; i < n; i++) {
+      if (hills.slope[i]! < RAMP.slope) continue;
+      for (let k = -RAMP.margin; k <= RAMP.margin; k++) corner[(i + k + n) % n] = Math.min(corner[(i + k + n) % n]!, RAMP.speed);
+    }
+  }
+  const load = (i: number) => hills?.load[i]! ?? 1;
+  /** Hangabtrieb in Fahrtrichtung */
+  const pull = (i: number) => (hills ? -GRAVITY * clamp(hills.slope[i]!, -0.5, 0.5) * load(i) : 0);
   const lateralShare = (v: number, i: number) => Math.sqrt(Math.max(0, 1 - ((v * v * Math.abs(smooth[i]!)) / aLat) ** 2));
 
   // Zwei Umläufe, damit der Übergang über Start/Ziel stimmt.
@@ -89,16 +148,16 @@ export function computeSpeedProfile(line: Path, spec: CarSpec, pedals: PedalLimi
   for (let k = 2 * n - 1; k >= 0; k--) {
     const i = k % n;
     const next = brakeLimit[(i + 1) % n]!;
-    const a = aBrake * lateralShare(next, i);
+    const a = Math.max(0, aBrake * lateralShare(next, i) * load(i) - pull(i));
     brakeLimit[i] = Math.min(corner[i]!, Math.sqrt(next * next + 2 * a * ds));
   }
   const target = brakeLimit.slice();
   for (let k = 0; k < 2 * n; k++) {
     const i = k % n;
     const prev = target[(i - 1 + n) % n]!;
-    const drive = (motorForce(spec, prev, pedals.gas) - dragForce(prev)) / spec.mass;
-    const a = Math.min(drive, aLat) * lateralShare(prev, i);
-    target[i] = Math.min(brakeLimit[i]!, Math.sqrt(prev * prev + 2 * a * ds));
+    const drive = (Math.min(motorForce(spec, prev, pedals.gas), liftForce(spec)) - dragForce(prev)) / spec.mass;
+    const a = Math.min(drive, aLat) * lateralShare(prev, i) * load(i) + pull(i);
+    target[i] = Math.min(brakeLimit[i]!, Math.sqrt(Math.max(1, prev * prev + 2 * a * ds)));
   }
   let lapTime = 0;
   for (let i = 0; i < n; i++) lapTime += ds / target[i]!;

@@ -1,7 +1,9 @@
+import type { FreePlace } from '../courses/garage';
 import type { TrackId } from '../courses/tracks';
 import type { Language } from '../i18n';
 import type { Calibration } from '../input/calibration';
 import type { Epa } from '../input/epa';
+import type { CarId } from '../sim/carSpec';
 
 /** Früherer Name der App. Nicht ändern, sonst sind alle gespeicherten Daten weg. */
 const KEY = 'rc-fahrtrainer';
@@ -40,7 +42,12 @@ export interface SaveData {
     /** Alles stumm (Taste M); `sounds` bleibt dabei erhalten */
     muted: boolean;
     sounds: Sounds;
-    parkingHelp: HelpLevel; raceHelp: HelpLevel; raceCar: 'stock' | 'club'; raceTrack: TrackId;
+    parkingHelp: HelpLevel; raceHelp: HelpLevel; raceTrack: TrackId;
+    /** Zuletzt gewähltes Auto; gilt auf Strecken, für die noch keins gewählt ist. */
+    raceCar: CarId;
+    raceCars: Partial<Record<TrackId, CarId>>;
+    freePlace: FreePlace;
+    freeCars: Partial<Record<FreePlace, CarId>>;
   };
 }
 
@@ -51,7 +58,7 @@ const empty = (): SaveData => ({
   epa: {},
   stars: {},
   bestLaps: {},
-  settings: { language: null, camera: 'stand', muted: false, sounds: { ...ALL_SOUNDS }, parkingHelp: 'full', raceHelp: 'full', raceCar: 'stock', raceTrack: 'club' },
+  settings: { language: null, camera: 'stand', muted: false, sounds: { ...ALL_SOUNDS }, parkingHelp: 'full', raceHelp: 'full', raceCar: 'stock', raceTrack: 'club', raceCars: {}, freePlace: 'lot', freeCars: {} },
 });
 
 export class Store {

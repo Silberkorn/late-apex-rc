@@ -1,5 +1,5 @@
 import { BrakeCoach, buildRaceCorners, type BrakeEvent, type CornerResult, type RaceCorner, type Tip } from '../coach/braking';
-import { clamp, lerp } from '../core/math';
+import { clamp, lerp, type Vec2 } from '../core/math';
 import type { Path } from '../core/path';
 import { computeRacingLine, computeSpeedProfile, evenRoom, type Room, type SpeedProfile } from '../core/racingLine';
 import { buildTrackCenter, type Track } from '../courses/track';
@@ -7,6 +7,10 @@ import { idealSteer } from '../sim/autopilot';
 import { Barriers } from '../sim/barriers';
 import { Car, lever, type DriverInput } from '../sim/car';
 import type { CarSpec, PedalLimits } from '../sim/carSpec';
+import { heightsAlong } from '../sim/relief';
+import { landscape, type Landscape } from './landscape';
+import { Level } from './level';
+import { CrashWatch } from './marshal';
 
 export interface Circuit {
   track: Track;
@@ -15,6 +19,10 @@ export interface Circuit {
   room: Room;
   /** Nur bei Strecken mit festen Banden */
   barriers: Barriers | null;
+  /** Nur im Gelände: Höhen, Bretter, Brückengeländer */
+  land: Landscape | null;
+  /** Wo die Ideallinie über die Brücke führt, m */
+  bridge: { from: number; to: number } | null;
   line: Path;
   profile: SpeedProfile;
   corners: RaceCorner[];
@@ -26,11 +34,17 @@ const EDGE_MARGIN = 0.35;
 export function buildCircuit(track: Track, spec: CarSpec, pedals?: PedalLimits): Circuit {
   const center = buildTrackCenter(track);
   const barriers = track.barriers ? new Barriers(track.barriers) : null;
-  const room = barriers ? roomBetween(barriers, center, track.width / 2) : evenRoom(center, track.width / 2);
+  const land = track.terrain ? landscape(track.terrain, center) : null;
+  // Kissen halten niemanden auf, die Ideallinie soll sie trotzdem meiden.
+  const lineLimits = barriers && new Barriers([...track.barriers!, ...(track.terrain?.bumps ?? []).map((b) => ring(b.at, b.radius * 0.9))]);
+  const room = lineLimits ? roomBetween(lineLimits, center, track.width / 2) : land ? land.room : evenRoom(center, track.width / 2);
   const line = computeRacingLine(center, { left: room.left.map((w) => w - EDGE_MARGIN), right: room.right.map((w) => w - EDGE_MARGIN) });
-  const profile = computeSpeedProfile(line, { ...spec, grip: spec.grip * track.surface.grip }, pedals);
-  return { track, center, room, barriers, line, profile, corners: buildRaceCorners(center, line, profile, track.cornerIds) };
+  const hills = land && heightsAlong(land.relief, line);
+  const profile = computeSpeedProfile(line, { ...spec, grip: spec.grip * track.surface.grip }, pedals, hills?.heights);
+  return { track, center, room, barriers, land, bridge: hills?.bridge ?? null, line, profile, corners: buildRaceCorners(center, line, profile, track.cornerIds) };
 }
+
+const ring = ({ x, y }: Vec2, r: number): Vec2[] => Array.from({ length: 9 }, (_, i) => ({ x: x + r * Math.cos((i * Math.PI) / 4), y: y + r * Math.sin((i * Math.PI) / 4) }));
 
 /** Misst den Platz bis zu den Banden; das Umfeld zählt mit, damit einzelne Enden nicht durchrutschen. */
 function roomBetween(barriers: Barriers, center: Path, max: number): Room {
@@ -67,6 +81,8 @@ export interface RaceOptions {
 export const LAPS_PER_STINT = 5;
 export const TRIES_PER_DRILL = 8;
 const DRILL_RUN_UP = 13;
+/** So viel weiter vorn stellt der Streckenposten das Auto ab der dritten Hilfe an derselben Stelle ab, m */
+const HELP_STEP = 1.5;
 /** Halbe Autobreite: erst wenn das ganze Auto daneben ist, zählt es als abgekommen. */
 const HALF_CAR = 0.1;
 /** m/s quer zur Bande: darunter ist es nur ein Anlehnen. */
@@ -87,13 +103,31 @@ export class RaceSession {
   private valid = true;
   private lapResults: CornerResult[] = [];
   private travelled = 0;
+  /** Wo das Auto zuletzt auf Rädern und auf der Strecke war, m auf der Ideallinie */
+  private leftAt = 0;
   private stuckFor = 0;
-  private sinceContact = Infinity;
+  /** Hilfen hintereinander an derselben Stelle, m auf der Ideallinie */
+  private helps = { at: -1, count: 0 };
+  private readonly watch: CrashWatch;
   private pendingRestart = 0;
 
   constructor(readonly circuit: Circuit, spec: CarSpec, readonly options: RaceOptions = {}) {
     this.car = new Car(spec);
+    this.watch = new CrashWatch(this.car);
+    this.level = circuit.land && new Level(circuit.land.relief, this.car);
     this.placeAtStart();
+  }
+
+  /** Nur im Gelände: Boden unter dem Auto, auf oder unter der Brücke */
+  private readonly level: Level | null;
+
+  /** Stellt das Auto auf die Ideallinie. */
+  private place(s: number, speed = 0): void {
+    const { line, bridge } = this.circuit;
+    const p = line.at(s);
+    this.s = s;
+    this.level?.place(bridge !== null && s > bridge.from - 0.5 && s < bridge.to + 0.5);
+    this.car.reset(p.x, p.y, p.heading, speed, this.level?.ground);
   }
 
   get isDrill(): boolean {
@@ -116,9 +150,9 @@ export class RaceSession {
       s = line.wrapS(c.from - Math.min(DRILL_RUN_UP, room));
       speed = profile.target[line.indexAt(s)]! * 0.92;
     }
-    const p = line.at(s);
-    this.car.reset(p.x, p.y, p.heading, speed);
-    this.s = s;
+    this.place(s, speed);
+    this.leftAt = s;
+    this.helps = { at: -1, count: 0 };
     this.coach = new BrakeCoach(line, profile, corners, s);
     this.state = 'ready';
     this.lapTime = 0;
@@ -126,26 +160,54 @@ export class RaceSession {
     this.lapResults = [];
     this.valid = true;
     this.stuckFor = 0;
+    this.watch.reset();
     this.pendingRestart = 0;
   }
 
-  /** Stellt das Auto auf die Ideallinie zurück, wie ein Streckenposten. */
-  rescue(): RaceEvent[] {
+  /** Kann das Auto nicht mehr selbst weiterfahren? Hinter einer Bande kommt es auch nicht allein zurück. */
+  get crashed(): boolean {
+    return this.state === 'driving' && (this.watch.crashed || (this.circuit.barriers !== null && !this.onTrack));
+  }
+
+  /** Ruft den Streckenposten. Wer noch fahren kann, bekommt keine Hilfe. */
+  marshal(): RaceEvent[] {
+    return this.crashed ? this.rescue() : [];
+  }
+
+  /** Beim Üben einer Kurve: den Versuch von vorn beginnen */
+  retry(): RaceEvent[] {
+    return this.isDrill ? this.rescue() : [];
+  }
+
+  /** Stellt das Auto dort auf die Ideallinie, wo es abgeflogen ist. */
+  private rescue(): RaceEvent[] {
     if (this.state !== 'driving') return [];
     if (this.isDrill) {
       this.placeAtStart();
       return [{ type: 'reset' }];
     }
-    const p = this.circuit.line.at(this.s);
-    this.car.reset(p.x, p.y, p.heading);
+    const { line, profile, corners } = this.circuit;
+    // Kommt das Auto an derselben Stelle immer wieder nicht weiter, setzt er es Stück für Stück davor ab.
+    const { at, count } = this.helps;
+    const ahead = HELP_STEP * Math.max(0, count - 1);
+    const since = at < 0 ? Infinity : line.delta(at, this.leftAt);
+    this.helps = since > -1 && since < ahead + 2 ? { at, count: count + 1 } : { at: this.leftAt, count: 1 };
+    const to = line.wrapS(this.leftAt + (this.helps.count > 2 ? HELP_STEP : 0));
+    this.travelled += line.delta(this.s, to);
+    this.place(to);
+    this.leftAt = to;
+    // Wer weit abgekürzt hat, ist für den Bremscoach schon Kurven weiter.
+    const coach = new BrakeCoach(line, profile, corners, this.s);
+    if (coach.corner !== this.coach.corner) this.coach = coach;
     this.valid = false;
     this.stuckFor = 0;
+    this.watch.reset();
     return [{ type: 'reset' }];
   }
 
   update(dt: number, input: DriverInput): RaceEvent[] {
     const { car, coach } = this;
-    const { line, center, track, barriers } = this.circuit;
+    const { line, barriers } = this.circuit;
     if (this.state === 'finished') return [];
     if (this.state === 'ready') {
       if (lever(input) < 0.3) return [];
@@ -159,8 +221,8 @@ export class RaceSession {
       return [];
     }
 
-
     this.move(dt, input);
+    this.watch.update(dt, input);
     const near = line.project(car, this.s);
     // Weit weg von der bisherigen Stelle: Auto ist quer über das Gelände gefahren.
     const p = Math.abs(near.offset) > 4 ? line.project(car) : near;
@@ -168,15 +230,17 @@ export class RaceSession {
     this.travelled += moved;
     this.s = p.s;
     // Zwischen Banden zählt, ob eine zwischen Auto und Ideallinie steht: Dann ist es in der falschen Gasse.
-    this.onTrack = barriers ? barriers.open(car, line.at(p.s)) : Math.abs(center.project(car).offset) < track.width / 2 + HALF_CAR;
+    this.onTrack = barriers ? barriers.open(car, line.at(p.s)) : this.beside() < HALF_CAR;
     if (!this.onTrack) this.valid = false;
+    else if (!this.watch.crashed) this.leftAt = this.s;
     this.lapTime += dt;
     this.guide = lerp(this.guide, idealSteer(car, line, this.s, 0.35 + car.speed * 0.09), 1 - Math.exp(-14 * dt));
 
     const target = this.options.corner === undefined ? null : this.circuit.corners[this.options.corner];
+    // In der Luft senkt die Bremse nur die Nase, das ist kein Bremspunkt.
     // Beim Üben einer Kurve führt der Anlauf durch die Kurve davor; die zählt nicht.
     const events: RaceEvent[] = coach
-      .update({ dt, s: p.s, offset: p.offset, speed: car.speed, throttle: lever(input), onTrack: this.onTrack, hit: this.impact > HARD_HIT })
+      .update({ dt, s: p.s, offset: p.offset, speed: car.speed, throttle: car.airborne ? 0 : lever(input), onTrack: this.onTrack, hit: this.impact > HARD_HIT })
       .filter((e) => !target || e.type !== 'corner' || e.result.corner === target);
     for (const e of events) if (e.type === 'corner') this.lapResults.push(e.result);
 
@@ -199,8 +263,7 @@ export class RaceSession {
       if (this.laps.length >= LAPS_PER_STINT) events.push(this.finish());
     }
 
-    const stuck = car.speed < 0.5 && (!this.onTrack || (this.sinceContact < 0.5 && Math.abs(lever(input)) > 0.2));
-    this.stuckFor = stuck || (barriers && !this.onTrack) ? this.stuckFor + dt : 0;
+    this.stuckFor = this.crashed ? this.stuckFor + dt : 0;
     if (this.stuckFor > 2) events.push(...this.rescue());
     return events;
   }
@@ -210,31 +273,41 @@ export class RaceSession {
     return { type: 'finish' };
   }
 
+  /** Wie weit das Auto neben der Fahrbahn ist, m; negativ = darauf */
+  private beside(): number {
+    const { center, room } = this.circuit;
+    const { s, offset } = center.project(this.car);
+    const i = center.indexAt(s);
+    return offset > 0 ? offset - room.left[i]! : -offset - room.right[i]!;
+  }
+
   private move(dt: number, input: DriverInput): void {
-    const { track, barriers } = this.circuit;
+    const { level } = this;
+    const { track, barriers, land } = this.circuit;
     const surface = this.onTrack ? track.surface : track.outside;
     this.impact = 0;
+    if (land && level) {
+      level.update();
+      const boards = level.onDeck ? land.rails : (barriers ?? land.boards);
+      this.impact = boards.drive(this.car, dt, input, surface, level.ground);
+      if (!barriers) keepInside(this.car, this.circuit.center);
+      return;
+    }
     if (!barriers) {
       this.car.update(dt, input, surface);
-      this.keepInside();
+      keepInside(this.car, this.circuit.center);
       return;
     }
     this.impact = barriers.drive(this.car, dt, input, surface);
-    this.sinceContact = this.impact > 0 ? 0 : this.sinceContact + dt;
   }
+}
 
-  /** Bande rund um das Gelände */
-  private keepInside(): void {
-    const b = trackBounds(this.circuit.center);
-    const x = clamp(this.car.x, b.minX, b.maxX);
-    const y = clamp(this.car.y, b.minY, b.maxY);
-    if (x !== this.car.x || y !== this.car.y) {
-      this.car.x = x;
-      this.car.y = y;
-      this.car.vx *= 0.6;
-      this.car.vy *= 0.6;
-    }
-  }
+/** Bande rund um das Gelände */
+export function keepInside(car: Car, center: Path): void {
+  const b = trackBounds(center);
+  const x = clamp(car.x, b.minX, b.maxX);
+  const y = clamp(car.y, b.minY, b.maxY);
+  if (x !== car.x || y !== car.y) Object.assign(car, { x, y, vx: car.vx * 0.6, vy: car.vy * 0.6 });
 }
 
 const BORDER = 4;

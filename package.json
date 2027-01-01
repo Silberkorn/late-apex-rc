@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.2",
   "description": "Driving trainer for RC cars: cone exercises and braking points, steered with a real transmitter",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Silberkorn/late-apex-rc.git"
@@ -35,6 +35,10 @@
   "main": "electron/main.cjs",
   "build": {
     "appId": "net.silberkorn.lateapexrc",
+    "extraResources": [
+      "LICENSE",
+      "THIRD-PARTY.md"
+    ],
     "productName": "LateApexRC",
     "directories": {
       "output": "release"
@@ -42,6 +46,7 @@
     "files": [
       "dist/**",
       "electron/**",
+      "build/icon.png",
       "LICENSE",
       "THIRD-PARTY.md"
     ],

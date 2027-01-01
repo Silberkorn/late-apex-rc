@@ -17,6 +17,8 @@ function createWindow() {
     minHeight: 620,
     backgroundColor: '#4a4f56',
     title: 'LateApexRC',
+    // macOS und Windows nehmen das Icon aus dem Programm, Linux braucht es am Fenster.
+    ...(process.platform === 'linux' && { icon: path.join(__dirname, '..', 'build', 'icon.png') }),
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   // Die App lädt nur eigene Dateien; fremde Adressen gehören in den Browser.

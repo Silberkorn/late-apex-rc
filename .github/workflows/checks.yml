@@ -26,4 +26,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Auch bauen, wenn nur Sprachaufnahmen fehlen und der Test deshalb scheitert
       - run: npm run build
+        if: success() || failure()

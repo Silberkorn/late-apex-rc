@@ -1,15 +1,18 @@
-import { TRACK_IDS, type TrackId } from '../courses/tracks';
 import type { Path } from '../core/path';
+import type { FreePlace } from '../courses/garage';
 import type { HelpLevel, SaveData, Sounds } from '../core/storage';
 import { LESSONS } from '../courses/parking';
+import type { CarId } from '../sim/carSpec';
 import { LANGUAGE_IDS, LANGUAGES, language, t, type Language } from '../i18n';
 import type { CalibrationStep, CalibrationWizard } from '../input/calibration';
 import { applySteering, stepEpa, type Epa } from '../input/epa';
 import { applyExpo, stepExpo } from '../input/expo';
 import type { ParkingResult } from '../session/parkingSession';
 import { summarize, type Circuit, type RaceSession } from '../session/raceSession';
+import icon from '../assets/icon.png';
 import { h, number } from './dom';
 import { expoGraph, lessonArrow, stars, trackMap } from './graphics';
+import { carName, carPicture, placeHint, placeName } from './pickers';
 import { cornerName, lapTime, parkingAdvice, tipText } from './texts';
 
 const LEVELS: HelpLevel[] = ['full', 'some', 'none'];
@@ -17,21 +20,26 @@ const LEVELS: HelpLevel[] = ['full', 'some', 'none'];
 const button = (label: string, onClick: () => void, extra: Record<string, unknown> = {}) =>
   h('button', { type: 'button', 'data-nav': true, onClick, ...extra }, label);
 
-function choice<T extends string>(key: string, legend: string, options: { id: T; name: string; hint: string }[], selected: T, pick: (id: T) => void) {
+/** Auswahl aus wenigen Knöpfen; der Hinweis zur gewählten Möglichkeit steht darunter. */
+function choice<T extends string>(key: string, legend: string, options: { id: T; name: string; hint?: string }[], selected: T, pick: (id: T) => void) {
+  const hint = options.find((o) => o.id === selected)?.hint;
   return h(
     'div',
     { class: 'choice', role: 'group', 'aria-label': legend },
     h('h2', {}, legend),
-    ...options.map((o) =>
-      h(
-        'button',
-        { type: 'button', 'data-nav': true, 'data-key': `${key}/${o.id}`, 'aria-pressed': String(o.id === selected), onClick: () => pick(o.id) },
-        h('strong', {}, o.name),
-        h('span', {}, o.hint),
-      ),
-    ),
+    ...options.map((o) => button(o.name, () => pick(o.id), { 'data-key': `${key}/${o.id}`, 'aria-pressed': String(o.id === selected) })),
+    hint ? h('p', {}, hint) : null,
   );
 }
+
+/** Zeigt, was gewählt ist, und führt zur Auswahlseite. */
+const selection = (key: string, legend: string, name: string, hint: string, open: () => void, picture: Node | null = null) =>
+  h(
+    'div',
+    { class: 'selection', role: 'group', 'aria-label': legend },
+    h('h2', {}, legend),
+    h('button', { type: 'button', 'data-nav': true, 'data-key': key, onClick: open }, picture, h('span', {}, h('strong', {}, name), h('span', {}, hint))),
+  );
 
 const levelOptions = (texts: Record<HelpLevel, { name: string; hint: string }>) => LEVELS.map((id) => ({ id, ...texts[id] }));
 
@@ -52,7 +60,7 @@ export function homeScreen(a: HomeActions): HTMLElement {
   return h(
     'main',
     { class: 'home' },
-    h('h1', {}, 'LateApexRC'),
+    h('h1', { class: 'brand' }, h('img', { src: icon, alt: '' }), h('span', {}, 'LateApex', h('i', {}, 'RC'))),
     h(
       'div',
       { class: 'signs' },
@@ -93,12 +101,15 @@ export function homeScreen(a: HomeActions): HTMLElement {
 
 export interface ParkingActions {
   start(id: string): void;
-  free(place: 'lot' | 'hall'): void;
+  /** Seite mit den Orten, den Autos */
+  places(): void;
+  cars(): void;
+  free(): void;
   help(level: HelpLevel): void;
   back(): void;
 }
 
-export function parkingScreen(data: SaveData, paths: Map<string, Path>, a: ParkingActions): HTMLElement {
+export function parkingScreen(data: SaveData, paths: Map<string, Path>, free: { place: FreePlace; car: CarId }, a: ParkingActions): HTMLElement {
   const help = data.settings.parkingHelp;
   return h(
     'main',
@@ -122,13 +133,14 @@ export function parkingScreen(data: SaveData, paths: Map<string, Path>, a: Parki
         ),
       ),
     ),
-    h('div', { class: 'below-bays' }, choice('help', t.common.help, levelOptions(t.parking.help), help, a.help), 
+    h('div', { class: 'below-bays' }, choice('help', t.common.help, levelOptions(t.parking.help), help, a.help),
       h(
         'div',
-        { class: 'choice free', role: 'group', 'aria-label': t.parking.free },
+        { class: 'free', role: 'group', 'aria-label': t.parking.free },
         h('h2', {}, t.parking.free),
-        button(t.parking.freeLot, () => a.free('lot'), { class: 'painted', 'data-key': 'free/lot' }),
-        button(t.parking.freeHall, () => a.free('hall'), { class: 'painted', 'data-key': 'free/hall' }),
+        selection('place', t.common.track, placeName(free.place), placeHint(free.place), a.places),
+        selection('car', t.common.car, carName(free.car), t.race.cars[free.car].hint, a.cars, carPicture(free.car)),
+        button(t.parking.freeGo, a.free, { class: 'painted', 'data-key': 'free' }),
       ),
     ),
   );
@@ -137,14 +149,15 @@ export function parkingScreen(data: SaveData, paths: Map<string, Path>, a: Parki
 export interface RaceSetupActions {
   start(corner?: number): void;
   help(level: HelpLevel): void;
-  car(id: 'stock' | 'club'): void;
-  track(id: TrackId): void;
+  /** Seite mit den Autos, den Strecken */
+  cars(): void;
+  tracks(): void;
   back(): void;
 }
 
-export function raceScreen(data: SaveData, circuit: Circuit, a: RaceSetupActions): HTMLElement {
-  const { raceCar, raceHelp, raceTrack } = data.settings;
-  const best = data.bestLaps[`${circuit.track.id}/${raceCar}`];
+export function raceScreen(data: SaveData, circuit: Circuit, car: CarId, a: RaceSetupActions): HTMLElement {
+  const { raceHelp, raceTrack } = data.settings;
+  const best = data.bestLaps[`${raceTrack}/${car}`];
   const map = trackMap(circuit);
   const highlight = (i: number | null) =>
     map.querySelectorAll('.map-corner').forEach((g) => g.classList.toggle('active', g.getAttribute('data-corner') === String(i)));
@@ -158,15 +171,16 @@ export function raceScreen(data: SaveData, circuit: Circuit, a: RaceSetupActions
       h(
         'section',
         { class: 'race-options' },
-        choice('track', t.common.track, TRACK_IDS.map((id) => ({ id, name: t.race.tracks[id]!, hint: t.race.trackHints[id]! })), raceTrack, a.track),
+        selection('track', t.common.track, placeName(raceTrack), placeHint(raceTrack), a.tracks),
+        selection('car', t.common.car, carName(car), t.race.cars[car].hint, a.cars, carPicture(car)),
         choice('help', t.common.help, levelOptions(t.race.help), raceHelp, a.help),
-        choice('car', t.common.car, (['stock', 'club'] as const).map((id) => ({ id, ...t.race.cars[id] })), raceCar, a.car),
         button(t.race.fiveLaps, () => a.start(), { class: 'primary' }),
         h('p', { class: 'note' }, best ? t.race.best(lapTime(best)) : t.race.ideal(lapTime(circuit.profile.lapTime))),
       ),
       h(
         'section',
-        { class: 'race-corners' },
+        // Viele Kurven brauchen viele Zeilen, dann wird der Plan kleiner.
+        { class: 'race-corners', style: `--rows:${Math.ceil(circuit.corners.length / 3)}` },
         map,
         h('h2', {}, t.race.drillTitle),
         h(

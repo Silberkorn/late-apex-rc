@@ -1,15 +1,21 @@
 # LateApexRC
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
+  <img src="docs/images/logo.png" alt="LateApexRC" width="460">
+</picture>
+
 **Deutsch** · [English](README.md)
 
 > **Public Beta:** LateApexRC funktioniert, ist aber noch jung. Rechne mit Ecken und Kanten und mit Änderungen, und [sag gern Bescheid](https://github.com/Silberkorn/late-apex-rc/issues), was dir auffällt.
 
-Ein Fahrtrainer für 1/10-Onroad-Autos. Du lenkst mit deiner eigenen RC-Fernsteuerung am USB-Anschluss und stehst dort, wo du auch an der Strecke stehst: auf dem Fahrerstand.
+Ein Fahrtrainer für RC-Autos im Maßstab 1:10, Onroad-Autos, Buggys und Monster-Van. Du lenkst mit deiner eigenen RC-Fernsteuerung am USB-Anschluss und stehst dort, wo du auch an der Strecke stehst: auf dem Fahrerstand.
 
 ![Geführte Runde auf der Clubstrecke, gesehen vom Fahrerstand](docs/images/de/race-club.jpg)
 
-- **Freies Fahren:** sechs Pylonen-Übungen auf dem Parkplatz, bei denen man lernt, rechtzeitig zurückzulenken. Dazu Fahren ohne Übung auf dem Parkplatz oder in der Halle.
-- **Rennstrecke:** Bremspunkte und Kurven auf Asphalt oder Teppich. Erst geführt, dann nur mit Bremstafeln, dann frei. Ganze Runden oder eine Kurve einzeln.
+- **Freies Fahren:** sechs Pylonen-Übungen auf dem Parkplatz, bei denen man lernt, rechtzeitig zurückzulenken. Dazu Fahren ohne Übung: auf dem Parkplatz oder auf einer der vier Strecken, mit einem Auto deiner Wahl.
+- **Rennstrecke:** Bremspunkte und Kurven auf vier Strecken: Asphalt, Teppich, Lehm mit Sprüngen und Brücke und eine Sporthalle mit Holzrampen und Steilwand. Erst geführt, dann nur mit Bremstafeln, dann frei. Ganze Runden oder eine Kurve einzeln.
+- **Autos:** ein Cup-Coupé und ein schneller Prototyp für Asphalt und Teppich, zwei Geländebuggys für Lehmstrecke und Sporthalle und ein Monster-Van, der überall fährt.
 - **Deine Fernsteuerung:** jede, die sich am USB-Anschluss als Gamecontroller meldet. [Welche gehen?](docs/fernsteuerungen.md) Bitte [melde uns deine](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml). Expo für die Lenkung und EPA für Lenkung, Gas und Bremse stellst du in der App ein.
 - **Sprachen:** Deutsch, Englisch, Französisch und Spanisch, für Texte und Ansagen. Französisch und Spanisch hat noch niemand mit dieser Muttersprache gegengelesen.
 
@@ -64,10 +70,16 @@ Die Fahrzeugwerte sind plausibel gewählt, nicht an einem echten Auto gemessen. 
 
 Die Teppichstrecke ist der Halle des MCC Fellbach nachgebaut, nach einem Ultraweitwinkelfoto. Maßstab und Fahrtrichtung sind geschätzt.
 
+Die Lehmstrecke hat eine echte Strecke als Vorbild. Der Verlauf ist aus einem Foto abgeleitet, Höhen und Sprünge sind geschätzt. Die Sporthalle ist nach einem Video gebaut, auch ihre Maße sind geschätzt. Die Werte der Buggys und ihr Verhalten in der Luft sind ebenfalls Annahmen.
+
 ## Mitmachen
 
 Fehler melden und Ideen einbringen geht auch auf Deutsch, am besten als [Issue](https://github.com/Silberkorn/late-apex-rc/issues). Wie du Code beiträgst, allein oder mit einem KI-Agent, steht auf Englisch in [CONTRIBUTING.md](CONTRIBUTING.md). Der Aufbau des Projekts steht in der [englischen Beschreibung](README.md#project-layout).
 
 ## Lizenz
 
-[MIT](LICENSE). Schriften, Fotos und Bibliotheken anderer stehen in [THIRD-PARTY.md](THIRD-PARTY.md). Die Ansagen sind künstlich erzeugt. Name und Banner des MCC Fellbach fallen nicht unter die MIT-Lizenz.
+Copyright (C) 2026 Silberkorn. LateApexRC ist freie Software unter der [GNU General Public License, Version 3](LICENSE) (GPL-3.0-only). Die Versionen bis einschließlich 0.1.2 sind unter der MIT-Lizenz erschienen und bleiben darunter.
+
+Kurz gesagt: Du darfst LateApexRC nutzen, ändern und weitergeben. Wer es weitergibt, ob geändert oder nicht, muss den Quellcode unter derselben Lizenz mitgeben. Eine Garantie gibt es nicht. Verbindlich ist nur der Lizenztext selbst.
+
+Schriften, Fotos und Bibliotheken anderer stehen in [THIRD-PARTY.md](THIRD-PARTY.md). Die Ansagen sind künstlich erzeugt. Die GPL gibt dir keine Rechte an Name und Bannern des MCC Fellbach. Sie gehören dem Verein.

@@ -40,6 +40,8 @@ export interface TreeSpot extends Vec2 {
   /** Höhe in m */
   height: number;
   kind?: TreeKind;
+  /** Bodenhöhe am Stamm, m */
+  base?: number;
 }
 
 interface Lobe {
@@ -191,7 +193,7 @@ export function trees(spots: TreeSpot[]): THREE.Group {
     const wood = new THREE.InstancedMesh(trunk(kind, 60 + Number(form)), bark, own.length);
     own.forEach((p, i) => {
       const width = p.height * (0.92 + rnd() * 0.22);
-      matrix.compose(toScene(p, -0.03), new THREE.Quaternion().setFromAxisAngle(UP, rnd() * 6.3), new THREE.Vector3(width, p.height, width));
+      matrix.compose(toScene(p, (p.base ?? 0) - 0.03), new THREE.Quaternion().setFromAxisAngle(UP, rnd() * 6.3), new THREE.Vector3(width, p.height, width));
       foliageMesh.setMatrixAt(i, matrix);
       wood.setMatrixAt(i, matrix);
       const [h, s, l] = LEAF_TONES[kind];
@@ -294,7 +296,7 @@ function grassClump(): THREE.BufferGeometry {
  * Rasen aus echten Halmen. `density(p)` von 0 (nichts) bis 1 sagt, wie dicht es dort wächst.
  * Die Reihenfolge ist zufällig, deshalb darf die Qualitätsregelung einfach hinten abschneiden.
  */
-export function lawn(count: number, area: Area, density: (p: Vec2) => number, seed = 71): THREE.Group {
+export function lawn(count: number, area: Area, density: (p: Vec2) => number, seed = 71, ground: (p: Vec2) => number = () => 0): THREE.Group {
   const rnd = random(seed);
   const root = new THREE.Group();
   // In Kacheln, damit nur der sichtbare Teil gezeichnet wird.
@@ -317,7 +319,7 @@ export function lawn(count: number, area: Area, density: (p: Vec2) => number, se
     const mesh = new THREE.InstancedMesh(geometry, material, own.length);
     own.forEach((p, i) => {
       const s = 0.7 + rnd() * 0.75;
-      matrix.compose(toScene(p, -0.031), q.setFromAxisAngle(UP, rnd() * 6.3), new THREE.Vector3(s * 1.15, s, s * 1.15));
+      matrix.compose(toScene(p, ground(p) - 0.031), q.setFromAxisAngle(UP, rnd() * 6.3), new THREE.Vector3(s * 1.15, s, s * 1.15));
       mesh.setMatrixAt(i, matrix);
       const dry = Math.sin(p.x * 0.7 + Math.sin(p.y * 0.5) * 2) * 0.5 + 0.5;
       mesh.setColorAt(i, tint.setHSL(0.235 - dry * 0.035 + (rnd() - 0.5) * 0.03, 0.5 - dry * 0.1, 0.25 + rnd() * 0.09));
@@ -330,7 +332,7 @@ export function lawn(count: number, area: Area, density: (p: Vec2) => number, se
 }
 
 /** Gänseblümchen, Löwenzahn und trockenes Laub: kleine Punkte, die Flächen lebendig machen */
-export function specks(kind: 'daisies' | 'dandelions' | 'leaves', count: number, area: Area, allowed: (p: Vec2) => boolean): THREE.InstancedMesh {
+export function specks(kind: 'daisies' | 'dandelions' | 'leaves', count: number, area: Area, allowed: (p: Vec2) => boolean, ground: (p: Vec2) => number = () => 0): THREE.InstancedMesh {
   const rnd = random({ daisies: 301, dandelions: 302, leaves: 303 }[kind]);
   const flat = kind === 'leaves';
   const shape = flat ? leafShape() : new THREE.CircleGeometry(kind === 'daisies' ? 0.011 : 0.014, 9).rotateX(-Math.PI / 2);
@@ -343,7 +345,7 @@ export function specks(kind: 'daisies' | 'dandelions' | 'leaves', count: number,
     if (!allowed(p) || (!flat && Math.sin(p.x * 1.3) + Math.sin(p.y * 1.9 + 1) < 0.5)) continue;
     const s = flat ? 0.6 + rnd() * 0.7 : 0.8 + rnd() * 0.5;
     const tilt = new THREE.Euler((rnd() - 0.5) * (flat ? 0.5 : 0.7), rnd() * 6.3, (rnd() - 0.5) * (flat ? 0.5 : 0.7));
-    mesh.setMatrixAt(placed, new THREE.Matrix4().compose(toScene(p, flat ? 0.012 : 0.008 + rnd() * 0.01), new THREE.Quaternion().setFromEuler(tilt), new THREE.Vector3(s, s, s)));
+    mesh.setMatrixAt(placed, new THREE.Matrix4().compose(toScene(p, ground(p) + (flat ? 0.012 : 0.008 + rnd() * 0.01)), new THREE.Quaternion().setFromEuler(tilt), new THREE.Vector3(s, s, s)));
     mesh.setColorAt(placed, kind === 'daisies' ? tint.set(0xf6f4ea) : kind === 'dandelions' ? tint.set(0xf2c011) : tint.setHSL(0.07 + rnd() * 0.06, 0.5, 0.24 + rnd() * 0.16));
     placed++;
   }

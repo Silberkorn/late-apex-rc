@@ -14,7 +14,7 @@ import { raceWorld } from '../../src/render/raceWorld';
 import { makeCone } from '../../src/session/cones';
 import { buildCircuit } from '../../src/session/raceSession';
 import { Car } from '../../src/sim/car';
-import { CARS } from '../../src/sim/carSpec';
+import { CARS, type CarId } from '../../src/sim/carSpec';
 
 await loadPhotos();
 await document.fonts.load('700 20px "Barlow Semi Condensed"');
@@ -23,13 +23,16 @@ const stage = new Stage(canvas);
 let shown = '';
 type P = [number, number, number];
 
-async function ansicht(world: 'strecke' | 'halle' | 'parkplatz', from: P, to: P, fov = 45, car: [number, number, number] = [0, 6, 0]): Promise<number> {
-  const key = world + car.join();
+async function ansicht(world: 'strecke' | 'halle' | 'lehm' | 'sporthalle' | 'parkplatz', from: P, to: P, fov = 45, car: [number, number, number] = [0, 6, 0], auto?: CarId): Promise<number> {
+  const key = world + car.join() + auto;
   if (shown !== key) {
     const course = buildLesson(LESSONS[3]!);
-    const circuit = buildCircuit(TRACKS[world === 'halle' ? 'hall' : 'club'], CARS.club);
-    const model = new Car(world === 'parkplatz' ? CARS.trainer : CARS.club);
-    model.reset(...car);
+    const track = TRACKS[({ halle: 'hall', lehm: 'clay', sporthalle: 'arena', strecke: 'club', parkplatz: 'club' } as const)[world]];
+    const spec = CARS[auto ?? (world === 'parkplatz' ? 'trainer' : track.cars[1]!)];
+    const circuit = buildCircuit(track, spec);
+    const model = new Car(spec);
+    const { land } = circuit;
+    model.reset(...car, 0, land ? (x, y) => land.relief.height(x, y) : undefined);
     stage.show(world === 'parkplatz' ? new ParkingWorld(course.cones.map(makeCone), course, 'none') : raceWorld(circuit, 'full'), model, { x: 0, y: -3, height: 2 }, 6);
     shown = key;
   }

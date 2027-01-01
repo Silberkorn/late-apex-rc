@@ -9,8 +9,9 @@
 5. [Freies Fahren: die Pylonen-Übungen](#5-freies-fahren-die-pylonen-übungen)
 6. [Rennstrecke: Bremspunkte und Kurven](#6-rennstrecke-bremspunkte-und-kurven)
 7. [Die Teppichstrecke](#7-die-teppichstrecke)
-8. [Die Auswertung lesen](#8-die-auswertung-lesen)
-9. [Wenn etwas nicht klappt](#9-wenn-etwas-nicht-klappt)
+8. [Die Lehmstrecke und die Sporthalle](#8-die-lehmstrecke-und-die-sporthalle)
+9. [Die Auswertung lesen](#9-die-auswertung-lesen)
+10. [Wenn etwas nicht klappt](#10-wenn-etwas-nicht-klappt)
 
 ## 1. Fernsteuerung anschließen
 
@@ -42,7 +43,9 @@ Beide Hände können an der Fernsteuerung bleiben:
 | Hebel ziehen | Pfeil hoch, W | bestätigen (Tastatur: Enter) | Gas |
 | Hebel drücken | Pfeil runter, S | zurück (Tastatur: Esc) | Bremse |
 
-Weitere Tasten: **C** wechselt die Ansicht, **R** startet neu oder setzt das Auto zurück, **M** schaltet den gesamten Ton ein und aus, **Esc** beendet.
+**Verunfallt?** Kann dein Auto nicht mehr selbst fahren, drück die **Leertaste** oder einen Knopf an der Fernsteuerung. Dann stellt der Streckenposten dein Auto dort wieder auf die Strecke, wo es abgeflogen ist. Die Runde zählt nicht als Bestzeit. Nach etwa 2 Sekunden kommt er von selbst. Er hilft nur, wenn das Auto umgekippt ist, festhängt oder hinter einer Bande steht. Kann es noch fahren, fährst du selbst zurück.
+
+Weitere Tasten: **C** wechselt die Ansicht, **R** startet eine Übung neu (bei ganzen Runden wie die Leertaste), **M** schaltet den gesamten Ton ein und aus, **Esc** beendet.
 
 ## 4. Expo und EPA
 
@@ -91,14 +94,18 @@ In den ersten vier Übungen fährt das Auto von allein, du lenkst nur. Bei „Sl
 
 Klappt eine Übung mit „Viel Hilfe“, probier „Etwas Hilfe“ und danach „Allein“. „Vormachen“ oben im Bild zeigt eine Übung.
 
-**Ohne Übung:** Unter „Ohne Übung fahren“ wählst du „Parkplatz“ oder „Halle“ und fährst einfach, ohne Runden und ohne Bewertung.
+**Ohne Übung:** Unter „Ohne Übung fahren“ wählst du Strecke und Auto. „Losfahren“ startet, ohne Runden und ohne Bewertung. Auf dem Parkplatz kannst du alle Autos ausprobieren.
+
+![Alle Autos zur Auswahl](images/de/choose-car.jpg)
 
 ## 6. Rennstrecke: Bremspunkte und Kurven
 
 ![Auswahl von Strecke, Hilfe und Auto, rechts der Streckenplan](images/de/race-menu-club.jpg)
 
-1. Wähl **Strecke**, **Hilfe** und **Auto**. Zum Einstieg eignet sich „Tourenwagen zahm“ besser. Leistung, Geometrie und Setup der Autos lassen sich bisher nicht ändern.
+1. Wähl **Strecke**, **Auto** und **Hilfe**. Strecke und Auto öffnen jeweils eine eigene Seite. Auf der Autoseite steht auch deine Bestzeit. Welche Autos es gibt, hängt von der Strecke ab: Cup-Coupé und Prototyp auf Clubstrecke und Teppichstrecke, Buggys auf der Lehmstrecke und in der Sporthalle. Den Monster-Van gibt es überall. Zum Einstieg eignen sich „Cup-Coupé“ und „Buggy klassisch“ besser. Leistung, Geometrie und Setup der Autos lassen sich bisher nicht ändern.
 2. „5 Runden fahren“ startet. Oder wähl rechts eine Kurve, um nur diese zu üben, acht Versuche nacheinander.
+
+![Alle Strecken zur Auswahl](images/de/choose-track.jpg)
 
 ![Geführte Runde vom Fahrerstand](images/de/race-club.jpg)
 
@@ -124,11 +131,30 @@ Du stehst normalerweise auf dem Fahrerstand, wie an der Strecke. Mit **C** oder 
 
 ![Die Teppichstrecke in der Halle](images/de/race-hall.jpg)
 
-In der Halle, mit mehr Grip und engen Gassen. Die Banden sind fest: Das Auto prallt ab oder bleibt hängen. Eine Berührung lässt die Runde gültig, Zurücksetzen nicht. Hängst du fest, fahr rückwärts heraus oder drück **R**.
+In der Halle, mit mehr Grip und engen Gassen. Die Banden sind fest: Das Auto prallt ab oder bleibt hängen. Eine Berührung lässt die Runde gültig, Zurücksetzen nicht. Hängst du fest, fahr rückwärts heraus oder drück die **Leertaste**.
 
-![Menü der Teppichstrecke mit ihren elf Kurven](images/de/race-menu-hall.jpg)
+## 8. Die Lehmstrecke und die Sporthalle
 
-## 8. Die Auswertung lesen
+Zwei Strecken für Geländebuggys und den Monster-Van:
+
+- **Lehmstrecke:** draußen, 101 m, mit vier Sprüngen und einer Bogenbrücke. Die Strecke führt auch unter der Brücke hindurch. Auf Lehm rutscht das Auto etwas. An manchen Rändern stehen Bretter, an denen das Auto anstößt.
+- **Sporthalle:** Teppich, 146 m, mit Holzbalken, Rampen und einer Steilwand, an der man wendet. Über die roten Kissen kannst du fahren, mit Tempo hebt das Auto ab.
+
+![Die Lehmstrecke vom Fahrerstand](images/de/race-clay.jpg)
+
+![Die Sporthalle mit Rampen und Steilwand](images/de/race-arena.jpg)
+
+![Menü der Sporthalle mit ihren 15 Kurven](images/de/race-menu-arena.jpg)
+
+| Auto | Gut zu wissen |
+|---|---|
+| Buggy klassisch | Heckantrieb, bis 28 km/h, zahm |
+| Buggy Allrad | Allradantrieb, bis 47 km/h, schnell |
+| Monster-Van | steigt bei viel Gas und kippt in schnellen Kurven leicht um |
+
+**In der Luft** kannst du nicht lenken und nicht bremsen. Aber der Hebel kippt das Auto: Gas hebt die Nase, Bremse senkt sie. Versuch, auf allen vier Rädern zu landen, und brems schon vor dem Sprung.
+
+## 9. Die Auswertung lesen
 
 ![Auswertung mit der nächsten Übungskurve, Streckenplan und Tabelle](images/de/race-review.jpg)
 
@@ -141,7 +167,7 @@ In der Halle, mit mehr Grip und engen Gassen. Die Banden sind fest: Das Auto pra
 
 Die Meterangaben gelten für die Simulation. Auf die echte Strecke nimmst du Ablauf, Blick und Timing mit.
 
-## 9. Wenn etwas nicht klappt
+## 10. Wenn etwas nicht klappt
 
 | Problem | Was hilft |
 |---|---|

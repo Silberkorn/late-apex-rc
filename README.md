@@ -1,15 +1,21 @@
 # LateApexRC
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
+  <img src="docs/images/logo.png" alt="LateApexRC" width="460">
+</picture>
+
 [Deutsch](README.de.md) · **English**
 
 > **Public beta:** LateApexRC works, but it is still young. Expect rough edges and changes, and please [tell us](https://github.com/Silberkorn/late-apex-rc/issues) what you notice.
 
-A driving trainer for 1/10 on-road RC cars. You steer with your own RC transmitter, plugged in over USB, and stand where you would stand at the track: on the driver's stand.
+A driving trainer for 1/10 RC cars, on-road cars, buggies and a monster van. You steer with your own RC transmitter, plugged in over USB, and stand where you would stand at the track: on the driver's stand.
 
 ![Guided lap on the club track, seen from the driver's stand](docs/images/en/race-club.jpg)
 
-- **Free driving:** six cone exercises on a parking lot that teach steering back to center in time, plus driving without any exercise on the lot or in an indoor hall.
-- **Race track:** braking points and corners on an asphalt track or a carpet track. First guided, then with brake boards only, then on your own. Drive full laps or repeat a single corner.
+- **Free driving:** six cone exercises on a parking lot that teach steering back to center in time, plus driving without any exercise: on the lot or on any of the four tracks, with the car of your choice.
+- **Race track:** braking points and corners on four tracks: asphalt, carpet, clay with jumps and a bridge, and a sports hall with wooden ramps and a wall ride. First guided, then with brake boards only, then on your own. Drive full laps or repeat a single corner.
+- **Cars:** a cup coupe and a fast prototype for asphalt and carpet, two off-road buggies for the clay track and the sports hall, and a monster van that drives everywhere.
 - **Your transmitter:** any transmitter that shows up as a USB game controller. [Which ones work?](docs/transmitters.md) Please [report yours](https://github.com/Silberkorn/late-apex-rc/issues/new?template=test-report.yml). Steering expo and EPA for steering, throttle and brake can be set in the app.
 - **Languages:** English, German, French and Spanish, for text and voice. French and Spanish have not been proofread by a native speaker yet.
 
@@ -64,12 +70,14 @@ The car values are plausible choices, not measurements from a real car. Braking 
 
 The carpet track is modeled on the hall of the RC club MCC Fellbach, from an ultra-wide photo. Scale and driving direction are estimates.
 
+The clay track follows a real track. Its course was derived from a photo, heights and jumps are estimates. The sports hall is based on a video, its dimensions are estimates too. The values of the buggies are assumptions as well, and so is how they behave in the air.
+
 ## Project layout
 
 | Folder | Content |
 |---|---|
 | `src/core` | geometry, path, racing line, storage |
-| `src/sim` | car data, physics, barriers, autopilot |
+| `src/sim` | car data, physics, terrain heights, barriers, autopilot |
 | `src/input` | transmitter, calibration, expo and EPA, keyboard |
 | `src/coach` | judging steering and braking, sound |
 | `src/courses` | cone exercises and race tracks |
@@ -84,4 +92,8 @@ How to add cars, tracks, exercises and languages is described in [CONTRIBUTING.m
 
 ## License
 
-[MIT](LICENSE). Fonts, photos and libraries by others are listed in [THIRD-PARTY.md](THIRD-PARTY.md). The spoken lines are computer-generated. The name and banners of MCC Fellbach are not covered by the MIT license.
+Copyright (C) 2026 Silberkorn. LateApexRC is free software under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only). Versions up to and including 0.1.2 were released under the MIT license and stay under it.
+
+In short: you may use, change and share LateApexRC. If you share it, changed or not, you have to provide the source code under the same license. There is no warranty. Only the license text itself is binding.
+
+Fonts, photos and libraries by others are listed in [THIRD-PARTY.md](THIRD-PARTY.md). The spoken lines are computer-generated. The GPL gives you no rights to the name and banners of MCC Fellbach. They belong to the club.

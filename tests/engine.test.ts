@@ -4,7 +4,7 @@ import { CARS } from '../src/sim/carSpec';
 import { carAt, drive } from './helpers';
 
 const RATE = 48000;
-const at = (change: Partial<CarSound>): CarSound => ({ vx: 8, motorLoad: 0, slide: 0, gearRatio: 5, onGrass: false, ...change });
+const at = (change: Partial<CarSound>): CarSound => ({ vx: 8, motorLoad: 0, slide: 0, gearRatio: 5, wheelRadius: 0.032, onGrass: false, ...change });
 
 describe('Fahrklang', () => {
   it('ist im Stand still und wird mit dem Tempo höher und lauter', () => {
@@ -15,6 +15,12 @@ describe('Fahrklang', () => {
     expect(fast.revs).toBeCloseTo(slow.revs * 4);
     expect(fast.pull).toBeGreaterThan(slow.pull);
     expect(fast.roll).toBeGreaterThan(slow.roll);
+  });
+
+  it('hat im Sprung kein Rollgeräusch, der Motor läuft weiter', () => {
+    const air = soundLevels(at({ airborne: true, motorLoad: 1 }));
+    expect([air.roll, air.rattle]).toEqual([0, 0]);
+    expect(air.pull).toBeGreaterThan(0);
   });
 
   it('lässt Gas, Rollen und Bremsen unterscheiden', () => {

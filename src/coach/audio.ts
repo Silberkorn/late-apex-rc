@@ -162,6 +162,12 @@ export class CoachAudio {
     this.tone(180, 70, 0.14, 0.4, 'triangle', 0, this.car);
   }
 
+  /** Aufsetzen nach einem Sprung, `speed` in m/s */
+  land(speed: number): void {
+    const force = Math.min(1, speed / 3);
+    this.tone(120, 48, 0.09 + 0.05 * force, 0.16 + 0.22 * force, 'triangle', 0, this.car);
+  }
+
   star(index: number): void {
     this.tone([660, 830, 990][index] ?? 990, [660, 830, 990][index] ?? 990, 0.22, 0.25, 'triangle', index * 0.28);
   }

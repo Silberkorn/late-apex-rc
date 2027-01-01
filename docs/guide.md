@@ -9,8 +9,9 @@
 5. [Free driving: the cone exercises](#5-free-driving-the-cone-exercises)
 6. [Race track: braking points and corners](#6-race-track-braking-points-and-corners)
 7. [The carpet track](#7-the-carpet-track)
-8. [Read your review](#8-read-your-review)
-9. [If something does not work](#9-if-something-does-not-work)
+8. [The clay track and the sports hall](#8-the-clay-track-and-the-sports-hall)
+9. [Read your review](#9-read-your-review)
+10. [If something does not work](#10-if-something-does-not-work)
 
 ## 1. Connect your transmitter
 
@@ -42,7 +43,9 @@ You can keep both hands on the transmitter:
 | Pull the trigger | Up arrow, W | confirm (keyboard: Enter) | throttle |
 | Push the trigger | Down arrow, S | back (keyboard: Esc) | brake |
 
-More keys: **C** changes the view, **R** restarts or resets the car, **M** switches all sound on or off, **Esc** quits.
+**Crashed?** If your car cannot drive on its own, press the **space bar** or a button on your transmitter. The marshal puts your car back on the track where it left it. The lap does not count as a best lap. After about 2 seconds the marshal comes without being called. They only help if the car has rolled over, is stuck, or is behind a barrier. If it can still drive, you drive back yourself.
+
+More keys: **C** changes the view, **R** restarts an exercise (for full laps it does the same as the space bar), **M** switches all sound on or off, **Esc** quits.
 
 ## 4. Expo and EPA
 
@@ -91,14 +94,18 @@ In the first four exercises the car drives by itself, so you only steer. In “S
 
 Once an exercise works with “Lots of help”, try “Some help” and then “On my own”. “Show me” at the top demonstrates an exercise.
 
-**Without an exercise:** under “Drive without an exercise” you choose “Parking lot” or “Indoor hall” and simply drive, without laps and without a rating.
+**Without an exercise:** under “Drive without an exercise” you choose a track and a car. “Start driving” sets off, without laps and without a rating. You can try every car on the parking lot.
+
+![All cars to choose from](images/en/choose-car.jpg)
 
 ## 6. Race track: braking points and corners
 
 ![Choice of track, help and car, with the track map on the right](images/en/race-menu-club.jpg)
 
-1. Choose the **track**, the **help** and the **car**. “Touring car, tame” is the better start. Power, geometry and setup of the cars cannot be changed so far.
+1. Choose the **track**, the **car** and the **help**. Track and car each open their own page. The car page also shows your best lap. The cars depend on the track: the cup coupe and the prototype on the club track and the carpet track, buggies on the clay track and in the sports hall. The monster van is available everywhere. “Cup coupe” and “Classic buggy” are the better start. Power, geometry and setup of the cars cannot be changed so far.
 2. “Drive 5 laps” starts a run. Or select a corner on the right to practice only that one, eight tries in a row.
+
+![All tracks to choose from](images/en/choose-track.jpg)
 
 ![Guided lap, seen from the driver's stand](images/en/race-club.jpg)
 
@@ -124,11 +131,30 @@ You normally stand on the driver's stand, as you would at the track. **C** or �
 
 ![The carpet track in the hall](images/en/race-hall.jpg)
 
-Indoors, with more grip and tight lanes. The barriers are solid: the car bounces off or gets stuck. Touching one still leaves the lap valid, resetting the car does not. If you are stuck, reverse out or press **R**.
+Indoors, with more grip and tight lanes. The barriers are solid: the car bounces off or gets stuck. Touching one still leaves the lap valid, resetting the car does not. If you are stuck, reverse out or press the **space bar**.
 
-![Menu of the carpet track with its eleven corners](images/en/race-menu-hall.jpg)
+## 8. The clay track and the sports hall
 
-## 8. Read your review
+Two tracks for off-road buggies and the monster van:
+
+- **Clay track:** outdoors, 101 m, with four jumps and an arched bridge. The track also runs underneath the bridge. On clay the car slides a little. There are boards along some edges, and the car bumps into them.
+- **Sports hall:** carpet, 146 m, with wooden beams, ramps and a steep wall that you use to turn around. You can drive over the red cushions, and at speed the car takes off.
+
+![The clay track from the driver's stand](images/en/race-clay.jpg)
+
+![The sports hall with ramps and steep wall](images/en/race-arena.jpg)
+
+![Menu of the sports hall with its 15 corners](images/en/race-menu-arena.jpg)
+
+| Car | Good to know |
+|---|---|
+| Classic buggy | rear-wheel drive, up to 28 km/h, tame |
+| 4WD buggy | all-wheel drive, up to 47 km/h, fast |
+| Monster van | lifts its front wheels under power and tips over easily in fast corners |
+
+**In the air** you cannot steer or brake. But the trigger tilts the car: throttle lifts the nose, the brake lowers it. Try to land on all four wheels, and brake before the jump.
+
+## 9. Read your review
 
 ![Review with the corner to practice next, the track map and a table](images/en/race-review.jpg)
 
@@ -141,7 +167,7 @@ Indoors, with more grip and tight lanes. The barriers are solid: the car bounces
 
 The distances in meters are valid for the simulation. What you take to the real track is the sequence, where you look, and the timing.
 
-## 9. If something does not work
+## 10. If something does not work
 
 | Problem | What helps |
 |---|---|

@@ -16,6 +16,7 @@ export const padName = (id: string): string => id.replace(/\s*\(.*\)\s*$/, '').r
 export class GamepadInput implements InputSource {
   private activeIndex: number | null = null;
   private last = new Map<number, number[]>();
+  private held: { index: number; buttons: boolean[] } | null = null;
 
   constructor(
     private readonly calibrationFor: (padId: string) => Calibration | undefined,
@@ -38,6 +39,22 @@ export class GamepadInput implements InputSource {
       }
     }
     return pads.find((p) => p.index === this.activeIndex) ?? pads[0] ?? null;
+  }
+
+  /**
+   * Wurde seit dem letzten Aufruf ein Knopf oder Schalter betätigt? Welcher, hängt von der Fernsteuerung ab.
+   * Schalter, die beim Verbinden schon an sind, zählen nicht.
+   */
+  pressed(): boolean {
+    const pad = this.active;
+    if (!pad) {
+      this.held = null;
+      return false;
+    }
+    const before = this.held?.index === pad.index ? this.held.buttons : null;
+    const buttons = pad.buttons.map((b) => b.pressed);
+    this.held = { index: pad.index, buttons };
+    return before !== null && buttons.some((on, i) => on && before[i] === false);
   }
 
   get label(): string {

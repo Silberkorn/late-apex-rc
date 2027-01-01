@@ -8,7 +8,9 @@ export interface HudOptions {
   kind: 'parking' | 'race';
   guide: boolean;
   onExit(): void;
-  onRestart(): void;
+  onRestart?(): void;
+  /** Der Streckenposten stellt das Auto zurück auf die Strecke. */
+  onMarshal?(): void;
   onCamera(): void;
   /** Fehlt, wenn schon vorgemacht wird oder es nichts vorzumachen gibt. */
   onDemo?(): void;
@@ -34,7 +36,8 @@ export class Hud {
       h('div', { class: 'hud-top' }, h('div', { class: 'hud-info' }, h('strong', {}, o.title), this.status), h('div', { class: 'hud-buttons' },
         o.onDemo ? h('button', { type: 'button', onClick: o.onDemo }, t.hud.demo) : null,
         h('button', { type: 'button', onClick: o.onCamera, title: t.hud.key('C') }, t.hud.camera),
-        h('button', { type: 'button', onClick: o.onRestart, title: t.hud.key('R') }, o.kind === 'race' ? t.hud.resetCar : t.hud.restart),
+        o.onMarshal ? h('button', { type: 'button', onClick: o.onMarshal, title: t.hud.space }, t.hud.resetCar) : null,
+        o.onRestart ? h('button', { type: 'button', onClick: o.onRestart, title: t.hud.key('R') }, t.hud.restart) : null,
         h('button', { type: 'button', onClick: o.onExit, title: t.hud.key('Esc') }, t.hud.exit))),
       this.cue,
       this.note,

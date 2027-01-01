@@ -85,13 +85,16 @@ describe('Rennstrecke', () => {
     expect(summarize(s.results).find((c) => c.corner.id === 'top')!.tip).toBe('lowGas');
   });
 
-  it('stellt ein liegen gebliebenes Auto zurück und wertet die Runde nicht', () => {
+  it('stellt ein umgekipptes Auto nach kurzer Zeit von selbst zurück', () => {
     const s = new RaceSession(circuit, spec);
     s.update(FRAME, { steer: 0, throttle: 1 });
     for (let t = 0; t < 3; t += FRAME) s.update(FRAME, { steer: 0.6, throttle: 1 });
-    let reset = false;
-    for (let t = 0; t < 8; t += FRAME) if (s.update(FRAME, { steer: 0, throttle: 0 }).some((e) => e.type === 'reset')) reset = true;
-    expect(reset).toBe(true);
+    s.car.rolledOver = true;
+    let after = 0;
+    for (; after < 8 && s.car.rolledOver; after += FRAME) s.update(FRAME, { steer: 0, throttle: 0 });
+    expect(after).toBeGreaterThan(1.8);
+    expect(after).toBeLessThan(2.3);
+    s.update(FRAME, { steer: 0, throttle: 0 });
     expect(s.onTrack).toBe(true);
   });
 });

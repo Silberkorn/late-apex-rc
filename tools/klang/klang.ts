@@ -46,7 +46,7 @@ async function klang(id: CarId, seconds = 24) {
     const { car, onGrass } = run.next().value!;
     const away = Math.hypot(car.x - stand.x, car.y - stand.y) || 1;
     const ear: Ear = { ...stand, right: { x: (car.y - stand.y) / away, y: -(car.x - stand.x) / away } };
-    engine.update({ x: car.x, y: car.y, vx: car.vx, motorLoad: car.motorLoad, slide: car.slide, onGrass, gearRatio: car.spec.gearRatio }, ear, false, t);
+    engine.update({ x: car.x, y: car.y, vx: car.vx, motorLoad: car.motorLoad, slide: car.slide, onGrass, gearRatio: car.spec.gearRatio, wheelRadius: car.spec.wheelRadius }, ear, false, t);
     if (Math.round(t / FRAME) % 30 === 0) rows.push([t, car.vx, car.motorLoad, car.slide, away].map((v) => Math.round(v * 100) / 100));
   }
   const buffer = await ctx.startRendering();

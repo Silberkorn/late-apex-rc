@@ -1,5 +1,6 @@
 import type { Vec2 } from '../core/math';
 import type { Waypoint } from '../core/path';
+import { spline } from '../core/spline';
 import { CARPET } from '../sim/car';
 import type { Track } from './track';
 
@@ -15,24 +16,8 @@ const M = 1.9;
 const at = (...points: [number, number][]): Vec2[] => points.map(([x, y]) => ({ x: x * M, y: y * M }));
 
 /** Ein Schlauch knickt nicht: runder Verlauf durch die abgenommenen Punkte. */
-function smooth(points: Vec2[]): Vec2[] {
-  if (points.length < 4) return points;
-  const out: Vec2[] = [];
-  const knot = (t: number, a: Vec2, b: Vec2) => t + Math.max(1e-4, Math.sqrt(Math.hypot(b.x - a.x, b.y - a.y)));
-  const mix = (a: Vec2, b: Vec2, ta: number, tb: number, t: number) => ({ x: a.x + ((b.x - a.x) * (t - ta)) / (tb - ta), y: a.y + ((b.y - a.y) * (t - ta)) / (tb - ta) });
-  const beyond = (a: Vec2, b: Vec2) => ({ x: 2 * a.x - b.x, y: 2 * a.y - b.y });
-  const all = [beyond(points[0]!, points[1]!), ...points, beyond(points.at(-1)!, points.at(-2)!)];
-  for (let i = 0; i + 3 < all.length; i++) {
-    const [a, b, c, d] = [all[i]!, all[i + 1]!, all[i + 2]!, all[i + 3]!];
-    const t1 = knot(0, a, b), t2 = knot(t1, b, c), t3 = knot(t2, c, d);
-    for (let k = 0; k < 5; k++) {
-      const t = t1 + ((t2 - t1) * k) / 5;
-      const [p, q, r] = [mix(a, b, 0, t1, t), mix(b, c, t1, t2, t), mix(c, d, t2, t3, t)];
-      out.push(mix(mix(p, q, 0, t2, t), mix(q, r, t1, t3, t), t1, t2, t));
-    }
-  }
-  return [...out, points.at(-1)!];
-}
+const smooth = (points: Vec2[]): Vec2[] =>
+  points.length < 4 ? points : spline(points.map((p) => [p.x, p.y]), false, 5).map(([x, y]) => ({ x: x!, y: y! }));
 
 function loop(x: number, y: number, rx: number, ry: number, from = 0, to = 360): [number, number][] {
   const n = Math.max(8, Math.round((to - from) / 20));
@@ -127,6 +112,7 @@ export const CARPET_HALL: Track = {
   ],
   cornerIds: ['sweep', 'pits', 'ring', 'drop', 'blue', 'windows', 'wall', 'bend', 'island', 'snail', 'final'],
   stand: { x: 2.3 * M, y: minY - 0.5, height: 2.25 },
+  cars: ['stock', 'club', 'monsterVan'],
   surface: CARPET,
   outside: CARPET,
   barriers: [...RAILS, ...HOSES, ...FILLETS.map((f) => f.arc), ...walls],

@@ -5,8 +5,6 @@ import { clamp, smoothstep, type Vec2 } from '../core/math';
  * Web Audio: das Singen von Motor und Riemen, dazu Abrollen und Radieren der Reifen.
  */
 
-/** Umfang eines Tourenwagen-Reifens, m */
-const TYRE_CIRCUMFERENCE = 0.2;
 /** Motordrehzahl (1/s), bei der die Schleifen aufgenommen sind; schneller = höher abgespielt */
 export const LOOP_REVS = 200;
 const LOOP_SECONDS = 3;
@@ -19,10 +17,14 @@ export interface CarSound {
   /** 0 = Reifen rollen sauber, 1 = Auto rutscht */
   slide: number;
   gearRatio: number;
+  /** Radhalbmesser, m */
+  wheelRadius: number;
   /** Auto fährt im Gras */
   onGrass: boolean;
   /** Halle statt freiem Gelände: hallt länger nach */
   indoor?: boolean;
+  /** Im Sprung: Die Räder drehen, aber nichts rollt */
+  airborne?: boolean;
 }
 
 export interface SoundLevels {
@@ -39,7 +41,7 @@ export interface SoundLevels {
 
 export function soundLevels(c: CarSound): SoundLevels {
   const v = Math.abs(c.vx);
-  const revs = (v / TYRE_CIRCUMFERENCE) * c.gearRatio;
+  const revs = (v / (2 * Math.PI * c.wheelRadius)) * c.gearRatio;
   const spinning = smoothstep(4, 60, revs);
   // Der Motor ist der einzige Teil, der auf den Hebel reagiert: Gas weg muss man sofort hören.
   const load = c.motorLoad >= 0 ? c.motorLoad : -c.motorLoad * 0.55;
@@ -48,10 +50,10 @@ export function soundLevels(c: CarSound): SoundLevels {
     revs,
     coast: spinning * pace * 0.5,
     pull: spinning * pace * Math.sqrt(clamp(load, 0, 1)),
-    roll: (c.onGrass ? 0.3 : 1) * clamp(v / 12, 0, 1) ** 1.4,
+    roll: (c.airborne ? 0 : c.onGrass ? 0.3 : 1) * clamp(v / 12, 0, 1) ** 1.4,
     scrub: c.onGrass ? 0 : c.slide * smoothstep(1, 5, v),
     grass: c.onGrass ? smoothstep(0.2, 4, v) : 0,
-    rattle: clamp(v / 11, 0, 1) ** 1.2 * (c.onGrass ? 1.6 : 1),
+    rattle: c.airborne ? 0 : clamp(v / 11, 0, 1) ** 1.2 * (c.onGrass ? 1.6 : 1),
   };
 }
 
