@@ -1,3 +1,4 @@
+import type { Path } from '../core/path';
 import { lever, type Car, type DriverInput, type Ground } from '../sim/car';
 
 /** So lange muss das Auto trotz Gas stehen, bis es als festgefahren gilt, s. */
@@ -27,6 +28,47 @@ export class CrashWatch {
 
   get crashed(): boolean {
     return this.car.rolledOver || this.pushing > JAMMED;
+  }
+}
+
+/** So viel weiter vorn stellt der Streckenposten das Auto ab der dritten Hilfe an derselben Stelle ab, m */
+const HELP_STEP = 1.5;
+/** Wer vor einem Hindernis zurückrollt, hängt immer noch an derselben Stelle, m */
+const ROLLED_BACK = 3;
+/** So weit muss das Auto danach selbst kommen, damit die Stelle als geschafft gilt, m */
+const PASSED = 5;
+
+/** Sagt, wo das Auto wieder auf die Strecke kommt. Schafft es ein Hindernis nicht, rückt die Stelle Stück für Stück vor. */
+export class HelpSpot {
+  private at = 0;
+  private count = 0;
+
+  constructor(private readonly line: Path) {}
+
+  /** Hing das Auto hier schon so oft, dass es weiter vorn weitergeht? */
+  get moving(): boolean {
+    return this.count > 2;
+  }
+
+  reset(): void {
+    this.count = 0;
+  }
+
+  /** In jedem Bild mit der Stelle auf der Ideallinie aufrufen, an der das Auto fährt */
+  update(s: number): void {
+    if (this.count && Math.abs(this.line.delta(this.at, s)) > HELP_STEP * this.count + PASSED) this.reset();
+  }
+
+  /** `direction`: 1 = in Fahrtrichtung unterwegs, -1 = rückwärts herum */
+  next(leftAt: number, direction: 1 | -1 = 1): number {
+    const since = direction * this.line.delta(this.at, leftAt);
+    if (this.count && since > -ROLLED_BACK && since < HELP_STEP * Math.max(0, this.count - 2) + 2) this.count++;
+    else {
+      this.at = leftAt;
+      this.count = 1;
+    }
+    // Von der ersten Stelle aus gerechnet, damit es auch nach dem Zurückrollen vorangeht.
+    return this.moving ? this.line.wrapS(this.at + direction * HELP_STEP * (this.count - 2)) : leftAt;
   }
 }
 

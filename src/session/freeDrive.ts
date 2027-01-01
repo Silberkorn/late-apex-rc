@@ -2,7 +2,7 @@ import { dist } from '../core/math';
 import { Car, type DriverInput } from '../sim/car';
 import type { CarSpec } from '../sim/carSpec';
 import { Level } from './level';
-import { CrashWatch, Upright } from './marshal';
+import { CrashWatch, HelpSpot, Upright } from './marshal';
 import { keepInside, type Circuit } from './raceSession';
 
 /** Halbe Autobreite: Erst wenn das ganze Auto daneben ist, gilt es als neben der Bahn. */
@@ -16,6 +16,7 @@ export class FreeDrive {
   onTrack = true;
   private readonly upright: Upright;
   private readonly watch: CrashWatch;
+  private readonly spot: HelpSpot;
   /** Wo das Auto zuletzt auf Rädern und auf der Strecke war */
   private last = { x: 0, y: 0, heading: 0, onDeck: false };
   /** Nur im Gelände */
@@ -28,6 +29,7 @@ export class FreeDrive {
     this.car.reset(start.x, start.y, start.heading, 0, this.level?.ground);
     this.upright = new Upright(this.car, this.level?.ground);
     this.watch = new CrashWatch(this.car);
+    this.spot = new HelpSpot(circuit.line);
     this.remember();
   }
 
@@ -49,8 +51,9 @@ export class FreeDrive {
     const onBridge = (s: number) => bridge !== null && s > bridge.from && s < bridge.to;
     // Auf und unter der Brücke liegen zwei Fahrbahnen übereinander: die nehmen, auf der das Auto war.
     const near = line.points.filter((q) => onBridge(q.s) === last.onDeck);
-    const p = near.reduce((a, b) => (dist(b, last) < dist(a, last) ? b : a));
-    const backwards = Math.cos(last.heading - p.heading) < 0;
+    const left = near.reduce((a, b) => (dist(b, last) < dist(a, last) ? b : a));
+    const backwards = Math.cos(last.heading - left.heading) < 0;
+    const p = line.at(this.spot.next(left.s, backwards ? -1 : 1));
     this.level?.place(onBridge(p.s));
     car.reset(p.x, p.y, p.heading + (backwards ? Math.PI : 0), 0, this.level?.ground);
     this.watch.reset();
@@ -63,6 +66,7 @@ export class FreeDrive {
     this.move(dt, input);
     this.watch.update(dt, input);
     if (this.onTrack && !this.crashed && !this.car.airborne) this.remember();
+    this.spot.update(this.circuit.line.project(this.car).s);
   }
 
   private move(dt: number, input: DriverInput): void {

@@ -10,7 +10,7 @@ import type { CarSpec, PedalLimits } from '../sim/carSpec';
 import { heightsAlong } from '../sim/relief';
 import { landscape, type Landscape } from './landscape';
 import { Level } from './level';
-import { CrashWatch } from './marshal';
+import { CrashWatch, HelpSpot } from './marshal';
 
 export interface Circuit {
   track: Track;
@@ -81,8 +81,6 @@ export interface RaceOptions {
 export const LAPS_PER_STINT = 5;
 export const TRIES_PER_DRILL = 8;
 const DRILL_RUN_UP = 13;
-/** So viel weiter vorn stellt der Streckenposten das Auto ab der dritten Hilfe an derselben Stelle ab, m */
-const HELP_STEP = 1.5;
 /** Halbe Autobreite: erst wenn das ganze Auto daneben ist, zählt es als abgekommen. */
 const HALF_CAR = 0.1;
 /** m/s quer zur Bande: darunter ist es nur ein Anlehnen. */
@@ -106,14 +104,14 @@ export class RaceSession {
   /** Wo das Auto zuletzt auf Rädern und auf der Strecke war, m auf der Ideallinie */
   private leftAt = 0;
   private stuckFor = 0;
-  /** Hilfen hintereinander an derselben Stelle, m auf der Ideallinie */
-  private helps = { at: -1, count: 0 };
+  private readonly spot: HelpSpot;
   private readonly watch: CrashWatch;
   private pendingRestart = 0;
 
   constructor(readonly circuit: Circuit, spec: CarSpec, readonly options: RaceOptions = {}) {
     this.car = new Car(spec);
     this.watch = new CrashWatch(this.car);
+    this.spot = new HelpSpot(circuit.line);
     this.level = circuit.land && new Level(circuit.land.relief, this.car);
     this.placeAtStart();
   }
@@ -152,7 +150,6 @@ export class RaceSession {
     }
     this.place(s, speed);
     this.leftAt = s;
-    this.helps = { at: -1, count: 0 };
     this.coach = new BrakeCoach(line, profile, corners, s);
     this.state = 'ready';
     this.lapTime = 0;
@@ -176,29 +173,28 @@ export class RaceSession {
 
   /** Beim Üben einer Kurve: den Versuch von vorn beginnen */
   retry(): RaceEvent[] {
-    return this.isDrill ? this.rescue() : [];
+    if (!this.isDrill || this.state !== 'driving') return [];
+    this.spot.reset();
+    this.placeAtStart();
+    return [{ type: 'reset' }];
   }
 
   /** Stellt das Auto dort auf die Ideallinie, wo es abgeflogen ist. */
   private rescue(): RaceEvent[] {
     if (this.state !== 'driving') return [];
-    if (this.isDrill) {
+    const to = this.spot.next(this.leftAt);
+    // Beim Üben einer Kurve beginnt der Versuch von vorn, außer das Auto schafft es dort gar nicht.
+    if (this.isDrill && !this.spot.moving) {
       this.placeAtStart();
       return [{ type: 'reset' }];
     }
     const { line, profile, corners } = this.circuit;
-    // Kommt das Auto an derselben Stelle immer wieder nicht weiter, setzt er es Stück für Stück davor ab.
-    const { at, count } = this.helps;
-    const ahead = HELP_STEP * Math.max(0, count - 1);
-    const since = at < 0 ? Infinity : line.delta(at, this.leftAt);
-    this.helps = since > -1 && since < ahead + 2 ? { at, count: count + 1 } : { at: this.leftAt, count: 1 };
-    const to = line.wrapS(this.leftAt + (this.helps.count > 2 ? HELP_STEP : 0));
     this.travelled += line.delta(this.s, to);
     this.place(to);
     this.leftAt = to;
     // Wer weit abgekürzt hat, ist für den Bremscoach schon Kurven weiter.
     const coach = new BrakeCoach(line, profile, corners, this.s);
-    if (coach.corner !== this.coach.corner) this.coach = coach;
+    if (!this.isDrill && coach.corner !== this.coach.corner) this.coach = coach;
     this.valid = false;
     this.stuckFor = 0;
     this.watch.reset();
@@ -233,6 +229,7 @@ export class RaceSession {
     this.onTrack = barriers ? barriers.open(car, line.at(p.s)) : this.beside() < HALF_CAR;
     if (!this.onTrack) this.valid = false;
     else if (!this.watch.crashed) this.leftAt = this.s;
+    if (!this.isDrill) this.spot.update(this.s);
     this.lapTime += dt;
     this.guide = lerp(this.guide, idealSteer(car, line, this.s, 0.35 + car.speed * 0.09), 1 - Math.exp(-14 * dt));
 
@@ -248,6 +245,7 @@ export class RaceSession {
       const done = events.find((e) => e.type === 'corner');
       if (done?.type === 'corner') {
         this.results.push(done.result);
+        this.spot.reset();
         if (this.results.length >= TRIES_PER_DRILL) events.push(this.finish());
         else this.pendingRestart = 1.6;
       }

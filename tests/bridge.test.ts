@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TRACKS } from '../src/courses/tracks';
 import { applyTrigger } from '../src/input/epa';
 import { FreeDrive } from '../src/session/freeDrive';
+import { HelpSpot } from '../src/session/marshal';
 import { buildCircuit, RaceSession } from '../src/session/raceSession';
 import { raceDriver } from '../src/sim/autopilot';
 import { CARS } from '../src/sim/carSpec';
@@ -102,6 +103,42 @@ describe('Streckenposten, Sonderfälle', () => {
     }
     expect(session.laps).toHaveLength(1);
     expect(helps).toBeLessThan(25);
+  });
+
+  it.each(['clay', 'arena'] as const)('lässt sich auch mit sehr wenig Gas jede Kurve üben und frei herumfahren: %s', (id) => {
+    const spec = CARS.buggyClassic;
+    const pedals = { gas: 0.3, brake: 1 };
+    const circuit = buildCircuit(TRACKS[id], spec, pedals);
+    const { line, profile, corners } = circuit;
+    const weak = (car: FreeDrive['car'], s: number) => {
+      const d = raceDriver(car, line, profile, s);
+      return { ...d, throttle: applyTrigger(d.throttle, { ...pedals }) };
+    };
+    corners.forEach((c, corner) => {
+      const drill = new RaceSession(circuit, spec, { corner });
+      for (let t = 0; t < 60 && !drill.results.length; t += FRAME) drill.update(FRAME, drill.state === 'ready' ? { steer: 0, throttle: 1 } : weak(drill.car, drill.s));
+      expect(drill.results.length, c.id).toBe(1);
+    });
+    const free = new FreeDrive(circuit, spec);
+    let [s, far] = [line.project(free.car).s, 0];
+    for (let t = 0; t < 240 && far < line.length; t += FRAME) {
+      free.update(FRAME, weak(free.car, s));
+      free.marshal();
+      const now = line.project(free.car, s).s;
+      far += line.delta(s, now);
+      s = now;
+    }
+    expect(far).toBeGreaterThanOrEqual(line.length);
+  });
+
+  it('merkt sich eine Unfallstelle nicht über die Runde hinaus', () => {
+    const { line } = buildCircuit(TRACKS.club, CARS.stock);
+    const spot = new HelpSpot(line);
+    for (let lap = 0; lap < 4; lap++) {
+      expect(spot.next(30)).toBeCloseTo(30);
+      spot.update(50);
+    }
+    expect([spot.next(30), spot.next(30), spot.next(30)].map((v) => Math.round(v * 10) / 10)).toEqual([30, 30, 31.5]);
   });
 
   it('holt ein Auto zurück, das in der Sporthalle über den Rand geflogen ist', () => {

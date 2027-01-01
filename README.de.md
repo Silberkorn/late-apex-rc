@@ -18,8 +18,6 @@ Ein Fahrtrainer für RC-Autos im Maßstab 1:10, Onroad-Autos, Buggys und Monster
 | ![Die Lehmstrecke mit Sprüngen und Brücke](docs/images/de/race-clay.jpg) | ![Die Sporthalle mit Holzrampen](docs/images/de/race-arena.jpg) |
 | ![Auto wählen](docs/images/de/choose-car.jpg) | ![Strecke wählen](docs/images/de/choose-track.jpg) |
 
-> **Noch nicht im Download:** Lehmstrecke, Sporthalle, die neuen Autos, der Streckenposten und die Auswahlseiten kamen nach Version 0.1.2 dazu. Bis zur nächsten Version bekommst du sie nur [aus dem Quellcode](#aus-dem-quellcode-starten).
-
 - **Freies Fahren:** sechs Pylonen-Übungen auf dem Parkplatz, bei denen man lernt, rechtzeitig zurückzulenken. Dazu Fahren ohne Übung: auf dem Parkplatz oder auf einer der vier Strecken, mit einem Auto deiner Wahl.
 - **Rennstrecke:** Bremspunkte und Kurven auf vier Strecken: Asphalt, Teppich, Lehm mit Sprüngen und Brücke und eine Sporthalle mit Holzrampen und Steilwand. Erst geführt, dann nur mit Bremstafeln, dann frei. Ganze Runden oder eine Kurve einzeln.
 - **Autos:** ein Cup-Coupé und ein schneller Prototyp für Asphalt und Teppich, zwei Geländebuggys für Lehmstrecke und Sporthalle und ein Monster-Van, der überall fährt, beim Gasgeben steigt und umkippen kann.

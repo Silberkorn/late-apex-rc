@@ -18,8 +18,6 @@ A driving trainer for 1/10 RC cars, on-road cars, buggies and a monster van. You
 | ![The clay track with jumps and bridge](docs/images/en/race-clay.jpg) | ![The sports hall with wooden ramps](docs/images/en/race-arena.jpg) |
 | ![Choosing a car](docs/images/en/choose-car.jpg) | ![Choosing a track](docs/images/en/choose-track.jpg) |
 
-> **Not in the download yet:** the clay track, the sports hall, the new cars, the marshal and the pages for choosing tracks and cars came after version 0.1.2. Until the next version you get them by [running from source](#run-from-source).
-
 - **Free driving:** six cone exercises on a parking lot that teach steering back to center in time, plus driving without any exercise: on the lot or on any of the four tracks, with the car of your choice.
 - **Race track:** braking points and corners on four tracks: asphalt, carpet, clay with jumps and a bridge, and a sports hall with wooden ramps and a wall ride. First guided, then with brake boards only, then on your own. Drive full laps or repeat a single corner.
 - **Cars:** a cup coupe and a fast prototype for asphalt and carpet, two off-road buggies for the clay track and the sports hall, and a monster van that drives everywhere, lifts its front wheels and can tip over.
