@@ -118,6 +118,19 @@ describe('Hangar', () => {
     expect(s.laps[0]!.valid).toBe(false);
   });
 
+  it.each(['buggyClassic', 'buggy4wd'] as const)('auf dem Teppich bricht das Heck nie aus, auch nicht beim Gaswegnehmen und Bremsen: %s', (id) => {
+    for (const [steer, then] of [[1, 1], [1, 0], [0.7, -0.7]] as const) {
+      const car = new Car(CARS[id]);
+      car.reset(0, 0, 0, 6);
+      let drift = 0;
+      for (let t = 0; t < 1.5; t += FRAME) {
+        car.update(FRAME, { steer, throttle: t < 0.5 ? 0.5 : then }, HANGAR.surface);
+        if (car.speed > 1) drift = Math.max(drift, Math.abs(Math.atan2(car.vy, car.vx)));
+      }
+      expect(drift * 180 / Math.PI).toBeLessThan(13);
+    }
+  });
+
   it('die hohe Außenbande fängt auch einen schrägen Sprung vom Tisch ab', () => {
     const car = new Car(CARS.buggy4wd);
     const ground = (x: number, y: number) => relief.height(x, y);

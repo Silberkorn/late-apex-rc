@@ -23,6 +23,8 @@ export interface Surface {
   drag: number;
   /** Wie direkt die Reifen ansprechen; auf losem Boden braucht es mehr Schräglauf. Ohne Angabe 1 */
   bite?: number;
+  /** Zusätzlicher Halt der Hinterachse, damit das Heck beim Gaswegnehmen nicht ausbricht. Ohne Angabe 1 */
+  rear?: number;
 }
 
 /** Höhe des Bodens in m; fehlt auf ebenen Strecken */
@@ -32,6 +34,8 @@ export const ASPHALT: Surface = { grip: 1, drag: 0 };
 export const GRASS: Surface = { grip: 0.5, drag: 1.6 };
 /** Rennteppich in der Halle: klebt deutlich mehr als Asphalt */
 export const CARPET: Surface = { grip: 1.25, drag: 0.02 };
+/** Eingefahrener Rennteppich: Die Autos kleben, auch das Heck bricht nicht aus. */
+export const GLUE_CARPET: Surface = { grip: 1.6, drag: 0.02, rear: 1.3 };
 
 /** Festgefahrener Lehm: Die Autos rutschen etwas, lassen sich dabei aber gut halten. */
 export const CLAY: Surface = { grip: 1, drag: 0.03, bite: 0.62 };
@@ -415,7 +419,7 @@ export class Car {
     // Je weiter ein hohes Auto kippt, desto weniger Lauffläche liegt noch auf; Laststöße nutzen weichen Reifen nichts.
     const tread = c.sway ? Math.max(0.1, Math.cos(this.roll) ** 4) * Math.min(1, weight / (loadF + loadR)) : 1;
     const limitF = loadF * c.grip * surface.grip * tread;
-    const limitR = loadR * c.grip * c.rearGripFactor * surface.grip * tread;
+    const limitR = loadR * c.grip * c.rearGripFactor * surface.grip * (surface.rear ?? 1) * tread;
 
     // Unter Schrittgeschwindigkeit sanft auslaufen lassen, sonst zittert das Auto im Stand.
     const rolling = Math.tanh(this.vx * 8);

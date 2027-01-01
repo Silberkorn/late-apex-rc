@@ -483,7 +483,7 @@ func _step(dt: float, input: DriverInput, surface: Surface, ground: Callable) ->
 	# Je weiter ein hohes Auto kippt, desto weniger Lauffläche liegt noch auf; Laststöße nutzen weichen Reifen nichts.
 	var tread := maxf(0.1, cos(roll) ** 4) * minf(1.0, weight / (load_f + load_r)) if c.sway else 1.0
 	var limit_f := load_f * c.grip * surface.grip * tread
-	var limit_r := load_r * c.grip * c.rear_grip_factor * surface.grip * tread
+	var limit_r := load_r * c.grip * c.rear_grip_factor * surface.grip * surface.rear * tread
 
 	# Unter Schrittgeschwindigkeit sanft auslaufen lassen, sonst zittert das Auto im Stand.
 	var rolling := tanh(vx * 8.0)

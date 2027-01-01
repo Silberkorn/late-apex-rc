@@ -170,8 +170,8 @@ static func _build() -> Track:
 	track.corner_ids = ["sweep", "ring", "kink", "hairpin", "infield", "island", "top", "chicaneRight", "chicaneLeft", "steepWall", "final"]
 	track.stand = Track.Stand.new(0, 0, 5.4)
 	track.cars = ["buggyClassic", "buggy4wd", "monsterVan"]
-	track.surface = Surface.CARPET
-	track.outside = Surface.CARPET
+	track.surface = Surface.GLUE_CARPET
+	track.outside = Surface.GLUE_CARPET
 	track.high_barriers = HIGH_BARRIERS
 	track.barriers = ([FRONT] as Array[Array]) + HIGH_BARRIERS + ([BEAM] as Array[Array]) + HOSES
 	for at: Vec2 in TYRES:

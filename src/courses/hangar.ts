@@ -1,6 +1,6 @@
 import { clamp, type Vec2 } from '../core/math';
 import { spline } from '../core/spline';
-import { CARPET } from '../sim/car';
+import { GLUE_CARPET } from '../sim/car';
 import type { Bank, Track } from './track';
 
 /**
@@ -121,7 +121,7 @@ export const HANGAR: Track = {
   cornerIds: ['sweep', 'ring', 'kink', 'hairpin', 'infield', 'island', 'top', 'chicaneRight', 'chicaneLeft', 'steepWall', 'final'],
   stand: { x: 0, y: 0, height: 5.4 },
   cars: ['buggyClassic', 'buggy4wd', 'monsterVan'],
-  surface: CARPET, outside: CARPET,
+  surface: GLUE_CARPET, outside: GLUE_CARPET,
   barriers: [front, ...highBarriers, BEAM, ...HOSES, ...TYRES.map(tyre)], highBarriers,
   terrain: {
     lanes: [{ width: 2.8, height: 0 }], jumps: [], ground, exact: true, banks: [PIPE],
