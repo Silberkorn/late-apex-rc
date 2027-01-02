@@ -100,6 +100,24 @@ describe('Sporthalle', () => {
     expect(highest).toBeLessThan(PIPE.height);
   });
 
+  it.each(SPORTS_HALL.cars)('%s: fährt mit Schwung bis weit hinauf an die Steilwand und nie darüber hinaus', (id) => {
+    const circuit = circuits[id as 'buggyClassic'] ?? buildCircuit(SPORTS_HALL, CARS[id]);
+    const ground = (x: number, y: number) => circuit.land!.relief.height(x, y);
+    let highest = 0;
+    for (const speed of [5, 7]) for (const late of [0, 0.4, 0.8, 9]) {
+      const car = new Car(CARS[id]);
+      car.reset(-5.2, 5.97, Math.PI, speed, ground);
+      for (let t = 0; t < 3; t += FRAME) {
+        circuit.barriers!.drive(car, FRAME, { steer: car.x < PIPE.wallX + 2.2 - late ? -1 : 0, throttle: 0.8 }, SPORTS_HALL.surface, ground);
+        if (car.x < PIPE.wallX + PIPE.radius) highest = Math.max(highest, car.groundZ);
+        expect(car.x).toBeGreaterThan(PIPE.wallX);
+        expect(car.z).toBeLessThan(3);
+        expect(car.speed).toBeLessThan(10);
+      }
+    }
+    expect(highest).toBeGreaterThan(PIPE.height * 0.75);
+  });
+
   it.each(SPORTS_HALL.cars)('%s: bleibt an keinem roten Kissen hängen, sondern fährt darüber oder springt', (id) => {
     const spec = CARS[id];
     const circuit = circuits[id as 'buggyClassic'] ?? buildCircuit(SPORTS_HALL, spec);

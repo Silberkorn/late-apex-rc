@@ -74,7 +74,11 @@ export class Barriers {
       car.update(dt / steps, input, surface, ground);
       // Wer hoch genug springt, fliegt über Bretter hinweg.
       const solid = car.z - car.groundZ < HOP ? this : this.high;
-      if (solid) impact = Math.max(impact, solid.collide(car));
+      if (!solid) continue;
+      const { vx, vy } = car;
+      const hit = solid.collide(car);
+      if (hit > 0 && ground) car.keepToGround(vx, vy, ground);
+      impact = Math.max(impact, hit);
     }
     return impact;
   }
@@ -82,7 +86,10 @@ export class Barriers {
   /** Schiebt das Auto aus den Banden. Rückgabe: Aufprall quer zur Bande in m/s, 0 = keine Berührung. */
   collide(car: Car): number {
     let impact = 0;
-    for (const along of CIRCLES) {
+    // An einer Steilwand ragt das Auto von oben gesehen kaum noch nach vorn oder zur Seite.
+    const [long, wide] = [Math.cos(car.pitch), Math.cos(car.roll)];
+    for (const middle of CIRCLES) {
+      const along = middle * long;
       const [cos, sin] = [Math.cos(car.heading), Math.sin(car.heading)];
       const p = { x: car.x + cos * along, y: car.y + sin * along };
       for (const { a, b } of this.cells.get(`${Math.floor(p.x / CELL)},${Math.floor(p.y / CELL)}`) ?? []) {
@@ -92,7 +99,8 @@ export class Barriers {
         const distance = Math.hypot(away.x, away.y);
         if (distance >= REACH || distance < 1e-6) continue;
         const n = { x: away.x / distance, y: away.y / distance };
-        const push = REACH - distance;
+        const push = THICKNESS + HALF_WIDTH * Math.hypot((n.x * cos + n.y * sin) * long, (n.y * cos - n.x * sin) * wide) - distance;
+        if (push <= 0) continue;
         car.x += n.x * push;
         car.y += n.y * push;
         p.x += n.x * push;

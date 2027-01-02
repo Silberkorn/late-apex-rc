@@ -25,11 +25,11 @@ const stage = new Stage(canvas);
 let shown = '';
 type P = [number, number, number];
 
-async function ansicht(world: 'strecke' | 'halle' | 'lehm' | 'sporthalle' | 'hangar' | 'parkplatz', from: P, to: P, fov = 45, car: [number, number, number] = [0, 6, 0], auto?: CarId): Promise<number> {
+async function ansicht(world: 'strecke' | 'halle' | 'hallenrampen' | 'lehm' | 'sporthalle' | 'hangar' | 'parkplatz', from: P, to: P, fov = 45, car: [number, number, number] = [0, 6, 0], auto?: CarId): Promise<number> {
   const key = world + car.join() + auto;
   if (shown !== key) {
     const course = buildLesson(LESSONS[3]!);
-    const track = TRACKS[({ halle: 'hall', lehm: 'clay', sporthalle: 'arena', hangar: 'hangar', strecke: 'club', parkplatz: 'club' } as const)[world]];
+    const track = TRACKS[({ halle: 'hall', hallenrampen: 'carpetOffroad', lehm: 'clay', sporthalle: 'arena', hangar: 'hangar', strecke: 'club', parkplatz: 'club' } as const)[world]];
     const spec = CARS[auto ?? (world === 'parkplatz' ? 'trainer' : track.cars[1]!)];
     const circuit = buildCircuit(track, spec);
     const model = new Car(spec);

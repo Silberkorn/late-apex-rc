@@ -10,10 +10,16 @@ import { carOnStand } from './scenery';
 import type { Light } from './sunlight';
 import { carpetTexture, ceilingTexture, clubTexture, hazardTexture, labelTexture, type ClubStyle } from './textures';
 
-const { minX, maxX, minY, maxY, pits, pillar } = HALL;
 const CEILING = 2.95;
-/** Der Raum reicht über die Bahn hinaus: Gang hinter dem Fahrerstand, Vereinsheim, Fensterbank. */
-const ROOM = { minX: minX - 0.55, maxX: maxX + 0.12, minY: minY - 1.9, maxY: maxY + 4.2 };
+/** Teppichfläche, Ecke des Fahrerlagers und Säule, in m */
+export interface HallPlan {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  pits: Vec2;
+  pillar: Vec2 & { size?: number };
+}
 
 const standard = (color: number, roughness = 0.85, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 /** Etwas Eigenlicht ersetzt das Streulicht, das in einem weißen Raum von überall kommt. */
@@ -28,12 +34,17 @@ for (const m of Object.values(paint)) m.userData.shared = true;
 export class HallWorld {
   readonly root = new THREE.Group();
   readonly light: Light = 'hall';
-  readonly shadows = { center: { x: (minX + maxX) / 2, y: (minY + maxY) / 2 }, half: 14 };
+  readonly shadows: { center: Vec2; half: number };
+  /** Der Raum reicht über die Bahn hinaus: Gang hinter dem Fahrerstand, Vereinsheim, Fensterbank. */
+  private readonly space: { minX: number; maxX: number; minY: number; maxY: number };
 
-  constructor(circuit: Circuit, help: HelpLevel) {
+  constructor(circuit: Circuit, help: HelpLevel, private readonly plan: HallPlan = HALL) {
+    const { minX, maxX, minY, maxY } = plan;
+    this.shadows = { center: { x: (minX + maxX) / 2, y: (minY + maxY) / 2 }, half: 14 };
+    this.space = { minX: minX - 0.55, maxX: maxX + 0.12, minY: minY - 1.9, maxY: maxY + 4.2 };
     this.floor();
     this.root.add(rubber(circuit), startLine(circuit));
-    this.barriers();
+    this.course(circuit);
     this.walls();
     this.ceiling();
     this.pits();
@@ -41,7 +52,7 @@ export class HallWorld {
   }
 
   /** Quader mit Mittelpunkt in der Ebene und Unterkante `base` */
-  private box(w: number, h: number, d: number, x: number, y: number, base: number, material: THREE.Material, shadow = true): THREE.Mesh {
+  protected box(w: number, h: number, d: number, x: number, y: number, base: number, material: THREE.Material, shadow = true): THREE.Mesh {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
     m.position.copy(toScene({ x, y }, base + h / 2));
     m.castShadow = shadow;
@@ -51,6 +62,8 @@ export class HallWorld {
   }
 
   private floor(): void {
+    const { minX, maxX, minY, maxY, pits } = this.plan;
+    const ROOM = this.space;
     const map = carpetTexture();
     map.repeat.setScalar(1 / 2);
     const carpet = new THREE.MeshStandardMaterial({ map, roughness: 0.97, bumpMap: map, bumpScale: 0.6 });
@@ -70,7 +83,8 @@ export class HallWorld {
     for (const y of [4.2, 7.6, 11.4, 15.1]) this.root.add(slab(0.36, 0.04, { x: minX + 0.24, y }, 0.0016, mark));
   }
 
-  private barriers(): void {
+  /** Aufbau auf dem Teppich: Banden, Schläuche, Rampen */
+  protected course(_circuit: Circuit): void {
     const plastic = standard(0xe4e3dd, 0.5);
     for (const line of RAILS) this.root.add(strip(line, RAIL, () => WHITE, plastic));
     const vinyl = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 });
@@ -94,6 +108,8 @@ export class HallWorld {
   }
 
   private walls(): void {
+    const { minX, maxX, minY, maxY, pits } = this.plan;
+    const ROOM = this.space;
     const [w, d] = [maxX - minX, maxY - minY];
     const [cx, cy] = [(minX + maxX) / 2, (minY + maxY) / 2];
     // Mauer vor dem Fahrerstand mit dunkler Abdeckung
@@ -168,6 +184,8 @@ export class HallWorld {
 
   /** Regal mit Modellautos, Schränke und Theke hinter der Rückwand */
   private clubhouse(): void {
+    const { minX, maxY, pits } = this.plan;
+    const ROOM = this.space;
     const y = ROOM.maxY - 0.35;
     this.box(5.2, 2.6, 0.04, minX + 3, ROOM.maxY - 0.08, 0, paint.wood, false);
     this.box(3.6, 0.95, 0.6, minX + 2.6, y, 0, paint.desk);
@@ -181,10 +199,12 @@ export class HallWorld {
   }
 
   private ceiling(): void {
+    const { minX, maxX, minY, maxY, pits, pillar } = this.plan;
+    const ROOM = this.space;
     // Unterzüge auf den Säulen
     const beams = [pillar.y, pillar.y + 9.6];
     for (const y of beams) this.box(ROOM.maxX - ROOM.minX, 0.38, 0.42, (ROOM.minX + ROOM.maxX) / 2, y, CEILING - 0.38, paint.wall, false);
-    const column = 0.42;
+    const column = pillar.size ?? 0.42;
     for (const y of beams) this.box(column, CEILING, column, pillar.x + (y > pits.y ? 0.35 : 0), y, 0, paint.wall);
     this.box(column + 0.02, 0.5, column + 0.02, pillar.x, pillar.y, 0, paint.grey);
 
@@ -221,6 +241,7 @@ export class HallWorld {
 
   /** Schraubertische mit Stühlen, Koffern und Autos */
   private pits(): void {
+    const { pits } = this.plan;
     const rows = [pits.y + 2.1, pits.y + 5.1, pits.y + 8.1, pits.y + 11.1];
     const boxes = [0x2f3338, 0xc22d25, 0x1f5fae, 0x3f4a50, 0xe0a21a];
     rows.forEach((y, r) => {
@@ -239,17 +260,17 @@ export class HallWorld {
   }
 }
 
-const WHITE = new THREE.Color(0xeeece6);
-const RED = new THREE.Color(0xcc2119);
+export const WHITE = new THREE.Color(0xeeece6);
+export const RED = new THREE.Color(0xcc2119);
 
 /** Querschnitte in m: seitlich, Höhe */
 type Section = [number, number][];
-const RAIL: Section = [[-0.035, 0], [-0.03, 0.042], [-0.022, 0.05], [0.022, 0.05], [0.03, 0.042], [0.035, 0]];
-const HOSE: Section = Array.from({ length: 7 }, (_, i) => [-Math.cos((i / 6) * Math.PI) * 0.045, Math.sin((i / 6) * Math.PI) * 0.042]);
+export const RAIL: Section = [[-0.035, 0], [-0.03, 0.042], [-0.022, 0.05], [0.022, 0.05], [0.03, 0.042], [0.035, 0]];
+export const HOSE: Section = Array.from({ length: 7 }, (_, i) => [-Math.cos((i / 6) * Math.PI) * 0.045, Math.sin((i / 6) * Math.PI) * 0.042]);
 const LIP: Section = [[-0.024, 0], [-0.02, 0.022], [0.02, 0.022], [0.024, 0]];
 
 /** Profil entlang eines Linienzugs; Farbwechsel sind scharf, weil jedes Teilstück eigene Ecken hat. */
-function strip(line: Vec2[], section: Section, color: (s: number) => THREE.Color, material: THREE.Material): THREE.Mesh {
+export function strip(line: Vec2[], section: Section, color: (s: number) => THREE.Color, material: THREE.Material, ground: (p: Vec2) => number = () => 0): THREE.Mesh {
   const curve = new THREE.CurvePath<THREE.Vector2>();
   for (let i = 1; i < line.length; i++) curve.add(new THREE.LineCurve(new THREE.Vector2(line[i - 1]!.x, line[i - 1]!.y), new THREE.Vector2(line[i]!.x, line[i]!.y)));
   const length = curve.getLength();
@@ -275,8 +296,9 @@ function strip(line: Vec2[], section: Section, color: (s: number) => THREE.Color
     const c = color((length * (i + 0.5)) / n);
     const base = position.length / 3;
     for (const k of [i, i + 1]) for (const [q, [side, height]] of section.entries()) {
+      const lift = ground(points[k]!);
       normal.push(normals[k]!.x * facing[q]![0], facing[q]![1], -normals[k]!.y * facing[q]![0]);
-      position.push(points[k]!.x + normals[k]!.x * side, height, -(points[k]!.y + normals[k]!.y * side));
+      position.push(points[k]!.x + normals[k]!.x * side, height + lift, -(points[k]!.y + normals[k]!.y * side));
       colors.push(c.r, c.g, c.b);
     }
     for (let q = 0; q < m - 1; q++) index.push(base + q, base + q + m, base + q + 1, base + q + 1, base + q + m, base + q + m + 1);

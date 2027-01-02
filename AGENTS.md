@@ -4,7 +4,7 @@ The app only contacts GitHub, once at startup and when the update button is pres
 
 The name is written as one word, LateApexRC. Only the repository address and the package name are `late-apex-rc`.
 
-RC car driving trainer. The released app is the Godot version in `godot/`. `src/` holds the previous version (TypeScript, Three.js, Electron) and is the template for rules, tracks, cars, texts and models. Read this file before you change anything. How people and agents work together here is described in [CONTRIBUTING.md](CONTRIBUTING.md).
+RC car driving trainer. The released app is the Godot version in `godot/`. Change behavior, tracks, cars and texts there. `src/` holds the previous version (TypeScript, Three.js, Electron) and no longer follows, except that scenery and car models are still made from it. File names below without `godot/` refer to `src/`, the Godot file has the same name in `snake_case`. Read this file before you change anything. How people and agents work together here is described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Commands
 
@@ -30,7 +30,7 @@ A change is finished when `npm run check`, `npm test`, `npm run build` and `tool
 - **The steering wheel is never released. It is guided back to center.** Texts, voice lines and scoring must match this.
 - `core`, `sim`, `coach`, `courses` and `session` stay free of DOM and Three.js so they can be tested without a browser. Exceptions: `coach/audio.ts` and `coach/engineAudio.ts`.
 - Simulation coordinates: x to the right, y away from the driver's stand, angles counter-clockwise. Convert to the scene only with `toScene`. Input: steering +1 = right, throttle +1 = full throttle.
-- All visible and spoken texts live in `src/i18n` (de, en, fr, es), never in the code. German is the template. Every text change goes into all four languages; the type check reports gaps. Exercises, corners and cars only have IDs in the code.
+- All visible and spoken texts live in `godot/i18n` (de, en, fr, es), never in the code. German is the template. Every text change goes into all four languages; `test_i18n.gd` reports gaps. Exercises, corners and cars only have IDs in the code.
 - Texts must work for children from age 6: short sentences, one hint at a time.
 - The areas are called “Freies Fahren” / “Free driving” and “Rennstrecke” / “Race track”. No personal names.
 - In the app, transmitters are called “Fernsteuerung”, “Sender” or “transmitter”, never by model name. Only the name reported by the connected device is shown. The exception is the compatibility list in `docs/transmitters.md` and `docs/fernsteuerungen.md`: update both, name the source, and write “tested” only when someone reported it with LateApexRC.
@@ -39,11 +39,11 @@ A change is finished when `npm run check`, `npm test`, `npm run build` and `tool
 - The marshal (`session/marshal.ts`) puts the car back where it is driving or where it left the track, and a little further on from the third crash at the same spot. On the way up a steep wall it goes back to before the wall (`beforeWall`). The space bar only ever calls the marshal, in every activity and whatever the car is doing. It never opens the pause and never presses a button in a menu. A button on the transmitter calls the marshal only for a crashed car (rolled over, stuck despite throttle, or behind a barrier), otherwise it opens the pause (`App.callMarshalOrPause`). Standing with the brake on is not a crash. Without being called, the marshal only comes to a crashed car.
 - The default view is the driver's view from the fixed stand. Driving aids must stay clearly visible from there.
 - Time-critical hints are sounds, not only speech.
-- Voice lines are recordings in `src/assets/voice/<language>`. Everything spoken is under `spoken` in `src/i18n`. After changing such a text, `tools/stimme/erzeugen.sh` has to run (Mac with Apple chip only), otherwise `tests/voice.test.ts` fails. If you cannot run it, leave the test failing and say so in the pull request. Every language has its own native reference voice (`tools/stimme/sprecherin-<language>.wav`, English is British), otherwise the accent of the reference shows. Never add empty or placeholder recordings, and never weaken the test.
+- Voice lines are recordings in `godot/assets/stimme/<language>`. Everything spoken is under `spoken` in `godot/i18n`. After changing such a text, `tools/stimme/erzeugen.sh` has to run (Mac with Apple chip only), otherwise `test_voice.gd` fails. If you cannot run it, leave the test failing and say so in the pull request. Every language has its own native reference voice (`tools/stimme/sprecherin-<language>.wav`, English is British), otherwise the accent of the reference shows. Never add empty or placeholder recordings, and never weaken the test.
 - Motor sound: `coach/engineSound.ts` computes (testable), `coach/engineAudio.ts` plays. The mix is in `CHARACTER` and was chosen by ear; do not change it in passing. Voice and hint sounds stay clearly louder.
 - Tracks are listed in `courses/tracks.ts`. If a track has `barriers`, `buildCircuit` measures the space beside it (`room`), the car collides (`sim/barriers.ts`), and “on track” means: no barrier between car and racing line. Aids for all tracks are in `render/aids.ts`.
 - Cars belong to the track. `Track.cars` lists the `CarId`s that race there, the tamest first. `courses/garage.ts` says which cars are offered for free driving. Best laps are saved as `track/car`, so never rename an existing `CarId` or track ID. If the route of a track changes, raise its `layout`: new best laps then start empty (`lapKey`), and the old ones stay stored.
-- The pages for choosing tracks and cars (`ui/pickers.ts`) fill themselves from `TRACKS` and `CARS`. Car pictures are rendered from the 3D model (`render/portrait.ts`), track pictures are drawn from the track data. A new car or track only needs its names in `src/i18n`.
+- The pages for choosing tracks and cars (`ui/pickers.ts`) fill themselves from `TRACKS` and `CARS`. Car pictures are rendered from the 3D model (`render/portrait.ts`), track pictures are drawn from the track data. A new car or track only needs its names in `godot/i18n`.
 - Off-road tracks have `terrain` (`courses/track.ts`), flat tracks do not:
   - `lanes`: width and height of the lane. They are spread evenly over the lap length, so the waypoints must be evenly spaced (`evenly` in `courses/clayTrack.ts`), or give a single entry.
   - `jumps` are tabletops on the lane, `bridge` is an arched deck with the track passing underneath, `ground` is the height away from the lane.
@@ -63,11 +63,11 @@ A change is finished when `npm run check`, `npm test`, `npm run build` and `tool
 
 ## Godot version
 
-Released since 0.2.4. Read [godot/RULES.md](godot/RULES.md) before you work in `godot/`. It has the same behavior as `src/` and is checked against what `src/` calculates. The version number is in `godot/project.godot` and `package.json`, keep both the same. On its first start it reads the saved data of versions up to 0.2.2 (`core/level_db.gd`, `core/save_folder.gd`) and never changes them. If you change `core`, `sim`, `courses`, `coach`, `session` or texts in `src/`, say so in your report: then `node tools/godot/erzeugen.mjs` has to run and the Godot version needs the same change.
+Released since 0.2.4. Read [godot/RULES.md](godot/RULES.md) before you work in `godot/`. The version number is in `godot/project.godot` and `package.json`, keep both the same. On its first start it reads the saved data of versions up to 0.2.2 (`core/level_db.gd`, `core/save_folder.gd`) and never changes them. After an intended change to cars, tracks or physics, record the reference data again with `tools/godot/aufnehmen.sh` and say so in your report.
 
 ## Working in parallel
 
-- Only change the files that belong to your task. If you need a change elsewhere, report it with a suggestion. In `src/i18n`, `src/sim/carSpec.ts` and `src/courses/tracks.ts`, only touch your own entries.
+- Only change the files that belong to your task. If you need a change elsewhere, report it with a suggestion. In `godot/i18n`, `godot/sim/car_spec.gd` and `godot/courses/tracks.gd`, only touch your own entries.
 - If a check fails because of a file that is not yours, say so and leave it alone.
 - Before you report a result, make sure it is from the current state: check exit codes and the time of generated images and builds.
 - Scripts that start the app must set a temporary `userData` folder. Never use the real one. `npm run app` does use it, so check changes to saved data with `npm run dev`.

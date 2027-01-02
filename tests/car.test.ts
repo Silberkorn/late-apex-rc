@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CARPET, CLAY } from '../src/sim/car';
 import { CARS } from '../src/sim/carSpec';
 import { carAt, drive } from './helpers';
 
@@ -17,6 +18,30 @@ describe('Auto', () => {
     drive(car, 1, { steer: 0.6, throttle: 0.5 });
     drive(car, 0.6, { steer: 0, throttle: 0.5 });
     expect(Math.abs(car.yawRate)).toBeLessThan(0.05);
+  });
+
+  it('der Allrad-Buggy lenkt bei halber Lenkung nicht viel schärfer ein als der klassische', () => {
+    for (const surface of [CLAY, CARPET]) for (const speed of [4, 6]) {
+      const turning = [CARS.buggyClassic, CARS.buggy4wd].map((spec) => {
+        const car = carAt(spec, origin, speed);
+        let most = 0;
+        for (let i = 0; i < 240; i++) {
+          car.update(1 / 240, { steer: 0.5, throttle: 0.4 }, surface);
+          most = Math.max(most, Math.abs(car.yawRate));
+        }
+        return most;
+      });
+      expect(turning[1]!).toBeLessThan(turning[0]! * 1.06);
+    }
+  });
+
+  it('der Allrad-Buggy zieht aus dem Stand viel kräftiger an als der klassische', () => {
+    const [classic, awd] = [CARS.buggyClassic, CARS.buggy4wd].map((spec) => {
+      const car = carAt(spec, origin);
+      for (let i = 0; i < 120; i++) car.update(1 / 240, { steer: 0, throttle: 1 }, CARPET);
+      return car.speed;
+    });
+    expect(awd!).toBeGreaterThan(classic! * 2);
   });
 
   it('kommt der Höchstgeschwindigkeit nahe, überschreitet sie aber nicht', () => {

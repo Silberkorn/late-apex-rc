@@ -94,7 +94,7 @@ export class FreeDrive {
       return keepInside(car, center);
     }
     level.update();
-    this.onTrack = barriers ? this.reachable() : level.onDeck || land.relief.edgeAt(car) < HALF_CAR;
+    this.onTrack = level.onDeck || (barriers ? this.reachable() : land.relief.edgeAt(car) < HALF_CAR);
     const boards = level.onDeck ? land.rails : (barriers ?? land.boards);
     boards.drive(car, dt, input, this.onTrack ? track.surface : track.outside, level.ground);
     if (!barriers) keepInside(car, center);

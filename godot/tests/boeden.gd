@@ -1,4 +1,4 @@
-## Gedachte Böden als Formel, dieselben wie BOEDEN in tools/godot/daten.ts.
+## Gedachte Böden als Formel
 class_name Boeden
 extends RefCounted
 

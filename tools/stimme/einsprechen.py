@@ -10,7 +10,7 @@ import mlx.core as mx
 from mlx_audio.tts.utils import load_model
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parent.parent / "src/assets/voice"
+OUT = HERE.parent.parent / "godot/assets/stimme"
 MODEL = os.environ.get("STIMME_MODELL", "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit")
 # Jede Sprache braucht eine Vorlage in dieser Sprache, sonst färbt der Akzent der Vorlage ab.
 REFERENCE_TEXT = {

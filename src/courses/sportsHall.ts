@@ -97,14 +97,16 @@ export const BOXES: (Vec2 & { heading: number })[] = [
 ];
 
 const { minX, maxX, minY, maxY } = CARPET_AREA;
-/** Ränder, an denen im Original kein Balken liegt: Teppichkante, Rollen und Bretter hinten, offene Rampenseiten, oben an der Steilwand */
+/** Ränder, an denen im Original kein Balken liegt: Teppichkante, Rollen und Bretter hinten, offene Rampenseiten */
 export const EDGES: Vec2[][] = [
   at([minX, 2.9], [-6.4, 2.9], [-6.3, minY]),
   at([maxX, minY], [maxX, maxY - 0.15], [minX + 0.12, maxY - 0.15], [minX + 0.12, 7.02], [-6.6, 6.94]),
   at([7.85, 2.9], [12.5, 2.9]),
   at([11.1, 9.66], [13.6, 9.62]),
-  at([-8.05, 2.9], [-8.05, 7.02]),
 ];
+
+/** Rand der Steilwand, hält auch springende Autos. Oben stoßen sie erst kurz unter der Kante an. */
+export const WALL_EDGE: Vec2[] = at([-6.4, 2.9], [minX - 0.02, 2.9], [minX - 0.02, 7.02], [-6.6, 6.94]);
 
 /** Begrenzt auf 0 bis 1, an beiden Knicken ausgerundet: Die Platten biegen sich dort */
 function rounded(t: number, e = 0.2): number {
@@ -125,7 +127,8 @@ export function hallGround(p: Vec2): number {
     h = Math.max(h, r.height * rounded(ramp));
   }
   const d = p.x - PIPE.wallX;
-  if (p.y > PIPE.from && p.y < PIPE.to && d < PIPE.radius) h = Math.max(h, Math.min(PIPE.height, PIPE.radius - Math.sqrt(Math.max(0, PIPE.radius ** 2 - (PIPE.radius - Math.max(0, d)) ** 2))));
+  // Seitlich bis hinter den Rand: Sonst kippt ein Auto dort mit zwei Rädern ins Leere.
+  if (p.y > PIPE.from - 0.3 && p.y < PIPE.to + CELL && d < PIPE.radius) h = Math.max(h, Math.min(PIPE.height, PIPE.radius - Math.sqrt(Math.max(0, PIPE.radius ** 2 - (PIPE.radius - Math.max(0, d)) ** 2))));
   return h;
 }
 
@@ -152,6 +155,7 @@ export const SPORTS_HALL: Track = {
   cars: ['buggyClassic', 'buggy4wd', 'monsterVan'],
   surface: CARPET,
   outside: CARPET,
-  barriers: [...BEAMS, ...EDGES],
+  barriers: [...BEAMS, ...EDGES, WALL_EDGE],
+  highBarriers: [WALL_EDGE],
   terrain: { lanes: [{ width: 3, height: 0 }], jumps: [], ground: hallGround, exact: true, bumps: DISCS.map((p) => ({ at: p, ...DISC })), boards: [], walls: [] },
 };

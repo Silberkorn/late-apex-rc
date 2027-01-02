@@ -66,3 +66,7 @@ func test_sporthalle() -> void:
 
 func test_hangar() -> void:
 	_gelaende("hangar")
+
+
+func test_teppich_offroad() -> void:
+	_gelaende("carpetOffroad")

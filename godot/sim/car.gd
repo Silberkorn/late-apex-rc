@@ -16,6 +16,11 @@ const DROOP := 0.018
 const LEDGE := 1.0
 ## Steiler wird kein Hang gerechnet, sonst schleudert eine Kante das Auto weg.
 const MAX_SLOPE := 0.9
+## So stark pressen die Reifen das Auto höchstens an eine Schräge, in Gewichten
+const MAX_PRESS := 2.0
+## Querneigung (Steigung), ab der die Reifen das Auto an die Schräge drücken, bis voll
+const LEANING_FROM := 0.1
+const LEANING_TO := 0.3
 ## Drehimpuls der Räder: So viel Nicken (rad/s) je m/s, um das sie in der Luft schneller werden
 const WHEEL_REACTION := 0.28
 ## Reifenkennlinie: höchste Seitenkraft bei rund 8 Grad Schräglauf.
@@ -32,6 +37,8 @@ const SCRAPE := 0.55
 const DENT := 0.006
 const DENT_DAMPING := 0.03
 const MAX_DENTS := 4.0
+## Mehr Last als das (in Gewichten) treibt ein schwankendes Auto nicht seitwärts, sonst schießt eine fast senkrechte Wand es weg.
+const MAX_SHOVE := 2.5
 ## Schneller überschlägt sich nichts, rad/s
 const MAX_SPIN := 25.0
 ## Die Stützrollen federn, damit der Anschlag nicht hart zurückwirft, m
@@ -87,6 +94,8 @@ var _under_wheels := PackedFloat64Array([NAN, NAN, NAN, NAN])
 var _ups := PackedFloat64Array([0.0, 0.0, 0.0, 0.0])
 var _push_x := 0.0
 var _push_y := 0.0
+## Senkrechter Anteil der Reifenkräfte auf schrägem Boden, N; negativ = drückt das Auto an den Boden
+var _tyre_press := 0.0
 var _reverse_armed := false
 var _ax := 0.0
 var _rest := 0.0
@@ -150,6 +159,7 @@ func reset(px: float, py: float, angle: float, tempo: float = 0.0, ground: Calla
 	_roll_rate = 0.0
 	_push_x = 0.0
 	_push_y = 0.0
+	_tyre_press = 0.0
 	wheel_travels.fill(0.0)
 	_under_wheels.fill(NAN)
 	ground_roll = 0.0
@@ -182,6 +192,21 @@ func update(dt: float, input: DriverInput, surface: Surface = Surface.ASPHALT, g
 		_step(STEP, input, surface, ground)
 
 
+## Nach einem Stoß auf schrägem Boden: Wer waagerecht gebremst wird, steigt auch nicht
+## weiter. Sonst schleudert das Brett am Rand einer Steilwand das Auto in die Luft.
+func keep_to_ground(old_vx: float, old_vy: float, ground: Callable) -> void:
+	if airborne:
+		_vz = minf(_vz, 0.0)
+		return
+	var c := cos(heading)
+	var s := sin(heading)
+	var ahead := spec.cg_to_front
+	var behind := spec.wheelbase - ahead
+	var front: float = ground.call(x + c * ahead, y + s * ahead)
+	var rear: float = ground.call(x - c * behind, y - s * behind)
+	_vz += (vx - old_vx) * (front - rear) / spec.wheelbase + (vy - old_vy) * _tilt(ground)
+
+
 ## Neigung des Bodens quer zum Auto, positiv = links höher
 func _tilt(ground: Callable) -> float:
 	var c := cos(heading)
@@ -210,8 +235,8 @@ func _climb(height: float) -> void:
 
 ## Federn und Boden heben das Auto, aber nie schneller, als es selbst unterwegs ist: Eine Kante gibt keinen Schwung dazu.
 func _rise(push: float, dt: float) -> void:
-	var most := maxf(maxf(2.0, speed()), _vz)
-	_vz = minf(_vz + (push - GRAVITY) * dt, most)
+	var most := maxf(maxf(2.0, minf(speed(), spec.top_speed)), _vz)
+	_vz = minf(_vz + (push + _tyre_press / spec.mass - GRAVITY) * dt, most)
 
 
 ## Antriebsräder: am Boden so schnell wie das Auto, sonst drehen sie frei. Rückgabe: Beschleunigung in der Luft, m/s²
@@ -230,11 +255,11 @@ func _spin_wheels(dt: float, throttle: float, grounded: bool) -> float:
 
 
 ## Last einer Achse; `arm` zeigt vom Schwerpunkt nach vorn.
-func _axle(now: float, last: float, up: float, load_at_rest: float, arm: float, dt: float) -> float:
+func _axle(now: float, last: float, up: float, load_at_rest: float, arm: float, turning: float, dt: float) -> float:
 	var squeeze := SAG + now - (z + pitch * arm)
 	if squeeze <= 0.0:
 		return 0.0
-	var closing := clampf((now - last - up) / dt, -8.0, 8.0) - (_vz + _pitch_rate * arm)
+	var closing := clampf((now - last - up) / dt, -8.0, 8.0) - (_vz + (_pitch_rate + turning) * arm)
 	var stop := maxf(0.0, squeeze - SAG - TRAVEL) * 6.0
 	return maxf(0.0, load_at_rest * (squeeze + stop + 2.0 * DAMPING * closing / SPRING) / SAG)
 
@@ -259,8 +284,11 @@ func _suspend(dt: float, throttle: float, ground: Callable) -> void:
 	var up_rear := _ledge(rear - last_rear, rear - z + pitch * cg_to_rear, dt)
 	_climb((up_front * cg_to_rear + up_rear * cg_to_front) / wheelbase)
 	pitch += (up_front - up_rear) / wheelbase
-	_load_f = _axle(front, last_front, up_front, weight * (cg_to_rear / wheelbase), cg_to_front, dt)
-	_load_r = _axle(rear, last_rear, up_rear, weight * (cg_to_front / wheelbase), -cg_to_rear, dt)
+	var across := _tilt(ground)
+	# Dreht sich das Auto auf einer Schräge, wird aus Querneigung Längsneigung, ohne dass die Federn es kippen müssen.
+	var turning := 0.0 if airborne else yaw_rate * clampf(across, -MAX_SLOPE, MAX_SLOPE)
+	_load_f = _axle(front, last_front, up_front, weight * (cg_to_rear / wheelbase), cg_to_front, turning, dt)
+	_load_r = _axle(rear, last_rear, up_rear, weight * (cg_to_front / wheelbase), -cg_to_rear, turning, dt)
 	_hull = 0.0
 
 	travel[0] = clampf(front - z - pitch * cg_to_front, -DROOP, TRAVEL)
@@ -273,9 +301,8 @@ func _suspend(dt: float, throttle: float, ground: Callable) -> void:
 	_rise((_load_f + _load_r) / spec.mass, dt)
 	z += _vz * dt
 	_pitch_rate += ((_load_f * cg_to_front - _load_r * cg_to_rear) / spec.yaw_inertia + reaction - _pitch_rate * 0.5) * dt
-	pitch = clampf(pitch + _pitch_rate * dt, -1.2, 1.2)
+	pitch = clampf(pitch + (_pitch_rate + turning) * dt, -1.2, 1.2)
 
-	var across := _tilt(ground)
 	if not airborne:
 		roll = lerpf(roll, atan(across), 0.025)
 	_along = clampf((front - rear) / wheelbase, -MAX_SLOPE, MAX_SLOPE)
@@ -426,7 +453,7 @@ func _balance(dt: float, throttle: float, ground: Callable) -> void:
 
 ## Auf der Seite: Niemand lenkt oder treibt an, das Auto rutscht auf Blech und Reifenflanken aus.
 func _scrape(dt: float, surface: Surface) -> void:
-	var total := _load_f + _load_r + _hull
+	var total := minf(_load_f + _load_r + _hull, MAX_SHOVE * spec.mass * GRAVITY)
 	var rub := SCRAPE * total * maxf(1.0, surface.drag) / maxf(0.15, speed())
 	_push_x = -rub * vx - total * _along
 	_push_y = -rub * vy - total * _across
@@ -474,8 +501,9 @@ func _step(dt: float, input: DriverInput, surface: Surface, ground: Callable) ->
 		# Ohne Bodenkontakt greift nichts; der kleine Rest vermeidet nur eine Teilung durch null.
 		load_f = maxf(0.001, _load_f - transfer) if _load_f else 0.001
 		load_r = maxf(0.001, _load_r + transfer) if _load_r else 0.001
-		push = (_load_f + _load_r) * _along
-		side_push = (_load_f + _load_r) * _across
+		var shove := minf(_load_f + _load_r, MAX_SHOVE * weight if c.sway else INF)
+		push = shove * _along
+		side_push = shove * _across
 	else:
 		load_f = maxf(0.5, weight * cg_to_rear / wheelbase - transfer)
 		load_r = maxf(0.5, weight * cg_to_front / wheelbase + transfer)
@@ -502,8 +530,15 @@ func _step(dt: float, input: DriverInput, surface: Surface, ground: Callable) ->
 
 	var cos_s := cos(steer_angle)
 	var sin_s := sin(steer_angle)
+	var grip_y := lat_f * cos_s + long_f * sin_s + lat_r
+	# Die Reifen ziehen entlang der Schräge: In einer Steilwandkurve drücken sie das Auto an die Wand.
+	# Der hohe Van stützt sich über seine vier Federn ab und bleibt, wie er ist.
+	# Nur nach unten, damit nie etwas hochfliegt. Kleine Kanten und Stöße beim Landen zählen nicht, deshalb erst ab etwas Neigung und geglättet.
+	if terrain and not c.sway:
+		var press := grip_y * _across * MathUtil.smooth(LEANING_FROM, LEANING_TO, absf(_across))
+		_tyre_press = lerpf(_tyre_press, clampf(press, -MAX_PRESS * weight, 0.0), 0.02)
 	var force_x := long_f * cos_s - lat_f * sin_s + long_r - drag - push
-	var force_y := lat_f * cos_s + long_f * sin_s + lat_r - side_push
+	var force_y := grip_y - side_push
 	_ax = lerpf(_ax, force_x / mass, 0.02)
 	var new_vx := vx + (force_x / mass + vy * yaw_rate) * dt
 	var new_vy := vy + (force_y / mass - vx * yaw_rate) * dt

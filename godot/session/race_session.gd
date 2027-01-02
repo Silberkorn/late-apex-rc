@@ -156,7 +156,8 @@ func update(dt: float, input: DriverInput) -> Array[Dictionary]:
 	_travelled += line.delta(s, p.s)
 	s = p.s
 	# Zwischen Banden zählt, ob eine zwischen Auto und Ideallinie steht: Dann ist es in der falschen Gasse.
-	on_track = circuit.barriers.open(car, line.at(p.s)) if circuit.barriers else _beside() < HALF_CAR
+	# Auf der Brücke zählt nur ihr Geländer, darunter stehen die Böcke.
+	on_track = (_level != null and _level.on_deck) or circuit.barriers.open(car, line.at(p.s)) if circuit.barriers else _beside() < HALF_CAR
 	if not on_track:
 		_valid = false
 	elif not _watch.crashed():

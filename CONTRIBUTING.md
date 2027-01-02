@@ -6,7 +6,7 @@ Everyone is welcome: drivers, translators, developers, and people who work with 
 
 - **Try it on Windows, Linux or an Intel Mac.** Nobody has yet since the move to Godot in 0.2.4. Tell us whether it starts, runs smoothly and has sound.
 - **Try your transmitter** and report what it is called and whether steering, throttle and brake were detected.
-- **Proofread French or Spanish** in `src/i18n/fr.ts` and `src/i18n/es.ts`, and listen to the voice lines.
+- **Proofread French or Spanish** in `godot/i18n/fr.gd` and `godot/i18n/es.gd`, and listen to the voice lines.
 - **Compare with your real car.** Measured lap times, braking distances or grip values help to improve the physics.
 
 Please use the [issue forms](https://github.com/Silberkorn/late-apex-rc/issues/new/choose).
@@ -26,7 +26,7 @@ Please use the [issue forms](https://github.com/Silberkorn/late-apex-rc/issues/n
    GODOT=/path/to/godot tools/godot/pruefen.sh
    ```
 
-   The released app is the Godot version in `godot/`. `src/` is its template: change behavior, tracks, cars and texts there first, run `node tools/godot/erzeugen.mjs`, then make the same change in `godot/`. Setup and rules are in [godot/RULES.md](godot/RULES.md). If you only know one of the two sides, submit that part and say so.
+   The released app is the Godot version in `godot/`. Change behavior, tracks, cars and texts there. `src/` is the previous version, and only the models are still made from it. Setup and rules are in [godot/RULES.md](godot/RULES.md).
 
 5. Start the app and look at your change: `godot --path godot`. It uses the same data as an installed LateApexRC, so your real stars and best laps. If you change how data is saved (`core/store.gd`, `core/save_folder.gd`), use the walk-through from `godot/RULES.md` instead, which keeps everything in memory, and add a test that loads old data.
 6. Open the pull request and fill in the template. Add a screenshot for anything visible.
@@ -69,7 +69,7 @@ Several people or agents can work at the same time if everyone knows what belong
 2. **Shared pieces first.** Types, IDs and placeholders that several parts need go into a small pull request of their own. The other branches start after it is merged. Use the final corner names, because they are spoken. Never add placeholder recordings: the maintainer records the lines before merging.
 3. **One branch and one pull request per part.** `main` works after every merge.
 4. **Need a change in someone else's file?** Write it in the issue instead of changing it.
-5. **Shared lists** such as `src/courses/tracks.ts`, `src/sim/carSpec.ts` and `src/i18n` are touched by almost every part. Only add your own entries there, and update your branch from `main` before the review. In a fork, click “Sync fork” on GitHub first, then run `git fetch origin` and `git merge origin/main`.
+5. **Shared lists** such as `godot/courses/tracks.gd`, `godot/sim/car_spec.gd` and `godot/i18n` are touched by almost every part. Only add your own entries there, and update your branch from `main` before the review. In a fork, click “Sync fork” on GitHub first, then run `git fetch origin` and `git merge origin/main`.
 6. **Check the whole before the last merge.** Update the last branch from `main`, run all checks, get the independent review and drive the result once from start to finish. Name the person who does this in the issue.
 
 ### Independent review
@@ -110,12 +110,12 @@ This does not replace the review by the maintainer, who decides about the merge.
 
 | Task | Where |
 |---|---|
-| Add a car | `src/sim/carSpec.ts`, assign it to a track in its `cars`, names in `src/i18n` |
+| Add a car | `godot/sim/car_spec.gd`, assign it to a track in its `cars`, names in `godot/i18n`, model in `src/render` |
 | Review a pull request | see “Independent review”; a person reads the result and posts it |
-| Add a cone exercise | `src/courses/parking.ts`, names and intro in `src/i18n` |
+| Add a cone exercise | `godot/courses/parking.gd`, names and intro in `godot/i18n` |
 | Add a race track | see below |
 | Add a language | see below |
-| Find edge cases and write tests | `tests` |
+| Find edge cases and write tests | `godot/tests` |
 
 Tasks that need a person: how the car feels, how it sounds, whether a hint is understandable for a child, and everything about real transmitters.
 
@@ -123,22 +123,23 @@ Tasks that need a person: how the car feels, how it sounds, whether a hint is un
 
 ### Race track
 
-1. Create a file like `src/courses/clubTrack.ts`: corner points in meters, each with a radius. For solid barriers, see `src/courses/carpetHall.ts`. For hills, jumps and a bridge, see `src/courses/clayTrack.ts`. `cars` lists the cars that race there, the tamest first.
-2. Register it in `src/courses/tracks.ts`.
-3. Add track and corner names to all four files in `src/i18n`.
-4. If it needs its own scenery, add it in `src/render/raceWorld.ts`.
+1. Create a file like `godot/courses/club_track.gd`: corner points in meters, each with a radius. For solid barriers, see `godot/courses/carpet_hall.gd`. For hills, jumps and a bridge, see `godot/courses/clay_track.gd`. `cars` lists the cars that race there, the tamest first.
+2. Register it in `godot/courses/tracks.gd`.
+3. Add track and corner names to all four files in `godot/i18n`.
+4. The scenery is still made from `src/render` for now, so the track data and a world are needed there too (`src/courses`, `src/render/raceWorld.ts`). Say in the issue if you need help with this part.
+5. Record the reference data: `tools/godot/aufnehmen.sh <track>`.
 
 Racing line, braking points and the map are computed from that. If you model a real track, say where the dimensions come from, and only use photos or plans you are allowed to use.
 
 ### Language
 
-1. Translate `src/i18n/en.ts` or `de.ts` into a new file and register it in `src/i18n/index.ts`.
+1. Translate `godot/i18n/en.gd` or `de.gd` into a new file and register it in `godot/i18n/catalog.gd`.
 2. Add the language in `tools/stimme/einsprechen.py`.
-3. `npm run check` and `npm test` report what is missing.
+3. `tools/godot/pruefen.sh i18n voice` reports what is missing.
 
 ### Voice lines
 
-New or changed spoken texts need recordings. `tools/stimme/erzeugen.sh` creates them, but only on a Mac with an Apple chip, and it downloads about 3.3 GB the first time. **If you cannot run it, submit the pull request anyway.** `tests/voice.test.ts` will then fail. Mention it, and the lines will be recorded before merging.
+New or changed spoken texts need recordings. `tools/stimme/erzeugen.sh` creates them, but only on a Mac with an Apple chip, and it downloads about 3.3 GB the first time. **If you cannot run it, submit the pull request anyway.** `test_voice.gd` will then fail. Mention it, and the lines will be recorded before merging.
 
 ### Useful tools
 

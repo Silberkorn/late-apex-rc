@@ -186,4 +186,25 @@ describe('Freies Fahren auf der Lehmstrecke', () => {
     }
     expect(seen).toEqual(new Set(['oben', 'unten']));
   });
+
+  it.each(cars)('%s: das Brett oben an der Steilwand schleudert niemanden hoch', (id) => {
+    const { relief, boards } = circuits[id].land!;
+    const ground = (x: number, y: number) => relief.height(x, y);
+    const bank = CLAY_TRACK.terrain!.banks![0]!;
+    let impact = 0;
+    for (const along of [0.8, 1]) for (const slant of [-0.5, 0, 0.5]) for (const speed of [4, 6, 8]) {
+      const from = relief.bankPoint(bank, along, -0.6);
+      const to = relief.bankPoint(bank, along, 1);
+      const car = new Car(CARS[id]);
+      car.reset(from.x, from.y, Math.atan2(to.y - from.y, to.x - from.x) + slant, speed, ground);
+      let hop = 0;
+      for (let t = 0; t < 1; t += FRAME) {
+        impact = Math.max(impact, boards.drive(car, FRAME, { steer: 0, throttle: 0.5 }, CLAY_TRACK.surface, ground));
+        if (relief.onBank(car)) hop = Math.max(hop, car.z - car.groundZ);
+      }
+      expect(hop, `${along} m, Richtung ${slant}, ${speed} m/s`).toBeLessThan(0.15);
+    }
+    // Die schnellen sind wirklich oben angestoßen.
+    expect(impact).toBeGreaterThan(2);
+  });
 });

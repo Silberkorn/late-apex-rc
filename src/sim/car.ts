@@ -53,6 +53,10 @@ const DROOP = 0.018;
 const LEDGE = 1;
 /** Steiler wird kein Hang gerechnet, sonst schleudert eine Kante das Auto weg. */
 const MAX_SLOPE = 0.9;
+/** So stark pressen die Reifen das Auto höchstens an eine Schräge, in Gewichten */
+const MAX_PRESS = 2;
+/** Querneigung (Steigung), ab der die Reifen das Auto an die Schräge drücken, bis voll */
+const LEANING = [0.1, 0.3] as const;
 /** Drehimpuls der Räder: So viel Nicken (rad/s) je m/s, um das sie in der Luft schneller werden */
 const WHEEL_REACTION = 0.28;
 /** Reifenkennlinie: höchste Seitenkraft bei rund 8 Grad Schräglauf. */
@@ -69,6 +73,8 @@ const SCRAPE = 0.55;
 const DENT = 0.006;
 const DENT_DAMPING = 0.03;
 const MAX_DENTS = 4;
+/** Mehr Last als das (in Gewichten) treibt ein schwankendes Auto nicht seitwärts, sonst schießt eine fast senkrechte Wand es weg. */
+const MAX_SHOVE = 2.5;
 /** Schneller überschlägt sich nichts, rad/s */
 const MAX_SPIN = 25;
 /** Die Stützrollen federn, damit der Anschlag nicht hart zurückwirft, m */
@@ -134,6 +140,8 @@ export class Car {
   /** Querneigung des Bodens unter den Rädern, nur bei Autos mit `sway`: So weit darf es schräg stehen, ohne zu kippen. */
   groundRoll = 0;
   private push = { x: 0, y: 0 };
+  /** Senkrechter Anteil der Reifenkräfte auf schrägem Boden, N; negativ = drückt das Auto an den Boden */
+  private tyrePress = 0;
   private reverseArmed = false;
   private ax = 0;
   private rest = 0;
@@ -152,7 +160,7 @@ export class Car {
   reset(x: number, y: number, heading: number, speed = 0, ground?: Ground): void {
     Object.assign(this, { x, y, heading, vx: speed, vy: 0, yawRate: 0, steerAngle: 0, braking: false, motorLoad: 0, slide: 0, reverseArmed: false, ax: 0, rest: 0 });
     Object.assign(this, { z: 0, vz: 0, pitch: 0, pitchRate: 0, roll: 0, groundZ: 0, airborne: false, wheelSpeed: speed, landing: 0, travel: [0, 0], lastGround: null });
-    Object.assign(this, { rolledOver: false, rollRate: 0, push: { x: 0, y: 0 } });
+    Object.assign(this, { rolledOver: false, rollRate: 0, push: { x: 0, y: 0 }, tyrePress: 0 });
     this.wheelTravels.fill(0);
     this.underWheels.fill(NaN);
     this.groundRoll = 0;
@@ -162,6 +170,19 @@ export class Car {
     this.z = this.groundZ = ground(x, y);
     this.vz = speed * Math.tan(this.pitch);
     if (this.spec.sway) this.roll = Math.atan(this.tilt(ground));
+  }
+
+  /**
+   * Nach einem Stoß auf schrägem Boden: Wer waagerecht gebremst wird, steigt auch nicht
+   * weiter. Sonst schleudert das Brett am Rand einer Steilwand das Auto in die Luft.
+   */
+  keepToGround(vx: number, vy: number, ground: Ground): void {
+    if (this.airborne) {
+      this.vz = Math.min(this.vz, 0);
+      return;
+    }
+    const [front, rear] = this.underAxles(ground);
+    this.vz += ((this.vx - vx) * (front - rear)) / this.spec.wheelbase + (this.vy - vy) * this.tilt(ground);
   }
 
   /** Stärke der letzten harten Landung (m/s, 0 = keine) und setzt sie zurück. */
@@ -210,8 +231,8 @@ export class Car {
 
   /** Federn und Boden heben das Auto, aber nie schneller, als es selbst unterwegs ist: Eine Kante gibt keinen Schwung dazu. */
   private rise(push: number, dt: number): void {
-    const most = Math.max(2, this.speed, this.vz);
-    this.vz = Math.min(this.vz + (push - GRAVITY) * dt, most);
+    const most = Math.max(2, Math.min(this.speed, this.spec.topSpeed), this.vz);
+    this.vz = Math.min(this.vz + (push + this.tyrePress / this.spec.mass - GRAVITY) * dt, most);
   }
 
   /** Antriebsräder: am Boden so schnell wie das Auto, sonst drehen sie frei. Rückgabe: Beschleunigung in der Luft, m/s² */
@@ -242,10 +263,13 @@ export class Car {
     const up = [c.cgToFront, -cgToRear].map((arm, i) => this.ledge(now[i]! - last[i]!, now[i]! - this.z - this.pitch * arm, dt)) as [number, number];
     this.climb((up[0] * cgToRear + up[1] * c.cgToFront) / c.wheelbase);
     this.pitch += (up[0] - up[1]) / c.wheelbase;
+    const across = this.tilt(ground);
+    // Dreht sich das Auto auf einer Schräge, wird aus Querneigung Längsneigung, ohne dass die Federn es kippen müssen.
+    const turning = this.airborne ? 0 : this.yawRate * clamp(across, -MAX_SLOPE, MAX_SLOPE);
     const axle = (i: 0 | 1, share: number, arm: number) => {
       const squeeze = SAG + now[i] - (this.z + this.pitch * arm);
       if (squeeze <= 0) return 0;
-      const closing = clamp((now[i] - last[i] - up[i]) / dt, -8, 8) - (this.vz + this.pitchRate * arm);
+      const closing = clamp((now[i] - last[i] - up[i]) / dt, -8, 8) - (this.vz + (this.pitchRate + turning) * arm);
       const stop = Math.max(0, squeeze - SAG - TRAVEL) * 6;
       return Math.max(0, (weight * share * (squeeze + stop + (2 * DAMPING * closing) / SPRING)) / SAG);
     };
@@ -260,9 +284,8 @@ export class Car {
     this.rise((loadF + loadR) / c.mass, dt);
     this.z += this.vz * dt;
     this.pitchRate += ((loadF * c.cgToFront - loadR * cgToRear) / c.yawInertia + reaction - this.pitchRate * 0.5) * dt;
-    this.pitch = clamp(this.pitch + this.pitchRate * dt, -1.2, 1.2);
+    this.pitch = clamp(this.pitch + (this.pitchRate + turning) * dt, -1.2, 1.2);
 
-    const across = this.tilt(ground);
     if (!airborne) this.roll = lerp(this.roll, Math.atan(across), 0.025);
     return { loadF, loadR, along: clamp((now[0] - now[1]) / c.wheelbase, -MAX_SLOPE, MAX_SLOPE), across: clamp(across, -MAX_SLOPE, MAX_SLOPE) };
   }
@@ -385,7 +408,7 @@ export class Car {
   /** Auf der Seite: Niemand lenkt oder treibt an, das Auto rutscht auf Blech und Reifenflanken aus. */
   private scrape(dt: number, { loadF, loadR, hull = 0, along, across }: Footing, surface: Surface): void {
     const { mass, yawInertia } = this.spec;
-    const load = loadF + loadR + hull;
+    const load = Math.min(loadF + loadR + hull, MAX_SHOVE * mass * GRAVITY);
     const rub = (SCRAPE * load * Math.max(1, surface.drag)) / Math.max(0.15, this.speed);
     this.push.x = -rub * this.vx - load * along;
     this.push.y = -rub * this.vy - load * across;
@@ -427,7 +450,7 @@ export class Car {
     const longR = clamp(drive * (1 - c.driveFront) - brake * (1 - c.brakeFront) * rolling, -limitR, limitR);
     const rolls = terrain && this.airborne ? 0.15 : 1;
     const drag = (dragForce(this.vx) + surface.drag * this.vx) * rolls;
-    const push = terrain ? terrain.loadF + terrain.loadR : 0;
+    const push = terrain ? Math.min(terrain.loadF + terrain.loadR, c.sway ? MAX_SHOVE * weight : Infinity) : 0;
 
     const along = Math.max(0.05, Math.abs(this.vx));
     const bite = (surface.bite ?? 1) * (c.sway?.bite ?? 1);
@@ -439,8 +462,16 @@ export class Car {
 
     const cos = Math.cos(this.steerAngle);
     const sin = Math.sin(this.steerAngle);
-    const forceX = longF * cos - latF * sin + longR - drag - push * (terrain?.along ?? 0);
-    const forceY = latF * cos + longF * sin + latR - push * (terrain?.across ?? 0);
+    const [uphill, across] = [terrain?.along ?? 0, terrain?.across ?? 0];
+    const gripX = longF * cos - latF * sin + longR;
+    const gripY = latF * cos + longF * sin + latR;
+    // Die Reifen ziehen entlang der Schräge: In einer Steilwandkurve drücken sie das Auto an die Wand.
+    // Der hohe Van stützt sich über seine vier Federn ab und bleibt, wie er ist.
+    // Nur nach unten, damit nie etwas hochfliegt. Kleine Kanten und Stöße beim Landen zählen nicht, deshalb erst ab etwas Neigung und geglättet.
+    const press = gripY * across * smoothstep(...LEANING, Math.abs(across));
+    if (!c.sway) this.tyrePress = lerp(this.tyrePress, clamp(press, -MAX_PRESS * weight, 0), 0.02);
+    const forceX = gripX - drag - push * uphill;
+    const forceY = gripY - push * across;
     this.ax = lerp(this.ax, forceX / c.mass, 0.02);
     const vx = this.vx + (forceX / c.mass + this.vy * this.yawRate) * dt;
     const vy = this.vy + (forceY / c.mass - this.vx * this.yawRate) * dt;

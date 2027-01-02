@@ -1,4 +1,4 @@
-# Erzeugt mit node tools/texte/erzeugen.mjs aus src/i18n.
+## Alle Sprachen. Eine weitere ist eine neue Datei, ein Eintrag hier und eine Stimme in tools/stimme.
 extends RefCounted
 
 const LANGUAGES := {
@@ -7,4 +7,3 @@ const LANGUAGES := {
 	"fr": preload("fr.gd").DATA,
 	"es": preload("es.gd").DATA,
 }
-const MOST_CONES := 8

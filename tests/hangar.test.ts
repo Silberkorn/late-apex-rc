@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { Path } from '../src/core/path';
 import { END, LIME, MAT, PIPE, PLATES, RAMPS, HANGAR, rampPoint, RED } from '../src/courses/hangar';
 import { LANGUAGE_IDS, setLanguage, t } from '../src/i18n';
 import { buildCircuit, LAPS_PER_STINT, RaceSession } from '../src/session/raceSession';
-import { raceDriver } from '../src/sim/autopilot';
+import { holdSpeed, idealSteer, raceDriver } from '../src/sim/autopilot';
 import { Car } from '../src/sim/car';
 import { CARS } from '../src/sim/carSpec';
 import { FRAME } from './helpers';
@@ -157,6 +158,29 @@ describe('Hangar', () => {
       }
       expect((car.x - at.x) * x + (car.y - at.y) * y).toBeGreaterThan(0.4);
       expect(car.rolledOver).toBe(false);
+    }
+  });
+
+  it.each(['buggyClassic', 'buggy4wd'] as const)('%s klebt auch schnell und weit oben an der Steilwand', (id) => {
+    const ground = (x: number, y: number) => relief.height(x, y);
+    const radius = 1.5;
+    for (const up of [1, 1.4, 1.8]) {
+      // Links hinauf, im Bogen um das Schlauchende und rechts herunter
+      const middle = PIPE.from.y + up - radius;
+      const arc = Array.from({ length: 41 }, (_, i) => ({ x: END.x - radius * Math.cos((i * Math.PI) / 40), y: middle + radius * Math.sin((i * Math.PI) / 40) }));
+      const path = Path.fromPoints([{ x: END.x - radius, y: middle - 2 }, ...arc, { x: END.x + radius, y: middle - 2 }], false, 0.05);
+      const car = new Car(CARS[id]);
+      car.reset(END.x - radius, middle - 2, Math.PI / 2, 6, ground);
+      let [s, beside] = [0, 0];
+      for (let t = 0; t < 4 && s < path.length - 1; t += FRAME / 4) {
+        const p = path.project(car, s);
+        s = p.s;
+        beside = Math.max(beside, Math.abs(p.offset));
+        car.update(FRAME / 4, { steer: idealSteer(car, path, s, 0.35 + car.speed * 0.09), throttle: holdSpeed(car, 6) }, HANGAR.surface, ground);
+        expect(car.airborne, `${up} m weit oben`).toBe(false);
+      }
+      expect(s).toBeGreaterThanOrEqual(path.length - 1);
+      expect(beside, `${up} m weit oben`).toBeLessThan(0.3);
     }
   });
 });

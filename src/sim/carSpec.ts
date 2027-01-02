@@ -94,7 +94,7 @@ const buggy4wd: Chassis = {
   cgToFront: 0.15,
   cgHeight: 0.034,
   yawInertia: 0.022,
-  steerRate: 7,
+  steerRate: 5.5,
   rearGripFactor: 1.1,
   driveFront: 0.5,
   brakeFront: 0.5,
@@ -212,11 +212,12 @@ export const CARS = {
     ...buggy4wd,
     id: 'buggy4wd',
     grip: 1.7,
-    driveForce: 12,
+    driveForce: 18.5,
     brakeForce: 14,
     topSpeed: 13,
     gearRatio: 7.5,
-    maxSteer: 0.44,
+    // Mehr Einschlag lässt ihn auf Teppich schon bei halber Lenkung ausbrechen.
+    maxSteer: 0.36,
     bodyColor: 0xe8641b,
   },
   monsterVan: {

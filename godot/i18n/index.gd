@@ -1,4 +1,4 @@
-## Sprache und Texte wie in src/i18n/index.ts. Schlüssel bleiben auch in Vorlagen unverändert.
+## Eingestellte Sprache und ihre Texte
 class_name I18n
 extends RefCounted
 

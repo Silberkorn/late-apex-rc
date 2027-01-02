@@ -103,7 +103,7 @@ func _aehnlich(a: Variant, b: Variant, toleranz: float) -> bool:
 	return a == b
 
 
-## Vergleichsdaten aus dem Original, erzeugt von tools/godot/erzeugen.mjs.
+## Festgehaltene Werte, siehe tools/godot/aufnehmen.sh.
 func daten(name: String) -> Variant:
 	var text := FileAccess.get_file_as_string(DATEN + name + ".json")
 	var inhalt: Variant = JSON.parse_string(text) if text else null

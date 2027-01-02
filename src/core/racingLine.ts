@@ -84,7 +84,9 @@ const RAMP = { slope: 0.25, speed: 2.4, margin: 3 };
 
 /** Auf einer Steilwand kippen hohe Autos nicht so leicht: so viel mehr Querbeschleunigung geht dort, m/s². */
 const WALL_HELP = 2;
-/** Hinunter werden sie zu schnell für die Kurve am Fuß: Tempo in m/s, bis so viele Punkte dahinter. */
+/** Flache Autos fliegen schneller als so über steile Rampen hinaus und verlieren in der Luft die Richtung, m/s */
+const JUMP_SPEED = 7.6;
+/** Hinunter werden die hohen zu schnell für die Kurve am Fuß: Tempo in m/s, bis so viele Punkte dahinter. */
 const WALL_EXIT = { speed: 3.4, margin: 6 };
 
 /** Mit `heights` (je Punkt der Linie) zählen Steigung, Kuppen und Sprünge mit: In der Luft kann niemand bremsen. `onWall`: Punkte auf Steilwänden, die man mit Schwung nimmt. */
@@ -147,6 +149,7 @@ function profileWith(line: Path, spec: CarSpec, pedals: PedalLimits, hills?: { l
       for (let k = -RAMP.margin; k <= RAMP.margin; k++) corner[(i + k + n) % n] = Math.min(corner[(i + k + n) % n]!, RAMP.speed);
     }
   }
+  if (!spec.sway && hills) for (let i = 0; i < n; i++) if (hills.slope[i]! >= RAMP.slope && !hills.onWall?.[i]) corner[i] = Math.min(corner[i]!, JUMP_SPEED);
   const load = (i: number) => hills?.load[i]! ?? 1;
   /** Hangabtrieb in Fahrtrichtung */
   const pull = (i: number) => (hills ? -GRAVITY * clamp(hills.slope[i]!, -0.5, 0.5) * load(i) : 0);

@@ -85,17 +85,29 @@ func drive(car: Car, dt: float, input: DriverInput, surface: Surface, ground: Ca
 		car.update(dt / steps, input, surface, ground)
 		# Wer hoch genug springt, fliegt über Bretter hinweg.
 		var solid := self if car.z - car.ground_z < HOP else _high
-		if solid:
-			impact = maxf(impact, solid.collide(car))
+		if not solid:
+			continue
+		var vx := car.vx
+		var vy := car.vy
+		var hit := solid.collide(car)
+		if hit > 0.0 and ground.is_valid():
+			car.keep_to_ground(vx, vy, ground)
+		impact = maxf(impact, hit)
 	return impact
 
 
 ## Schiebt das Auto aus den Banden. Rückgabe: Aufprall quer zur Bande in m/s, 0 = keine Berührung.
 func collide(car: Car) -> float:
 	var impact := 0.0
-	for along: float in CIRCLES:
-		var px := car.x + cos(car.heading) * along
-		var py := car.y + sin(car.heading) * along
+	# An einer Steilwand ragt das Auto von oben gesehen kaum noch nach vorn oder zur Seite.
+	var ahead := cos(car.pitch)
+	var wide := cos(car.roll)
+	for middle: float in CIRCLES:
+		var along := middle * ahead
+		var c := cos(car.heading)
+		var s := sin(car.heading)
+		var px := car.x + c * along
+		var py := car.y + s * along
 		var key := Vector2i(floori(px / CELL), floori(py / CELL))
 		if not _cells.has(key):
 			continue
@@ -113,7 +125,11 @@ func collide(car: Car) -> float:
 				continue
 			var nx := away_x / distance
 			var ny := away_y / distance
-			var push := REACH - distance
+			var front := (nx * c + ny * s) * ahead
+			var side := (ny * c - nx * s) * wide
+			var push := THICKNESS + HALF_WIDTH * sqrt(front * front + side * side) - distance
+			if push <= 0:
+				continue
 			car.x += nx * push
 			car.y += ny * push
 			px += nx * push

@@ -79,8 +79,9 @@ static var EDGES: Array[Array] = [
 		[CARPET_AREA.min_x + 0.12, CARPET_AREA.max_y - 0.15], [CARPET_AREA.min_x + 0.12, 7.02], [-6.6, 6.94]]),
 	_at([[7.85, 2.9], [12.5, 2.9]]),
 	_at([[11.1, 9.66], [13.6, 9.62]]),
-	_at([[-8.05, 2.9], [-8.05, 7.02]]),
 ]
+## Rand der Steilwand, hält auch springende Autos. Oben stoßen sie erst an, kurz unter der Kante.
+static var WALL_EDGE := _at([[-6.4, 2.9], [CARPET_AREA.min_x - 0.02, 2.9], [CARPET_AREA.min_x - 0.02, 7.02], [-6.6, 6.94]])
 static var SPORTS_HALL := _build()
 
 
@@ -113,7 +114,8 @@ static func hall_ground(p: Vec2) -> float:
 		var ramp := 1 - (-along - r.flat / 2) / r.up if along < 0 else 1 - (along - r.flat / 2) / r.down
 		h = maxf(h, r.height * _rounded(ramp))
 	var d: float = p.x - PIPE.wall_x
-	if p.y > PIPE.from and p.y < PIPE.to and d < PIPE.radius:
+	# Seitlich bis hinter den Rand: Sonst kippt ein Auto dort mit zwei Rädern ins Leere.
+	if p.y > PIPE.from - 0.3 and p.y < PIPE.to + Relief.CELL and d < PIPE.radius:
 		var rise := sqrt(maxf(0.0, PIPE.radius ** 2 - (PIPE.radius - maxf(0.0, d)) ** 2))
 		h = maxf(h, minf(PIPE.height, PIPE.radius - rise))
 	return h
@@ -134,7 +136,9 @@ static func _build() -> Track:
 	track.cars = ["buggyClassic", "buggy4wd", "monsterVan"]
 	track.surface = Surface.CARPET
 	track.outside = Surface.CARPET
-	track.barriers = BEAMS + EDGES
+	var rim: Array[Array] = [WALL_EDGE]
+	track.barriers = BEAMS + EDGES + rim
+	track.high_barriers = rim
 	track.terrain = Terrain.new()
 	track.terrain.lanes = [Terrain.Lane.new(3, 0)]
 	track.terrain.ground = hall_ground

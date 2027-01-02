@@ -1,6 +1,6 @@
 # Rules for the Godot version
 
-The Godot version is the released app since 0.2.4. `src/` stays the original for behavior, tracks, cars, texts and models: change it there first, then here. [AGENTS.md](../AGENTS.md) applies here too, apart from what belongs to TypeScript, Three.js and Electron.
+The Godot version is the released app since 0.2.4. Behavior, tracks, cars, texts and voice lines are changed here and only here. `src/` is the previous version and no longer follows. One thing still comes from it: scenery and car models, see “Setting up after cloning”. [AGENTS.md](../AGENTS.md) applies here too, apart from what belongs to TypeScript, Three.js and Electron.
 
 ## Check
 
@@ -12,11 +12,13 @@ Needs Godot 4.8. Add part of a file name to run only some tests: `tools/godot/pr
 
 ## Setting up after cloning
 
-Models, voice lines and fonts are made from `src/` and not checked in. Needs `npm install`, then once, and again after changes to `src/render`, the voice lines or the car data:
+The models are made from `src/render` and not checked in, because they are large. Needs `npm install`, then once, and again after changes to `src/render`:
 
 ```bash
-node tools/godot/zutaten.mjs && node tools/godot-export/erzeugen.mjs
+node tools/godot-export/erzeugen.mjs
 ```
+
+The scenery is built from the track data in `src/courses`. Until a track has scenery made in Godot, a change to its route, ramps or barriers therefore has to be made there as well. `tests/modell_export.gd` compares the car data.
 
 Then open `godot/` in the editor or run `godot --path godot`. That uses the real save folder. To see every page without it, use the walk-through, it takes photos with a simulated transmitter and keeps everything in memory. `teil` is `menue`, `fahrt`, `ergebnis`, `strecken` (with loading times and frame rates) or `anleitung` (all pictures of the guide, `--resolution 2560x1592`, then scale to 1280x796):
 
@@ -30,7 +32,7 @@ godot --path godot res://proben/rundgang.tscn -- bilder=/some/folder sprache=en 
 
 ## Where things go
 
-`src/<folder>/<fileName>.ts` becomes `godot/<folder>/<file_name>.gd`, `tests/<name>.test.ts` becomes `godot/tests/test_<name>.gd`. `render` becomes `welt`. So the original of every file is easy to find.
+The layout follows the previous version, so its file is easy to find: `src/<folder>/<fileName>.ts` became `godot/<folder>/<file_name>.gd`, `tests/<name>.test.ts` became `godot/tests/test_<name>.gd`. `render` became `welt`. New files follow the same pattern.
 
 ## Names
 
@@ -81,7 +83,15 @@ GDScript is about ten times slower than the original: the racing line of one tra
 
 ## Reference data
 
-`godot/tests/daten/*.json` is what the original calculates. It is made by `node tools/godot/erzeugen.mjs` from `tools/godot/daten.ts`, which also shows exactly how each file came about. **Never change these files, the generator or the tolerances to make a test pass.** If the data looks wrong, report it.
+`godot/tests/daten/*.json` holds recorded values of tracks and drives, so that an unintended change is noticed. Most were first calculated by the previous version, and the recorder in `tests/aufnahme.gd` reproduces them. It also shows exactly how each file came about.
+
+After an **intended** change to a car, a track or the physics, record again and look at the difference in git:
+
+```bash
+GODOT=/path/to/godot tools/godot/aufnehmen.sh [part of a file name ...]
+```
+
+**Never record again, and never change the tolerances, just to make a test pass.** If you cannot explain a difference, report it. `mathe`, `eingabe`, `spielstand` and `klang` are fixed values of the previous version and are not recorded again.
 
 | File | Content |
 |---|---|
@@ -96,7 +106,7 @@ GDScript is about ten times slower than the original: the racing line of one tra
 | `frei-<track>` | `FreeDrive`; the marshal is called in the frames `rufe` and whenever `crashed` is true before a frame |
 | `uebungen` | parking exercises, loops, braking |
 | `eingabe`, `spielstand` | expo, EPA, transmitter setup; a made-up save file from 0.2.2 |
-| `texte` | all texts per path; texts with values with their results for example values; spoken lines with file names |
+| `saetze` | numbers, times and composed sentences in all languages |
 | `klang` | levels, hearing, and every 97th sample of the sound loops |
 
 Points of a path are `[x, y, s, heading, curvature]`. `null` means no number: infinite in distances, missing in results such as `meanBrakeDelta`, no ground in `boden`. `Pruefung` accepts `NAN` and `INF` for it. Drives have `eingaben` (one `[steer, throttle]` per frame at 1/60 s), `lagen` (every sixth frame, columns in `spalten`, the first is the start) and `ereignisse` (`[frame, event]`).
@@ -105,7 +115,7 @@ Points of a path are `[x, y, s, heading, curvature]`. `null` means no number: in
 
 | What | Allowed |
 |---|---|
-| tracks, lines, texts, settings | 0.000001 |
+| tracks, lines, settings | 0.000001 |
 | heights and everything from 32-bit arrays | 0.00001 |
 | position in drives up to frame `sicherBis` | 0.001 m |
 | angles in drives up to frame `sicherBis` | 0.001 rad |
@@ -118,4 +128,4 @@ Points of a path are `[x, y, s, heading, curvature]`. `null` means no number: in
 
 Without `sicherBis` the whole drive counts. Jumps and hits amplify even the tiniest rounding difference until it is a different drive, in the original as well. `sicherBis` is the last frame before that happens, measured by moving the car by 0.000000000001 m. What comes after it must not be compared; `Pruefung.ereignisse` takes it as its last argument. `summary` is `summarize` of the results of the first `summaryAus` `corner` events, all of them before `sicherBis`.
 
-For `rennen-…` there is a second test: the ported `raceDriver` drives on its own for 60 s. Lap times may differ by 0.05 s from the original, and there must be no `reset`.
+For `rennen-…` there is a second test: `race_driver` drives on its own for 60 s. Lap times may differ by 0.05 s from the recording, and there must be no `reset`.

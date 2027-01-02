@@ -4,6 +4,7 @@ extends RefCounted
 static var TRACKS: Dictionary[String, Track] = {
 	"club": ClubTrack.CLUB_TRACK,
 	"hall": CarpetHall.CARPET_HALL,
+	"carpetOffroad": CarpetOffroad.CARPET_OFFROAD,
 	"clay": ClayTrack.CLAY_TRACK,
 	"arena": SportsHall.SPORTS_HALL,
 	"hangar": Hangar.HANGAR,

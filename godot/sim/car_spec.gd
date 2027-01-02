@@ -105,7 +105,7 @@ static func _buggy4wd_chassis() -> CarSpec:
 	car.cg_to_front = 0.15
 	car.cg_height = 0.034
 	car.yaw_inertia = 0.022
-	car.steer_rate = 7
+	car.steer_rate = 5.5
 	car.rear_grip_factor = 1.1
 	car.drive_front = 0.5
 	car.brake_front = 0.5
@@ -211,11 +211,12 @@ static func _buggy4wd() -> CarSpec:
 	var car := _buggy4wd_chassis()
 	car.id = "buggy4wd"
 	car.grip = 1.7
-	car.drive_force = 12
+	car.drive_force = 18.5
 	car.brake_force = 14
 	car.top_speed = 13
 	car.gear_ratio = 7.5
-	car.max_steer = 0.44
+	# Mehr Einschlag lässt ihn auf Teppich schon bei halber Lenkung ausbrechen.
+	car.max_steer = 0.36
 	car.body_color = 0xe8641b
 	return car
 

@@ -6,7 +6,7 @@ Files or areas this pull request is responsible for (only for parts of a larger 
 
 ## How did you check it?
 
-- [ ] `npm run check`, `npm test`, `npm run build` and `tools/godot/pruefen.sh` pass (or only `voice.test.ts` fails because recordings are missing)
+- [ ] `npm run check`, `npm test`, `npm run build` and `tools/godot/pruefen.sh` pass (or only `test_voice.gd` fails because recordings are missing)
 - [ ] I started the app and looked at the change
 - [ ] Results and screenshots are from the last commit
 - [ ] Texts are changed in all four languages, or no texts changed

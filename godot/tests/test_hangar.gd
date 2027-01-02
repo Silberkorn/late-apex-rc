@@ -47,3 +47,38 @@ func test_rampen_sind_bis_zum_rand_voll_hoch() -> void:
 			for side: float in [-1.0, 1.0]:
 				var edge := r.point(step.x, side * (r.width / 2.0 - 0.005))
 				nahe(relief.height(edge.x, edge.y), relief.height(middle.x, middle.y), 0.025, "%s am Rand" % r.kind)
+
+
+## Auch schnell und weit oben klebt ein Buggy an der Steilwand.
+func test_buggy_klebt_an_der_steilwand() -> void:
+	var track := Hangar.HANGAR
+	var relief := Landscape.landscape(track.terrain, Track.build_track_center(track)).relief
+	var ground := func(x: float, y: float) -> float: return relief.height(x, y)
+	var end := Hangar.END
+	var radius := 1.5
+	for id: String in ["buggyClassic", "buggy4wd"]:
+		for up: float in [1.0, 1.4, 1.8]:
+			# Links hinauf, im Bogen um das Schlauchende und rechts herunter
+			var middle: float = Hangar.PIPE.from.y + up - radius
+			var points: Array[Vec2] = [Vec2.new(end.x - radius, middle - 2.0)]
+			for i: int in 41:
+				points.append(Vec2.new(end.x - radius * cos(i * PI / 40.0), middle + radius * sin(i * PI / 40.0)))
+			points.append(Vec2.new(end.x + radius, middle - 2.0))
+			var path := Path.from_points(points, false, 0.05)
+			var car := Car.new(CarSpec.CARS[id])
+			car.reset(end.x - radius, middle - 2.0, PI / 2.0, 6.0, ground)
+			var s := 0.0
+			var beside := 0.0
+			var flew := false
+			for i: int in 960:
+				if s >= path.length - 1.0:
+					break
+				var hit := path.project(Vec2.new(car.x, car.y), s)
+				s = hit.s
+				beside = maxf(beside, absf(hit.offset))
+				var input := DriverInput.new(Autopilot.ideal_steer(car, path, s, 0.35 + car.speed() * 0.09), Autopilot.hold_speed(car, 6.0))
+				car.update(1.0 / 240.0, input, track.surface, ground)
+				flew = flew or car.airborne
+			wahr(s >= path.length - 1.0, "%s kommt aus %.1f m wieder herunter" % [id, up])
+			wahr(not flew, "%s hebt bei %.1f m nicht ab" % [id, up])
+			wahr(beside < 0.3, "%s bleibt bei %.1f m auf der Linie, Abstand %.2f" % [id, up, beside])

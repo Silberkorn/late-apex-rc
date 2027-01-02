@@ -217,7 +217,8 @@ export class RaceSession {
     this.travelled += moved;
     this.s = p.s;
     // Zwischen Banden zählt, ob eine zwischen Auto und Ideallinie steht: Dann ist es in der falschen Gasse.
-    this.onTrack = barriers ? barriers.open(car, line.at(p.s)) : this.beside() < HALF_CAR;
+    // Auf der Brücke zählt nur ihr Geländer, darunter stehen die Böcke.
+    this.onTrack = barriers ? this.level?.onDeck || barriers.open(car, line.at(p.s)) : this.beside() < HALF_CAR;
     if (!this.onTrack) this.valid = false;
     else if (!this.watch.crashed) this.leftAt = this.s;
     if (!this.isDrill) this.spot.update(this.s);

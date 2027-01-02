@@ -1,3 +1,2 @@
-# Alles hier entsteht mit node tools/godot/zutaten.mjs.
-*
-!.gitignore
+# Entsteht beim Import durch Godot
+*.import

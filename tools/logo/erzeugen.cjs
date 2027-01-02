@@ -54,6 +54,7 @@ app.whenReady().then(async () => {
   save('build/icon.ico', ico(windows));
   save('build/icon.png', await png('icon', 1024));
   save('src/assets/icon.png', await png('icon', 128));
+  save('godot/assets/icon.png', await png('icon', 128));
   save('docs/images/logo.png', await png('wordmark', 0));
   save('docs/images/logo-dark.png', await png('wordmark', 1));
 

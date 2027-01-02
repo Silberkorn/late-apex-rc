@@ -1,4 +1,5 @@
-# Erzeugt mit node tools/texte/erzeugen.mjs aus src/i18n.
+## Texte: Deutsch, die Vorlage für die anderen Sprachen. Wo ein Wert eingesetzt wird, steht der Satz in Teilen: {"parts": ["Runde ", ""]},
+## mit "one" für die Einzahl. Alles unter "spoken" wird gesprochen, siehe tools/stimme/erzeugen.sh.
 extends RefCounted
 
 const DATA := {
@@ -344,6 +345,7 @@ const DATA := {
 			"tracks": {
 				"club": "Clubstrecke",
 				"hall": "Teppichstrecke",
+				"carpetOffroad": "Teppich-Offroad",
 				"clay": "Lehmstrecke",
 				"arena": "Sporthalle",
 				"hangar": "Hangar"
@@ -351,6 +353,7 @@ const DATA := {
 			"trackHints": {
 				"club": "Draußen, Asphalt, 126 m",
 				"hall": "In der Halle, viel Grip, enge Gassen",
+				"carpetOffroad": "Teppich, Rampen, drüber und drunter, 93 m",
 				"clay": "Draußen, Lehm, Sprünge und Brücke, 104 m",
 				"arena": "Teppich, Holzrampen und Steilwand, 146 m",
 				"hangar": "Teppich, Doppelwelle und Steilwand, 141 m"

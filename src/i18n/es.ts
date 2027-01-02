@@ -190,8 +190,8 @@ export const es: Messages = {
       some: { name: 'Puntos de frenada', hint: 'Paneles de frenada y vértices, un sonido para frenar' },
       none: { name: 'Libre', hint: 'Sin ayuda, solo el análisis al final' },
     },
-    tracks: { club: 'Circuito del club', hall: 'Pista de moqueta', clay: 'Pista de tierra', arena: 'Polideportivo', hangar: 'Hangar' },
-    trackHints: { club: 'Al aire libre, asfalto, 126 m', hall: 'En pabellón, mucho agarre, calles estrechas', clay: 'Al aire libre, tierra, saltos y puente, 104 m', arena: 'Moqueta, rampas de madera y pared curva, 146 m', hangar: 'Moqueta, doble salto y pared curva, 141 m' },
+    tracks: { club: 'Circuito del club', hall: 'Pista de moqueta', carpetOffroad: 'Todoterreno en moqueta', clay: 'Pista de tierra', arena: 'Polideportivo', hangar: 'Hangar' },
+    trackHints: { club: 'Al aire libre, asfalto, 126 m', hall: 'En pabellón, mucho agarre, calles estrechas', carpetOffroad: 'Moqueta, rampas, por encima y por debajo, 93 m', clay: 'Al aire libre, tierra, saltos y puente, 104 m', arena: 'Moqueta, rampas de madera y pared curva, 146 m', hangar: 'Moqueta, doble salto y pared curva, 141 m' },
     cars: {
       trainer: { name: 'Coche de prácticas', hint: 'Muy tranquilo, hasta 13 km/h' },
       stock: { name: 'Coupé Cup', hint: 'Clase inicial, hasta 29 km/h' },

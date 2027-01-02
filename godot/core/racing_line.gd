@@ -10,6 +10,8 @@ const ROUGH_TIP_USE := 0.55
 const ROUGH_SPEED := 0.78
 const RAMP := { "slope": 0.25, "speed": 2.4, "margin": 3 }
 const WALL_HELP := 2.0
+## Flache Autos fliegen schneller als so über steile Rampen hinaus und verlieren in der Luft die Richtung, m/s
+const JUMP_SPEED := 7.6
 const WALL_EXIT := { "speed": 3.4, "margin": 6 }
 
 
@@ -165,6 +167,10 @@ static func _profile_with(line: Path, spec: CarSpec, pedals: PedalLimits, wheel:
 			for k: int in range(-RAMP.margin, RAMP.margin + 1):
 				var j := (i + k + n) % n
 				corner[j] = minf(corner[j], RAMP.speed)
+	elif hills:
+		for i: int in n:
+			if slope[i] >= RAMP.slope and not (not on_wall.is_empty() and on_wall[i]):
+				corner[i] = minf(corner[i], JUMP_SPEED)
 
 	# Zwei Umläufe, damit der Übergang über Start/Ziel stimmt.
 	var brake_limit := corner.duplicate()

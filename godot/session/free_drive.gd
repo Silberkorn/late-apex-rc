@@ -111,7 +111,7 @@ func _move(dt: float, input: DriverInput) -> void:
 		_circuit.keep_inside(car)
 		return
 	_level.update()
-	on_track = _reachable() if barriers else _level.on_deck or land.relief.edge_at(car) < HALF_CAR
+	on_track = _level.on_deck or (_reachable() if barriers else land.relief.edge_at(car) < HALF_CAR)
 	var boards := barriers if barriers else land.boards
 	if _level.on_deck:
 		boards = land.rails

@@ -179,7 +179,7 @@ func _teil_ergebnis() -> void:
 
 ## Jede Strecke aus Fahrersicht, mit Ladezeit und Bildrate; zuletzt noch einmal in einer anderen Sprache
 func _teil_strecken() -> void:
-	for id: String in ["lot", "club", "hall", "clay", "arena", "hangar"]:
+	for id: String in ["lot", "club", "hall", "carpetOffroad", "clay", "arena", "hangar"]:
 		await _strecke(id)
 	I18n.set_language("en" if _args.sprache != "en" else "de")
 	await _strecke("club")
@@ -261,7 +261,7 @@ func _teil_anleitung() -> void:
 	_app.drive_brake(true)
 	await _ahead(2.6)
 	await _page("exercise-brake", 0.1)
-	for shot: Array in [["race-club", "club", 2.2], ["race-hall", "hall", 5.0], ["race-clay", "clay", 14.2], ["race-arena", "arena", 4.0], ["race-hangar", "hangar", 9.0]]:
+	for shot: Array in [["race-club", "club", 2.2], ["race-hall", "hall", 5.0], ["race-carpet-offroad", "carpetOffroad", 8.6], ["race-clay", "clay", 14.2], ["race-arena", "arena", 4.0], ["race-hangar", "hangar", 9.0]]:
 		_app.store.update(func(d: Dictionary) -> void: d.settings.raceTrack = shot[1])
 		_app.drive_race(-1, true)
 		await _ahead(shot[2])

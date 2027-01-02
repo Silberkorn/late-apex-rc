@@ -22,7 +22,7 @@ Modern, clear and rather technical: closer to a good transmitter display, a lap 
 Read `AGENTS.md` first. Important for you:
 
 - Everything must work with the transmitter alone, and the focus must be obvious.
-- Four languages: German and French labels are long. Text lives in `src/i18n`.
+- Four languages: German and French labels are long. Text lives in `godot/i18n`.
 - The display while driving must not hide the car or the track.
 - No transmitter models, brands or personal names in the app.
 - Colors of the cars and the 3D world are not part of the review unless they make the display hard to read.

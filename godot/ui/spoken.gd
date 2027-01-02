@@ -1,10 +1,6 @@
 class_name Spoken
 extends RefCounted
 
-# Wie in src/ui/spoken.ts aus den Übungen berechnet, hier beim Übertragen der Texte.
-const MOST_CONES := preload("res://i18n/catalog.gd").MOST_CONES
-
-
 ## Alle Ansagen in Reihenfolge, jede nur beim ersten Vorkommen.
 static func spoken_texts(language: String) -> Array:
 	var s: Dictionary = I18n.LANGUAGES[language].messages.spoken
@@ -13,7 +9,7 @@ static func spoken_texts(language: String) -> Array:
 	lines.append_array(s.verdicts.values())
 	lines.append_array(s.brakeLane.values())
 	lines.append_array([s.lost, s.gate])
-	for hit: int in range(2, MOST_CONES + 1):
+	for hit: int in range(2, _most_cones() + 1):
 		lines.append(I18n.format_text(s.cones, [hit]))
 	lines.append_array(s.corners.values())
 	lines.append_array(s.tips.values())
@@ -21,3 +17,11 @@ static func spoken_texts(language: String) -> Array:
 	for line: String in lines:
 		unique[line] = true
 	return unique.keys()
+
+
+## So viele Pylonen können in einer Übung höchstens umfallen.
+static func _most_cones() -> int:
+	var most := 0
+	for l: Lesson in Parking.LESSONS:
+		most = maxi(most, Parking.build_lesson(l).cones.size())
+	return most

@@ -190,8 +190,8 @@ export const en: Messages = {
       some: { name: 'Braking points', hint: 'Brake boards and apexes, one sound for braking' },
       none: { name: 'Free', hint: 'No help, only the review afterwards' },
     },
-    tracks: { club: 'Club track', hall: 'Carpet track', clay: 'Clay track', arena: 'Sports hall', hangar: 'Hangar' },
-    trackHints: { club: 'Outdoors, asphalt, 126 m', hall: 'Indoors, lots of grip, tight lanes', clay: 'Outdoors, clay, jumps and a bridge, 104 m', arena: 'Carpet, wooden ramps and a wall ride, 146 m', hangar: 'Carpet, twin jumps and a wall ride, 141 m' },
+    tracks: { club: 'Club track', hall: 'Carpet track', carpetOffroad: 'Carpet off-road', clay: 'Clay track', arena: 'Sports hall', hangar: 'Hangar' },
+    trackHints: { club: 'Outdoors, asphalt, 126 m', hall: 'Indoors, lots of grip, tight lanes', carpetOffroad: 'Carpet, ramps, over and under, 93 m', clay: 'Outdoors, clay, jumps and a bridge, 104 m', arena: 'Carpet, wooden ramps and a wall ride, 146 m', hangar: 'Carpet, twin jumps and a wall ride, 141 m' },
     cars: {
       trainer: { name: 'Practice car', hint: 'Nice and slow, up to 13 km/h' },
       stock: { name: 'Cup coupe', hint: 'Beginner class, up to 29 km/h' },

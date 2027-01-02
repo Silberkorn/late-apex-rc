@@ -77,45 +77,39 @@ func test_erste_unterstuetzte_systemsprache_sonst_englisch() -> void:
 	gleich(I18n.preferred_language(["DE-at"]), "de", "Großschreibung")
 
 
-func test_alle_texte_und_vorlagen_wie_im_original() -> void:
-	var soll: Dictionary = daten("texte")
+## Fehlt in einer Übersetzung ein Platzhalter, fehlt im Satz eine Angabe.
+func test_gleich_viele_platzhalter_in_allen_sprachen() -> void:
+	var german := {}
+	_flat(I18n.LANGUAGES.de.messages, "", german)
+	for id: String in I18n.LANGUAGE_IDS:
+		wahr(not String(I18n.LANGUAGES[id].locale).is_empty(), id + " locale")
+		var flat := {}
+		_flat(I18n.LANGUAGES[id].messages, "", flat)
+		for path: String in german:
+			var soll: Variant = german[path]
+			var ist: Variant = flat.get(path)
+			gleich(ist is Dictionary, soll is Dictionary, id + " Vorlage " + path)
+			if soll is Dictionary and ist is Dictionary:
+				gleich(ist.parts.size(), soll.parts.size(), id + " Platzhalter in " + path)
+			elif ist is String:
+				wahr(not ist.strip_edges().is_empty(), id + " leer: " + path)
+
+
+func test_zahlen_zeiten_und_hinweise() -> void:
+	var soll: Dictionary = daten("saetze")
 	gleich(I18n.LANGUAGE_IDS, soll.keys(), "Sprachen")
 	for id: String in soll:
 		I18n.set_language(id)
-		gleich(I18n.locale(), soll[id].locale, id + " locale")
-		var flat := {}
-		_flat(I18n.t, "", flat)
-		var texte: Dictionary = soll[id].texte
-		gleich(flat.size(), texte.size(), id + " Anzahl Texte")
-		for path: String in texte:
-			var ort := id + " " + path
-			var expected: Variant = texte[path]
-			if expected is String:
-				gleich(flat.get(path), expected, ort)
-			else:
-				var template: Dictionary = flat[path]
-				gleich(template.parts.size() - 1, expected.werte, ort + " Stellen")
-				for pair: Array in expected.beispiele:
-					gleich(I18n.format_text(template, pair[0]), pair[1], ort + " " + str(pair[0]))
-				gleich(I18n.format_text(template, ["A", "B", "C"]), expected.beispielText, ort + " Text")
-	I18n.set_language("de")
-
-
-func test_zahlen_zeiten_und_hinweise_wie_im_original() -> void:
-	var soll: Dictionary = daten("texte")
-	for id: String in soll:
-		I18n.set_language(id)
-		var cases: Dictionary = soll[id].saetze
-		for pair: Array in cases.number:
+		for pair: Array in soll[id].number:
 			gleich(Texts.number(pair[0], int(pair[1])), pair[2], id + " Zahl " + str(pair[0]))
-		for pair: Array in cases.lapTime:
+		for pair: Array in soll[id].lapTime:
 			gleich(Texts.lap_time(pair[0]), pair[1], id + " Zeit " + str(pair[0]))
-		for pair: Array in cases.tipText:
+		for pair: Array in soll[id].tipText:
 			gleich(Texts.tip_text(pair[0]), pair[1], id + " Tipp " + str(pair[0]))
-		for pair: Array in cases.parkingAdvice:
+		for pair: Array in soll[id].parkingAdvice:
 			gleich(Texts.parking_advice(pair[0]), pair[1], id + " Rat " + str(pair[0]))
 		for corner: String in I18n.t.spoken.corners:
-			gleich(Texts.corner_name(corner), soll[id].texte["spoken.corners." + corner], id + " " + corner)
+			gleich(Texts.corner_name(corner), I18n.t.spoken.corners[corner], id + " " + corner)
 		gleich(Texts.corner_name("xyz"), "xyz", id + " unbekannte Kurve")
 	I18n.set_language("de")
 

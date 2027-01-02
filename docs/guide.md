@@ -9,7 +9,7 @@
 5. [Free driving: the cone exercises](#5-free-driving-the-cone-exercises)
 6. [Race track: braking points and corners](#6-race-track-braking-points-and-corners)
 7. [The carpet track](#7-the-carpet-track)
-8. [Clay track, sports hall and hangar](#8-clay-track-sports-hall-and-hangar)
+8. [Off-road tracks](#8-off-road-tracks)
 9. [Read your review](#9-read-your-review)
 10. [If something does not work](#10-if-something-does-not-work)
 
@@ -132,7 +132,7 @@ This one is only about braking, you do not have to steer. Accelerate, then brake
 
 ![Choice of track, help and car, with the track map on the right](images/en/race-menu-club.jpg)
 
-1. Choose the **track**, the **car** and the **help**. Track and car each open their own page. The car page also shows your best lap. The cars depend on the track: the cup coupe and the prototype on the club track and the carpet track, buggies on the clay track, in the sports hall and in the hangar. The monster van is available everywhere. “Cup coupe” and “Classic buggy” are the better start. Power, geometry and setup of the cars cannot be changed so far.
+1. Choose the **track**, the **car** and the **help**. Track and car each open their own page. The car page also shows your best lap. The cars depend on the track: the cup coupe and the prototype on the club track and the carpet track, buggies on the four off-road tracks. The monster van is available everywhere. “Cup coupe” and “Classic buggy” are the better start. Power, geometry and setup of the cars cannot be changed so far.
 2. “Drive 5 laps” starts a run. Or select a corner on the right to practice only that one, eight tries in a row.
 
 ![All tracks to choose from](images/en/choose-track.jpg)
@@ -163,13 +163,16 @@ You normally stand on the driver's stand, as you would at the track. The **C** k
 
 Indoors, with more grip and tight lanes. The barriers are solid: the car bounces off or gets stuck. Touching one still leaves the lap valid, resetting the car does not. If you are stuck, reverse out or press the **space bar**.
 
-## 8. Clay track, sports hall and hangar
+## 8. Off-road tracks
 
-You can drive off-road buggies and the monster van on these three tracks.
+You can drive off-road buggies and the monster van on these four tracks.
 
+- **Carpet off-road:** 93 m in the hall of the carpet track. First you drive up to the raised turn at the counter and down three steps. After that you drive over the table. Then come a small bump and the wooden ramp along the right wall. At the end you drive underneath the table.
 - **Clay track:** outdoors, 104 m, with four jumps, an arched bridge and a green steep wall before the final corner: you drive up on the right, around the beam at the top and down again on the left. The track also runs underneath the bridge. On clay the car slides a little. There are boards along some edges, and the car bumps into them.
 - **Sports hall:** carpet, 146 m, with wooden beams, ramps and a steep wall that you use to turn around. You can drive over the red cushions, and at speed the car takes off.
 - **Hangar** with grey carpet, 141 m. You can drive over the three white plates. After the red twin jumps, turn around the tyre and drive over the single hump. Ride up the wall on the left. Turn right above the end of the hose. Come down on the right.
+
+![Carpet off-road with the table in front](images/en/race-carpet-offroad.jpg)
 
 ![The clay track from the driver's stand](images/en/race-clay.jpg)
 
